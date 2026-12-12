@@ -4,6 +4,7 @@ const Dashboard = (() => {
   const $ = id => document.getElementById(id);
   const all = selector => Array.from(document.querySelectorAll(selector));
   const icons = {
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
     print:'<path d="M6 9V3h12v6m0 8h3V9H3v8h3m0-3h12v7H6zM17 11.5h1"/>',
     map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>',
     rankings:'<path d="M4 5h16M4 12h11M4 19h6"/>',
@@ -13,6 +14,9 @@ const Dashboard = (() => {
     back:'<path d="M20 12H4m7-7-7 7 7 7"/>',
     link:'<path d="m10 8 3-3a4.3 4.3 0 0 1 6 6l-3 3M8 10l-3 3a4.3 4.3 0 0 0 6 6l3-3m-6 0 8-8"/>',
     search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+    travel:'<circle cx="14" cy="4" r="2"/><path d="m5 14 2-5 5-2 3 4 4 1m-9 3 2-8m-7 14 5-6 5 2 1 5"/>',
+    road:'<path d="M7 3 3 21M17 3l4 18M12 3v3m0 4v4m0 4v3"/>',
+    check:'<path d="m5 12 4 4 10-10"/>',
     date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 15h3"/>',
     chevron:'<path d="m6 9 6 6 6-6"/>',
     filter:'<path d="M2 5h10m4 0h6M2 12h4m4 0h12M2 19h12m4 0h4"/><circle cx="14" cy="5" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="19" r="2"/>',
@@ -51,6 +55,7 @@ const Dashboard = (() => {
       back.querySelector('span').textContent='Back to '+page;
     }
     hideDates();
+    closeChoice();
     dismiss();
     if(readyForInput) syncSearch();
     page=next;
@@ -95,10 +100,7 @@ const Dashboard = (() => {
   function sectionHeading(){
     const rankings=page==='rankings', place=rankings?areaName()||'Houston':scopeName();
     $('section-title').textContent=rankings?'Rankings in '+place:'Trends for '+place;
-    const what=sev==='all'?'reported crashes':'people killed or seriously injured';
-    $('section-description').textContent=rankings
-      ?'Ranked by '+what+', without adjustment for traffic volume.'+(selectedSurfaceStreet()?' Intersections are limited to '+selStreet+'.':'')
-      :'Select a bar, category or time to filter all views.';
+    $('section-description').textContent=rankings?(selIds.size?'Summary for '+scopeName()+'. Select another location to see its profile.':'Select a location to open its map and profile.'):'Select a bar, category or time to filter all views.';
   }
   // For a mode-specific selection, the headline and the report both use the same people.
   function selectedTally(t){
@@ -108,7 +110,7 @@ const Dashboard = (() => {
   }
   function measure(t,props){
     const selected=selectedTally(t);
-    const data={...selected,injured:selected.ksi-selected.killed,at:0,mid:0,network:0,total:0,
+    const data={...selected,injured:selected.ksi-selected.killed,at:0,mid:0,freeway:0,tx:0,toll:0,network:0,total:0,
       atKilled:0,crashesInMode:0,loss:Math.round(yllTotal()),cost:costTotal(),intersections:new Map(),
       deaths:[['Walking',t.ped_killed],['In or on a vehicle',t.killed-t.ped_killed-t.bike_killed],['Biking',t.bike_killed]]};
     for(const p of selectedRows){
@@ -118,6 +120,8 @@ const Dashboard = (() => {
       data.crashesInMode++;
       data.total+=n;
       if(p[12]===1)data.network+=n;
+      if(p[RT]===2)data.toll+=n;else if(p[13]===1)data.tx+=n;
+      if(seg2fwy[p[SEG]])data.freeway+=n;
       if(seg2ix[p[SEG]]){
         data.at+=n;
         if(sev!=='all') data.atKilled+=a;
@@ -142,39 +146,32 @@ const Dashboard = (() => {
       statistic('Estimated economic cost',money(d.cost.econ),'Medical costs, lost work, property damage and related expenses in 2024 dollars. Including quality of life, comprehensive cost is '+money(d.cost.comp)+'.')+'</div>';
   }
   function overview(d){
-    const place=areaName(), concentrationShare=streetShare(d.concentration);
-    const share=pct(d.network,d.total);
-    const roadsNote=fwyOn?'Includes frontage roads, freeways and ramps.':frontOn?'Includes frontage roads and excludes freeway main lanes.':'Excludes frontage roads and freeways.';
-    const findings=concentrationShare?
-      'Half of all '+(sev==='all'?'crashes':'deaths and serious injuries')+' occurred on <em>'+concentrationShare+'</em> of street miles.':
-      d.total?'At least 20 '+(sev==='all'?'crashes':'deaths or serious injuries')+' are needed to measure concentration.':'No matching records. Try a wider area or date range.';
-    const hin=d.total?'<div class="stacked" aria-hidden="true"><i style="width:'+share+'%"></i></div><div class="split"><b>'+share+'% on the network</b><b>'+(100-share)+'% outside it</b></div>':'';
-    return '<div class="place"><div class="eyebrow">'+(place?'Area':'Citywide')+' overview</div><h1>'+esc(place||'Houston')+'</h1><p>'+roadsNote+'</p></div>'+
-      (sev==='all'?'<div class="all-crashes">'+stat(d.total,'Reported crashes')+'</div>':'')+
-      '<div class="numbers">'+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>'+costs(d)+
-      '<div class="finding"><h2>'+findings+'</h2><a href="#rankings" data-page="rankings">Explore street rankings</a></div>'+
-      '<div class="network"><h2>2022 High Injury Network</h2><p>Share of '+(sev==='all'?'reported crashes':'deaths and serious injuries')+'</p>'+hin+
-      '<label><input type="checkbox" id="hin-shortcut" '+($('hin').checked?'checked':'')+'> Show the network on the map</label></div>';
+    const place=areaName(), share=pct(d.network,d.total), pctStreet=streetShare(d.concentration);
+    const outcome=sev==='all'?'crashes':'deaths and serious injuries';
+    const cover=fwyOn?'All roads, including freeways and ramps':frontOn?'Surface streets and frontage roads':'Surface streets only';
+    function comparison(key,label,num){
+      const part=d.total?num/d.total*100:0;
+      return '<a href="#rankings" data-page="rankings" data-list="'+key+'" class="map-row"><span>'+label+'</span><b>'+fmt(num)+'</b><span class="row-meter"><i style="width:'+part+'%"></i></span><i class="rk-arrow" aria-hidden="true"></i></a>';
+    }
+    const where=comparison('streets','Between intersections',d.mid-d.freeway)+comparison('intersections','At intersections',d.at)+
+      (fwyOn?comparison('freeways','Freeways and ramps',d.freeway):'');
+    const finding=pctStreet?'Half of all '+outcome+' occurred on <b>'+pctStreet+'</b> of street miles.':
+      d.total?'At least 20 '+outcome+' are needed to measure concentration.':'No matching records. Try a wider area or date range.';
+    const title=sev==='all'?fmt(d.total)+' reported crashes':fmt(d.total)+' killed or seriously injured';
+    return '<div class="map-intro"><div class="place"><h1>'+esc(place||'Houston')+'</h1><p>'+cover+'</p></div>'+
+      '<div class="numbers">'+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>'+
+      '<div class="map-total">'+title+'</div>'+costs(d)+'</div>'+
+      '<div class="where"><div class="map-heading"><h2>'+(sev==='all'?'Crash locations':'By road location')+'</h2><a href="#rankings" data-page="rankings">All rankings</a></div>'+
+      '<div class="map-rows">'+where+'</div><p>'+finding+'</p></div>'+
+      '<div class="network"><div class="map-heading"><h2>High Injury Network</h2><label><input type="checkbox" role="switch" id="hin-shortcut" '+($('hin').checked?'checked':'')+'> Show on map</label></div>'+
+      '<p>Share on the city’s 2022 network</p>'+
+      (d.total?'<div class="stacked" aria-hidden="true"><i style="width:'+share+'%"></i></div><div class="split"><b>'+share+'% on network</b><b>'+(100-share)+'% outside</b></div>':'')+'</div>';
   }
   function profile(d){
     const type=selStreet?'Street':selSeg._ix?'Intersection':'Block';
     const meta=d.meta||[selSeg.road_class,selSeg.on_txdot?'TxDOT':'Houston',selSeg.on_hin?'High Injury Network':''].filter(Boolean).join('   ·   ');
     return '<div class="place"><div class="crumb"><button id="back-area">'+esc(areaName()||'Houston')+'</button><span>/</span>'+type+' profile</div><h1>'+esc(scopeName())+'</h1><p>'+esc(meta)+'</p></div>'+
       '<div class="numbers">'+stat(d.total,sev==='all'?'Reported crashes':'Killed or seriously injured')+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>';
-  }
-  function reportSummary(){
-    const d=current;
-    if(!selStreet) return 'This view covers one '+(selSeg?._ix?'intersection':'section of road')+'.';
-    return fmt(d.total)+' '+metric()+' on this street, including '+fmt(d.at)+' at intersections and '+fmt(d.mid)+' between them.';
-  }
-  function reportDetails(){
-    const d=current;
-    const row=(label,k,n)=>'<tr><th scope="row">'+label+'</th><td>'+fmt(k)+'</td><td>'+fmt(n-k)+'</td><td>'+fmt(n)+'</td></tr>';
-    const table=selStreet && sev==='ksi' && !selStreet.startsWith('__seg__')
-      ? '<table class="r-worst r-profile"><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead><tbody>'+
-        row('Between intersections',d.killed-d.atKilled,d.mid)+row('At intersections',d.atKilled,d.at)+row('Full street',d.killed,d.total)+'</tbody></table>'
-      : '';
-    return '<p class="r-note">'+esc(d.meta||scopeName())+'</p>'+table+'<p class="r-note">'+d.deaths.filter((_,i)=>mode==='all'||['ped','veh','bike'][i]===mode).map(([k,n])=>k+' ('+count(n,'death')+')').join(' &nbsp; · &nbsp; ')+'</p>';
   }
   function breakdown(d){
     const split=selStreet&&d.total>0&&!selStreet.startsWith('__seg__');
@@ -206,7 +203,7 @@ const Dashboard = (() => {
     $('road-info').querySelector('summary').textContent=selStreet?'Road details and impact':'Location details and connecting streets';
     if($('back-area')) $('back-area').onclick=clearSel;
     if($('hin-shortcut')) $('hin-shortcut').onchange=()=>$('hin').click();
-    $('travel').value=mode;$('roads').value=roads;$('display').value=view;
+    setChoice('travel',mode);setChoice('roads',roads);$('display').value=view;
     $('date-label').textContent=shortDate();
     $('lookup').classList.toggle('filtered',selected || !!areaName());
     $('dates').classList.toggle('filtered',mrActive() || !!selY.size);
@@ -234,7 +231,7 @@ const Dashboard = (() => {
     let heading=sev==='all'?'Reported crashes':'People killed or seriously injured';
     let note=corr?'Per street, including intersections':'Per block or intersection';
     let bins='';
-    const key=(color,text)=>'<span><i style="background:'+color+'"></i>'+text+'</span>';
+    const key=(color,text)=>'<span><i style="--color:'+color+'"></i>'+text+'</span>';
     if(points){
       heading='Crash locations';note='Each dot represents one crash.';
       bins=key('#c0151a','Fatal or serious injury')+(sev==='all'?key('#f08a5c','Other'):'');
@@ -353,6 +350,77 @@ const Dashboard = (() => {
     };
     document.addEventListener('focusin',e=>{if(!e.target.closest('#lookup') && (!$('suggestions').hidden || $('searchnote').textContent)){dismiss();syncSearch();}});
   }
+  // Single-choice pickers share one focus and dismissal model.
+  let activeChoice=null;
+  function closeChoice(restore=false){
+    if(!activeChoice)return;
+    const trigger=activeChoice;
+    activeChoice=null;
+    $(trigger.id+'-pop').hidden=true;
+    trigger.setAttribute('aria-expanded','false');
+    if(restore)trigger.focus({preventScroll:true});
+  }
+  function setChoice(id,value){
+    const label=$(id+'-label');
+    for(const b of $(id+'-pop').querySelectorAll('[role=menuitemradio]')){
+      b.setAttribute('aria-checked',b.value===value);
+      if(b.value===value)label.textContent=b.textContent;
+    }
+  }
+  function setupChoice(id,apply){
+    const button=$(id),menu=$(id+'-pop'),field=button.parentElement;
+    const items=Array.from(menu.querySelectorAll('[role=menuitemradio]'));
+    const focus=i=>items[(i+items.length)%items.length].focus({preventScroll:true});
+    function open(){
+      closeChoice();hideDates();dismiss();
+      activeChoice=button;menu.hidden=false;
+      button.setAttribute('aria-expanded','true');
+      focus(items.findIndex(b=>b.getAttribute('aria-checked')==='true'));
+    }
+    button.onclick=()=>menu.hidden?open():closeChoice(true);
+    button.onkeydown=e=>{
+      if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open();}
+    };
+    menu.onclick=e=>{
+      const item=e.target.closest('[role=menuitemradio]');
+      if(!item)return;
+      closeChoice(true);
+      if(item.getAttribute('aria-checked')!=='true')apply(item.value);
+    };
+    menu.onkeydown=e=>{
+      const i=items.indexOf(e.target);
+      if(e.key==='Escape'){e.preventDefault();closeChoice(true);return;}
+      if(e.key==='Tab'){closeChoice(true);return;}
+      const n={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:items.length-1}[e.key];
+      if(n!==undefined){e.preventDefault();focus(n);return;}
+      if(e.key.length===1 && e.key.trim() && !e.metaKey && !e.ctrlKey && !e.altKey){
+        const index=items.findIndex(b=>b.textContent.toLowerCase().startsWith(e.key.toLowerCase()));
+        if(index>=0){e.preventDefault();focus(index);}
+      }
+    };
+    const outside=e=>{if(activeChoice===button&&!field.contains(e.target))closeChoice();};
+    document.addEventListener('pointerdown',outside);
+    document.addEventListener('focusin',outside);
+  }
+  // The chip list scrolls within the navigation row, including on small screens.
+  function setupFilterRail(){
+    const rail=$('filter-rail'),chips=$('fb-chips'),prev=$('earlier-filters'),next=$('later-filters');
+    function edges(){
+      prev.disabled=chips.scrollLeft<1;
+      next.disabled=chips.scrollLeft+chips.clientWidth>=chips.scrollWidth-1;
+    }
+    function layout(){
+      if(rail.hidden)return;
+      rail.classList.toggle('overflowing',chips.scrollWidth>rail.clientWidth+1);
+      edges();
+    }
+    for(const b of [prev,next])b.onclick=()=>chips.scrollBy({left:(b===prev?-1:1)*Math.max(80,chips.clientWidth*.8)});
+    chips.addEventListener('scroll',edges,{passive:true});
+    new MutationObserver(layout).observe(chips,{childList:true});
+    if(window.ResizeObserver)new ResizeObserver(layout).observe(rail);
+    else window.addEventListener('resize',layout);
+    document.fonts?.ready.then(layout);
+  }
   function hideDates(restoreFocus=false){
     if($('date-pop').hidden) return;
     $('date-pop').hidden=true;
@@ -432,7 +500,7 @@ const Dashboard = (() => {
     $('options').onclick=()=>$('options').setAttribute('aria-expanded',$('actions').classList.toggle('is-open'));
     document.addEventListener('click',e=>{
       const a=e.target.closest('a[data-page]');
-      if(a && !(e.ctrlKey||e.metaKey||e.shiftKey)){e.preventDefault();route(a.dataset.page);}
+      if(a && !(e.ctrlKey||e.metaKey||e.shiftKey)){e.preventDefault();if(a.dataset.list)Rankings.request(a.dataset.list);route(a.dataset.page);}
       if(!e.target.closest('#lookup') && (!$('suggestions').hidden || $('searchnote').textContent)){dismiss();syncSearch();}
       if(!e.target.closest('#options')){$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}
     });
@@ -447,20 +515,17 @@ const Dashboard = (() => {
     all('[data-done]').forEach(b=>b.onclick=()=>$('filters').close());
     $('filters').addEventListener('click',e=>{if(e.target===$('filters') && e.clientX<$('filters').getBoundingClientRect().left)$('filters').close();});
     $('filters').onclose=()=>{closeTip();if(page==='map')map.invalidateSize(false);};
-    $('travel').onchange=e=>setMode(e.target.value);
-    $('roads').onchange=e=>setRoads(e.target.value);
+    setupChoice('travel',setMode);
+    setupChoice('roads',setRoads);
+    setupFilterRail();
     $('display').onchange=e=>document.querySelector('input[name=view][value="'+e.target.value+'"]').click();
     $('recenter').onclick=fit;
     new MutationObserver(()=>{
       $('roads').disabled=$('roadsel').disabled;
       $('tool-status').textContent=$('fwy-note').textContent;
-      if(!$('roads').disabled)$('roads').value=roads;
+      if(!$('roads').disabled)setChoice('roads',roads);
     }).observe($('fwy-note'),{childList:true,subtree:true});
-    document.body.dataset.ranking='streets';
-    all('[data-ranking]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{
-      document.body.dataset.ranking=b.dataset.ranking;
-      all('.rank-select button').forEach(r=>r.setAttribute('aria-pressed',r===b));
-    });
+    Rankings.init();
     $('cite').onclick=async()=>{
       const url=new URL(location.href);url.search='';url.hash='methods';
       const citation='Houston Traffic Crash Dashboard. Pharis Fellowship, University of Houston. '+(edition?edition+' edition. ':'')+'Source: TxDOT Crash Records Information System. '+url.href;
@@ -515,6 +580,5 @@ const Dashboard = (() => {
       if(key==='hin') hinLayer.addTo(map); else setOverlay(key,true);
     }
   }
-  return {init,ready,failed,shortDate,indexLocations,render,legend,openMap,restore,restoreOverlays,selectedTally,reportSummary,reportDetails,needsPanels,fit,
-    reportCrashes:()=>current.crashesInMode};
+  return {init,ready,failed,shortDate,indexLocations,render,legend,openMap,restore,restoreOverlays,selectedTally,needsPanels,fit,restoreView:route,measurement:()=>current};
 })();

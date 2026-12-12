@@ -186,59 +186,7 @@
   }
   @media(max-width:1100px){.below{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:680px){.ctrl{flex-basis:100%}.below{grid-template-columns:1fr}}
-  /* ---- printable report (council-ready PDF via the browser's Save as PDF) ---- */
-  /* ---- printed report: two US-letter pages. Page 1: summary, map, top streets. Page 2: charts. ---- */
   #report{display:none}
-  #report .r-page{width:7.5in}
-  #report .r-p2{break-before:page;page-break-before:always}
-  #report .r-hd{border-bottom:3px solid var(--navy);padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-  #report .r-eyebrow{font-size:11px;color:var(--navy);font-weight:700}
-  #report h1.r-title{font-size:22px;font-weight:700;margin:1px 0 2px;line-height:1.15}
-  #report .r-sub{font-size:11.5px;color:var(--muted)}
-  #report .r-date{font-size:10px;color:var(--muted);text-align:right;white-space:nowrap;line-height:1.4}
-  #report .r-stats{display:grid;grid-template-columns:repeat(5,1fr);margin:0 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  #report .r-stat{padding:7px 10px;border-left:1px solid var(--line)}#report .r-stat:first-child{border-left:none;padding-left:0}
-  #report .r-statv{font-size:20px;font-weight:700;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
-  #report .r-statl{font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.3}
-  #report .r-synth{font-size:11.5px;line-height:1.5;margin:0 0 8px}
-  #report .r-map{margin:0 0 10px;break-inside:avoid;page-break-inside:avoid}
-  #report .r-map img{width:100%;height:3.7in;object-fit:cover;border:1px solid var(--line);display:block}
-  #report .r-mapcap{font-size:9.5px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  #report h2.r-sec{font-size:13px;color:var(--navy);margin:0 0 6px;padding-top:0;break-after:avoid;page-break-after:avoid}
-  #report .r-worst{width:100%;border-collapse:collapse;font-size:10.5px;break-inside:avoid;page-break-inside:avoid}
-  #report .r-worst th,#report .r-worst td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding:3px 5px}
-  #report .r-worst td{border-bottom:1px solid var(--line)}
-  #report .r-worst th{font-size:9.5px;color:var(--muted);border-bottom:1.5px solid var(--ink)}
-  #report .r-worst th:nth-child(2),#report .r-worst td:nth-child(2){text-align:left}
-  #report .r-worst td:first-child{color:var(--muted);width:20px}
-  #report .r-facts{font-size:10px;color:var(--muted);margin-top:5px}
-  #report .r-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
-  #report .r-chart{min-width:0;break-inside:avoid;page-break-inside:avoid;border-top:1.5px solid var(--ink);padding-top:5px}
-  #report .r-chart.s2{grid-column:span 2}
-  #report .r-chart h3{font-size:11.5px;font-weight:700;margin:0 0 4px;line-height:1.25}
-  #report .r-chart .bleg{display:flex;gap:10px;flex-wrap:wrap;font-size:9px;color:var(--muted);margin-top:4px}
-  #report .r-chart .bleg span{display:flex;align-items:center;gap:4px}
-  #report .r-chart .dot{width:8px;height:8px;display:inline-block}
-  #report .r-note{font-size:9.5px;color:var(--muted);margin-top:4px;line-height:1.4}
-  #report .hb{grid-template-columns:50% 1fr 34px;gap:5px;margin:0;padding:1px 0;font-size:9px}
-  #report .hb-l{line-height:1.2}
-  #report .hb-t{height:8px}#report .hb-v{min-width:0;font-size:9.5px}
-  #report .hbh{font-size:9.5px;margin:2px 0}
-  #report .hb-off{opacity:.42}
-  #report .donutwrap{gap:10px;flex-wrap:nowrap}#report .donutwrap svg{width:92px;height:92px}
-  #report .dleg{min-width:0}#report .dleg .hb{grid-template-columns:1fr 0 30px}#report .dsw{width:8px;height:8px;margin-right:4px}
-  #report .heat{grid-template-columns:24px repeat(24,minmax(0,1fr));gap:1px;font-size:8px}#report .heat .hc{height:11px}#report .heat .hl{line-height:11px}
-  #report .heatleg{font-size:8.5px;margin-top:4px}#report .heatleg span.ramp i{width:12px;height:7px}
-  #report .r-foot{font-size:9px;color:var(--muted);line-height:1.45;border-top:1px solid var(--line);margin-top:12px;padding-top:7px}
-  #report .r-foot b{color:var(--ink)}
-  @media print{
-    @page{size:letter;margin:0.5in}
-    html,body{background:#fff !important}
-    .wrap,#fbmodal,#rcfg,#tipbox{display:none !important}
-    #report{display:block !important;color:var(--ink);font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    a{color:var(--ink);text-decoration:none}
-  }
-
   /* Shared chart, filter, and report controls */
   :root{--fatal:#a3302a;--serious:#df735c;--ink:#1b1b1b;--muted:#565c65;--line:#dfe1e2;--panel:#f0f0f0;--act:#005ea2;--act-dk:#1a4480;--act-lt:#e7f2f8;--navy:#162e51}
   html,body{background:#fff}
@@ -300,48 +248,6 @@
   @media (prefers-reduced-motion:reduce){.hb-f,.hb-s,.slice,.heat .hc{transition:none}}
   .hb-v{font-variant-numeric:tabular-nums;color:var(--ink);min-width:44px;text-align:right}
   .hbh{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 0 4px}
-  .donutwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  .donutwrap svg{flex:none}
-  .dleg{flex:1;min-width:150px}
-  .dleg .hb{grid-template-columns:auto 1fr auto}
-  .dsw{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
-  .slice{cursor:pointer}.slice:hover{opacity:.85}
-  .heat{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px;font-size:11.5px;color:var(--muted)}
-  .heat .hc{height:17px}.heat .hl{text-align:left;line-height:17px}.heat .hx{text-align:left;white-space:nowrap;height:auto;padding-top:2px}
-  .heatleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px}
-  .heatleg span.ramp{display:inline-flex}.heatleg span.ramp i{display:inline-block;width:18px;height:10px}
-  .tblwrap{overflow-x:auto}
-  .wtbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-  .wtbl th{text-align:right;font-weight:700;color:var(--muted);font-size:12.5px;padding:6px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
-  .wtbl td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-  .wtbl th:nth-child(-n+2),.wtbl td:nth-child(-n+2){text-align:left}
-  .wtbl td:nth-child(2){white-space:normal;min-width:150px}
-  .wtbl tbody tr{cursor:pointer}.wtbl tbody tr:hover{background:var(--act-lt)}
-  .wtbl tr.on td{background:var(--act-lt);font-weight:700}
-  .wtbl .sname{color:var(--act);text-decoration:underline}
-  .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
-  .pair>.card{min-width:0}
-  .pair .wtbl th{white-space:normal;vertical-align:bottom}
-  .wtbl .nm{display:flex;align-items:center;min-width:0}
-  .wtbl .nm .sname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:5em}
-  .wtbl .nm .rtag{flex:none}
-  @media(min-width:1201px){   /* side by side: same fixed columns in both tables so rows and headers line up */
-    .pair .wtbl{table-layout:fixed}
-    .pair .wtbl th:nth-child(1){width:28px}.pair .wtbl th:nth-child(3){width:58px}.pair .wtbl th:nth-child(4){width:82px}
-    .pair .wtbl th:nth-child(5){width:54px}.pair .wtbl th:nth-child(6){width:62px}
-    .pair .wtbl td:nth-child(2){min-width:0}
-    .pair{grid-template-rows:repeat(5,auto);row-gap:0}   /* title, subtitle, table, pager, tip share rows across both cards */
-    .pair>.card{display:grid;grid-row:1/span 5;grid-template-rows:subgrid;align-content:start}
-    .pair .pair-foot{grid-row:6;margin-top:6px}}
-  .pair-foot{grid-column:1/-1;font-size:13px;color:var(--muted);margin-top:-20px}
-  @media(max-width:1200px){.pair{grid-template-columns:minmax(0,1fr)}.pair-foot{margin-top:0}.wtbl .nm{flex-wrap:wrap}.wtbl .nm .sname{white-space:normal;min-width:0}}
-  @media(max-width:680px){.pair .wtbl th,.pair .wtbl td{padding:6px 4px}.pair .wtbl td:nth-child(2){min-width:110px}}
-  .rtag{display:inline-block;font-size:11px;font-weight:600;line-height:16px;padding:0 5px;border-radius:2px;margin-left:6px;vertical-align:1px;white-space:nowrap}
-  .rtag.tx{background:#eef0f3;color:#4a5560}.rtag.hin{background:#efe7f6;color:#6a3d9a}
-  .wfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
-  .pager{display:flex;align-items:center;gap:10px}.pager .morebtn:disabled{opacity:.4;cursor:default;background:#fff}
-  .morebtn{border:1px solid var(--act);color:var(--act);background:#fff;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;border-radius:2px}
-  .morebtn:hover{background:var(--act-lt)}
   .card .note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
   @media(max-width:1100px){.below{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .below>.card{min-width:0}
@@ -381,7 +287,7 @@
       </div>
       <div class="field date-field">
         <span id="date-title">Date range</span>
-        <button class="tool date" id="dates" aria-labelledby="date-title date-label" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-pop"><i data-icon="date"></i><span id="date-label">All dates</span><i data-icon="chevron"></i></button>
+        <button class="tool date picker" id="dates" aria-labelledby="date-title date-label" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-pop"><i data-icon="date"></i><span id="date-label">All dates</span><i data-icon="chevron"></i></button>
         <div id="date-pop" role="dialog" aria-labelledby="picker-title" hidden>
           <div class="picker-heading"><h2 id="picker-title">Date range</h2><button id="date-close" aria-label="Close date range"><i data-icon="close"></i></button></div>
           <div id="periods" role="group" aria-label="Common date ranges"></div>
@@ -393,21 +299,33 @@
           <div class="picker-footer"><button id="date-cancel">Cancel</button><button id="date-apply">Apply dates</button></div>
         </div>
       </div>
-      <div class="field mode-field">
-        <label for="travel">Travel mode</label>
-        <select class="tool" id="travel">
-          <option value="all">All travel modes</option><option value="veh">Driving or riding</option><option value="ped">Walking</option><option value="bike">Biking</option>
-        </select>
+      <div class="field mode-field choice">
+        <label for="travel" id="travel-title">Travel mode</label>
+        <button type="button" class="tool picker" id="travel" aria-labelledby="travel-title travel-label" aria-controls="travel-pop" aria-expanded="false" aria-haspopup="menu">
+          <i data-icon="travel"></i><span id="travel-label">All travel modes</span><i data-icon="chevron"></i>
+        </button>
+        <div class="choice-menu" id="travel-pop" role="menu" aria-labelledby="travel-title" hidden>
+          <h2>Travel mode</h2>
+          <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" value="all">All travel modes<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="veh">Driving or riding<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="ped">Walking<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="bike">Biking<i data-icon="check"></i></button>
+        </div>
       </div>
-      <div class="field road-field">
-        <label for="roads">Road coverage</label>
-        <select class="tool" id="roads">
-          <option value="streets">Surface streets only</option><option value="frontage">With frontage roads</option><option value="freeways">All roads and freeways</option>
-        </select>
+      <div class="field road-field choice">
+        <label for="roads" id="roads-title">Road coverage</label>
+        <button type="button" class="tool picker" id="roads" aria-labelledby="roads-title roads-label" aria-controls="roads-pop" aria-expanded="false" aria-haspopup="menu">
+          <i data-icon="road"></i><span id="roads-label">Surface streets only</span><i data-icon="chevron"></i>
+        </button>
+        <div class="choice-menu" id="roads-pop" role="menu" aria-labelledby="roads-title" hidden>
+          <h2>Road coverage</h2>
+          <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" value="streets">Surface streets only<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="frontage">With frontage roads<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="freeways">All roads and freeways<i data-icon="check"></i></button>
+        </div>
       </div>
       <button class="tool refine" id="refine" aria-haspopup="dialog" aria-controls="filters"><i data-icon="filter"></i><span><span class="more-label">More </span>filters</span></button>
     </div>
-    <div id="fb-chips" class="selections" role="group" aria-label="Active filters" aria-live="polite"></div>
     <div id="tool-status" role="status"></div>
     <div class="view-bar">
       <nav aria-label="Dashboard views" class="sections">
@@ -415,7 +333,15 @@
         <a href="#rankings" data-page="rankings"><i data-icon="rankings"></i>Rankings</a>
         <a href="#trends" data-page="trends"><i data-icon="trends"></i>Trends</a>
       </nav>
-      <div class="shared"><span><i data-icon="link"></i>Filters apply across views</span><button id="reset-views" hidden>Reset all</button></div>
+      <div class="shared">
+        <span class="scope-note" title="Filters apply across views"><i data-icon="link"></i><span id="scope-message">Filters apply across views</span></span>
+        <div id="filter-rail" hidden>
+          <button class="pan-filters" id="earlier-filters" aria-label="Show earlier filters" aria-controls="fb-chips"><i data-icon="chevron"></i></button>
+          <div id="fb-chips" class="selections" role="group" aria-label="Active filters" aria-live="polite"></div>
+          <button class="pan-filters" id="later-filters" aria-label="Show more active filters" aria-controls="fb-chips"><i data-icon="chevron"></i></button>
+        </div>
+        <button id="reset-views" hidden>Reset all</button>
+      </div>
     </div>
   </div>
   <dialog id="filters" aria-labelledby="filter-title">
@@ -578,35 +504,25 @@
       <div id="trend-stats" aria-live="polite"></div>
     </div>
     <p class="wide" id="trend-empty" role="status" hidden>No records match these filters. Remove a filter above to widen the selection.</p>
-    <div class="wide rank-select"><button data-ranking="streets" aria-pressed="true">Between intersections</button><button data-ranking="intersections" aria-pressed="false">At intersections</button></div>
-        <div class="pair wide">
-    <div class="card" data-card="worst">
-      <h3>Streets between intersections <button class="info" onclick="toggleTip(this)" aria-label="About the street ranking">i</button></h3>
-      <div class="sub" id="worst-sub"></div>
-      <div class="tblwrap"><table class="wtbl" id="worst-tbl"></table></div>
-      <div class="wfoot"><div class="pager"><button type="button" class="morebtn" id="worst-prev">Previous 5</button><span id="worst-range"></span><button type="button" class="morebtn" id="worst-next">Next 5</button></div></div>
-      <div class="tip">Streets ranked by the number of people killed or seriously injured in the current view, counting crashes between intersections. Crashes at intersections are ranked in the intersections table. Click a street to select it on the map, with its intersections. Per mile divides by the street's length in the current area. Tags: <b>TxDOT</b> or <b>Part TxDOT</b> when the state owns all or some of the street; <b>HIN</b> or <b>Part HIN</b> when all or some of it is on the City's 2022 High Injury Network.</div>
-    </div>
-    <div class="card" data-card="ix">
-      <h3>Intersections <button class="info" onclick="toggleTip(this)" aria-label="About the intersection ranking">i</button></h3>
-      <div class="sub" id="ix-sub"></div>
-      <div class="tblwrap"><table class="wtbl" id="ix-tbl"></table></div>
-      <div class="wfoot"><div class="pager"><button type="button" class="morebtn" id="ix-prev">Previous 5</button><span id="ix-range"></span><button type="button" class="morebtn" id="ix-next">Next 5</button></div></div>
-      <div class="tip">Each intersection covers the area where its streets cross, reaching 75 feet down each local street or collector and 125 feet down each arterial or frontage road, following the method Vision Zero Austin uses. A crash inside that area counts for the intersection; every other crash counts for its block. Click an intersection to select it on the map. Tags: <b>TxDOT</b> when a state road runs through it; <b>HIN</b> when it is on the City's 2022 High Injury Network.</div>
-    </div>
-    <div class="pair-foot" id="roadfacts"></div>
-    </div>
-    <div class="card wide" data-card="fwy" id="fwy-card" hidden>
-      <h3>Freeway sections <button class="info" onclick="toggleTip(this)" aria-label="About the freeway ranking">i</button></h3>
-      <div class="sub" id="fwy-sub"></div>
-      <div class="tblwrap"><table class="wtbl" id="fwy-tbl" aria-label="Freeway sections"></table></div>
-      <div class="wfoot" id="fwy-foot"><div class="pager" role="group" aria-label="Freeway pages">
-        <button class="morebtn" id="fwy-prev" aria-controls="fwy-tbl">Previous 10</button>
-        <span id="fwy-range" aria-live="polite"></span>
-        <button class="morebtn" id="fwy-next" aria-controls="fwy-tbl">Next 10</button>
-      </div></div>
-      <div class="tip">Main lanes are ranked one section at a time (one direction, between ramps); ramps are ranked together by interchange or exit. Click a row to select it on the map. Per mile divides by the length of the section or ramps.</div>
-    </div>
+    <section class="wide" id="ranking-board" aria-label="Ranked locations">
+      <div class="rank-tools">
+        <div id="rank-switch" role="group" aria-label="Location type">
+          <button data-list="streets" aria-pressed="true">Streets <span></span></button>
+          <button data-list="intersections" aria-pressed="false">Intersections <span></span></button>
+          <button data-list="freeways" aria-pressed="false" hidden>Freeway sections <span></span></button>
+        </div>
+        <label>Rank by <select id="rank-order"></select></label>
+      </div>
+      <div class="rank-help grp"><span id="rank-sub"></span><button class="info" aria-label="About these rankings" onclick="toggleTip(this)">i</button><div class="tip" id="rank-tip"></div></div>
+      <table id="rank-table"></table>
+      <p id="rank-empty" hidden>No matching locations. Try a wider area or date range.</p>
+      <div id="rank-paging">
+        <button id="rank-prev" aria-controls="rank-table"><i class="rk-arrow"></i> Previous 10</button>
+        <span id="rank-range" aria-live="polite"></span>
+        <button id="rank-next" aria-controls="rank-table">Next 10 <i class="rk-arrow"></i></button>
+      </div>
+    </section>
+    <div class="wide" id="rank-notes"><span id="rank-context"></span><span id="roadfacts"></span></div>
     <div class="card span2" data-card="trend">
       <div class="chart-header">
         <h3 id="trend-title">By year</h3>
@@ -623,16 +539,12 @@
       <h3>Travel mode</h3>
       <div class="sub" id="mode-sub">Killed or seriously injured</div>
       <div id="mode-bars"></div>
-      <div id="donut" hidden></div>
-      <div class="note" id="modedeaths" hidden></div>
     </div>
     <div class="card span2" data-card="when">
       <h3>Day and time <button class="info" onclick="toggleTip(this)" aria-label="About the day and time chart">i</button></h3>
       <div class="sub" id="when-sub"></div>
       <div class="heat-scroll"><div id="hour-grid" role="group" aria-label="Filter by weekday and hour"></div></div>
       <div class="chart-foot"><span id="heat-value"></span><div class="heat-scale">Fewer<span id="heat-key"></span>More</div></div>
-      <div id="heat" hidden></div>
-      <div class="note" id="when-note" hidden></div>
       <div class="tip">Each square is one hour of one day of the week, added up across all years shown. Darker squares have more.</div>
     </div>
     <div class="card" data-card="factors">
@@ -770,7 +682,7 @@
     </div>
     <div class="rc-body">
       <div id="rc-content">
-        <label class="rc-field"><span>Report title</span><input type="text" id="rc-title" autocomplete="off" /></label>
+        <label class="rc-field"><span>Report title</span><input type="text" id="rc-title" maxlength="140" autocomplete="off" /></label>
         <section class="rc-scope">
           <div><h3 id="rc-scope-title"></h3><p id="rc-scope-detail"></p></div>
           <button type="button" id="rc-edit">Edit filters</button>
@@ -782,7 +694,8 @@
           <label class="rc-check"><input type="checkbox" id="rc-s-map" checked> <span>Crash map</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-worst" checked> <span>Streets between intersections</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-ix" checked> <span>Intersections</span></label>
-          <label class="rc-check"><input type="checkbox" id="rc-s-trend" checked> <span>Annual totals</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-freeways" checked> <span>Freeway sections</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-trend" checked> <span>Yearly or monthly totals</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-mode" checked> <span>Travel mode</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-when" checked> <span>Day and time</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-factors" checked> <span>Contributing factors</span></label>
@@ -850,9 +763,10 @@
       </div>
     </div>
     <div class="rc-foot">
-      <span class="rc-note" id="rc-message" role="status">Choose Save as PDF in the print window.</span>
+      <span class="rc-note" id="rc-message" role="status">US Letter · Includes sources and methods</span>
       <button class="rc-btn" id="rcfg-cancel" type="button">Cancel</button>
-      <button class="rc-btn rc-primary" id="rcfg-go" type="button"><i data-icon="print"></i>Print or save PDF</button>
+      <button class="rc-btn" id="rcfg-print" type="button"><i data-icon="print"></i>Print</button>
+      <button class="rc-btn rc-primary" id="rcfg-go" type="button"><i data-icon="download"></i>Download PDF</button>
     </div>
   </div>
 </dialog>
@@ -861,6 +775,8 @@
 <script src="traffic-map.js"></script>
 <script src="dashboard-ui.js"></script>
 <script src="dashboard-trends.js"></script>
+<script src="dashboard-rankings.js"></script>
+<script src="dashboard-report.js"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
 // warm sequential ramp (low -> high). The low end is a clear orange, not a pale
@@ -1145,7 +1061,7 @@ function ixStyle(p){
   if(!(v>0)) return {color:ZERO, weight:big?.6:0, opacity:big?.35:0, fillColor:ZERO, fillOpacity:big?.12:0};
   if(v<_ixDotMin && map.getZoom()<IX_ALL_ZOOM) return big ? {color:ZERO, weight:.6, opacity:.35, fillColor:ZERO, fillOpacity:.12} : {opacity:0, fillOpacity:0, weight:0};
   let i=0; while(i<_breaks.length && v>_breaks[i]) i++;
-  return {color:REDS[i], weight:big?1:2+i*0.7, opacity:.9, fillColor:REDS[i], fillOpacity:.8};
+  return {color:REDS[i], weight:big?1:mapStroke()+i*0.7, opacity:.9, fillColor:REDS[i], fillOpacity:.8};
 }
 // Zoomed in (15+), a block is drawn as a band as wide as its intersections (Austin's
 // buffer each side: 40 ft local and collector, 50 ft arterial and frontage, 75 ft major
@@ -1161,6 +1077,10 @@ function cutLine(ll, f0, f1){   // the part of a polyline between fractions f0 a
   if(!(T>0) || s1-s0<=0) return [];
   const out=[at(s0)]; for(let i=1;i<ll.length-1;i++) if(d[i]>s0 && d[i]<s1) out.push(ll[i]); out.push(at(s1)); return out;
 }
+// Make sparse selections legible at city scale and at print resolution.
+function mapStroke(){
+  return map.getZoom()<13 && _shownCount<500 ? 2+4*(1-_shownCount/500) : 2;
+}
 function styleFor(f){
   const p=f.properties;
   if(!segOk(p)) return {opacity:0, fillOpacity:0, weight:0};  // hide other areas / owners, and freeways when off
@@ -1172,7 +1092,7 @@ function styleFor(f){
   const br = corr ? _cbreaks : _breaks; let i=0; while(i<br.length && v>br[i]) i++;
   if(band) return {color:REDS[i], weight:bandPx(p), opacity:.8, lineCap:'butt'};
   // low buckets stay thin + a touch transparent (recede); high buckets are thick + solid (pop)
-  return {color:REDS[i], weight: 2.0+i*1.0, opacity: 0.85+i*0.03, lineCap:'round'};   // bolder + more opaque low end so 1-crash blocks read clearly
+  return {color:REDS[i], weight: mapStroke()+i, opacity: 0.85+i*0.03, lineCap:'round'};   // bolder + more opaque low end so 1-crash blocks read clearly
 }
 
 // the toll, computed from crash points so it filters by year AND district uniformly.
@@ -1641,10 +1561,9 @@ function render(keepZoom=false){
   syncAreaUI();
   syncURL();
 }
-// Defer work for offscreen views. A new selection invalidates both groups,
-// and report generation flushes both before taking its print snapshot.
+// Defer work for offscreen views. A new selection invalidates both groups.
 const panelGroups={
-  rankings:[drawFreeways,drawWorstStreets,drawIntersections],
+  rankings:[Rankings.draw],
   trends:[drawTrend,drawMode,drawWhen,drawFactors,drawPeople,drawLight,drawEquity]
 };
 const pendingPanels=new Set(Object.keys(panelGroups));
@@ -1715,7 +1634,12 @@ function drawFilterBar(){
   for(const [key,label] of [['hin','High Injury Network'],['schools','Schools'],['parks','Parks']]){
     if(document.getElementById(key).checked) chip(label,key);
   }
-  el.innerHTML=chips.join('');
+  const markup=chips.join('');
+  if(el._markup===markup)return;
+  el._markup=markup;
+  el.innerHTML=markup;
+  document.getElementById('filter-rail').hidden=!chips.length;
+  document.getElementById('scope-message').textContent=chips.length?'All views':'Filters apply across views';
 }
 document.getElementById('fb-chips').addEventListener('click',e=>{
   const key=e.target.closest('button')?.dataset.k;
@@ -1859,7 +1783,7 @@ function clearView(){
 function resetAll(){
   mode='all'; sev='ksi'; view='streets'; owner='all'; ymLo=ymHi=null;
   selY.clear(); selM.clear(); selD.clear(); selH.clear(); syncDerived();   // all time facets back to full
-  lightSel=ageSel=sexSel=facSel=0; _worstPage=0; _ixPage=0; freewayPage=0;
+  lightSel=ageSel=sexSel=facSel=0; Rankings.reset();
   selStreet=null; selSeg=null; selIds=new Set();
   const setR=(name,val)=>{ const el=document.querySelector('input[name='+name+'][value="'+val+'"]'); if(el) el.checked=true; };
   setR('sev','ksi'); setR('view','streets'); setR('owner','all');
@@ -1971,7 +1895,7 @@ function pickAge(v){ ageSel = ageSel===v ? 0 : v; render(); }
 function pickSex(v){ sexSel = sexSel===v ? 0 : v; render(); }
 function pickFac(v){ facSel = facSel===v ? 0 : v; render(); }
 
-// --- travel mode: donut (skips the mode filter; the active mode is highlighted) ---
+// Travel mode comparison
 function drawMode(){
   const n={veh:0,ped:0,bike:0}, k={veh:0,ped:0,bike:0};
   for(const p of chartRows()){ if(!inArea(p)||!ownerOkP(p)||!selOk(p)||!timeOk(p)) continue;
@@ -1979,52 +1903,12 @@ function drawMode(){
     const pp=p[PPL]; if(!pp) continue;   // people, by how each was traveling
     for(const c of pp){ if(ageSel && ((c>>2)&7)!==ageSel) continue; if(sexSel && (c&3)!==sexSel) continue;
       const m=TRAVEL_KEY[c>>6]; n[m]++; if((c>>5)&1) k[m]++; } }
-  const tot=n.veh+n.ped+n.bike, keys=['veh','ped','bike'];
   TrendCharts.travel(n,k);
-  const el=document.getElementById('donut');
-  if(!tot){ el._donut=false; el.innerHTML='<div class="note">Nothing to show for this view.</div>'; document.getElementById('modedeaths').textContent=''; return; }
-  const R0=56, SW=22, C=2*Math.PI*R0, shown=mode==='all'?tot:n[mode]||0;
-  if(!el._donut){   // build once; later updates move the arcs (CSS transition)
-    el.innerHTML='<div class="donutwrap"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Travel mode split">'
-      +keys.map(m=>'<circle class="slice" data-m="'+m+'" r="'+R0+'" cx="70" cy="70" fill="none" stroke="'+MODE_COL[m]+'" stroke-width="'+SW+'" stroke-dasharray="0 '+C+'" transform="rotate(-90 70 70)" onclick="pickMode(\''+m+'\')"><title></title></circle>').join('')
-      +'<text class="dn" x="70" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#1b1b1b"></text>'
-      +'<text class="dl" x="70" y="86" text-anchor="middle" font-size="11" fill="#565c65"></text></svg>'
-      +'<div class="dleg">'+keys.map(m=>'<div class="hb hb-click" data-m="'+m+'" role="button" tabindex="0" onclick="pickMode(\''+m+'\')" title="Show only '+MODE_LAB[m].toLowerCase()+'">'
-        +'<span class="hb-l"><span class="dsw" style="background:'+MODE_COL[m]+'"></span>'+MODE_LAB[m]+'</span><span></span><span class="hb-v"></span></div>').join('')+'</div></div>';
-    el._donut=true;
-  }
-  let off=0;
-  keys.forEach(m=>{ const frac=n[m]/tot, len=frac>0?Math.max(0,frac*C-(frac<1?2:0)):0, c=el.querySelector('circle[data-m='+m+']');
-    c.setAttribute('stroke-dasharray',len+' '+(C-len)); c.setAttribute('stroke-dashoffset',-off); c.setAttribute('opacity',mode==='all'||mode===m?1:.3);
-    c.querySelector('title').textContent=MODE_LAB[m]+': '+fmt(n[m]); off+=frac*C;
-    const row=el.querySelector('.dleg [data-m='+m+']'), on=mode===m;
-    row.className='hb hb-click'+(mode!=='all'&&!on?' hb-off':'')+(on?' hb-on':''); row.setAttribute('aria-pressed',on);
-    row.querySelector('.hb-v').textContent=Math.round(100*n[m]/tot)+'%'; });
-  el.querySelector('.dn').textContent=fmt(shown); el.querySelector('.dl').textContent=mode==='all'?'total':MODE_LAB[mode].toLowerCase();
-  const kt=k.veh+k.ped+k.bike;
-  document.getElementById('modedeaths').textContent=kt ? (sev==='all' ? (fmt(kt)+' fatal crashes: '+fmt(k.ped)+' involved someone walking and '+fmt(k.bike)+' someone biking.')
-    : (fmt(kt)+' '+(kt===1?'person':'people')+' killed: '+fmt(k.ped)+' walking, '+fmt(k.bike)+' biking, and '+fmt(k.veh)+' in or on a vehicle.')) : '';
 }
-
-// --- day and time heatmap (display only; follows every filter except hour and day) ---
-const HEAT=['#fbe6e0','#f5c4b6','#ec9d88','#df735c','#c24b3a','#a3302a','#74201b'];
 function drawWhen(){
   const g=new Array(168).fill(0);
   for(const p of chartRows()){ if(p[8]==null||!p[7]) continue;
     if(!timeOk(p,'hour,dow')||!inLens(p)) continue; const w=wts(p), v=w[0]+w[1]; if(v) g[dowOf(p[7])*24+p[8]]+=v; }
-  const max=Math.max(...g), hl=h=> h===0?'12a':h===12?'12p':h<12?h+'a':(h-12)+'p';
-  const hm=document.getElementById('heat');
-  if(!hm._cells){
-    let h='<div class="heat" role="img" aria-label="People killed or seriously injured by day of week and hour">';
-    for(let d=0;d<7;d++){ h+='<div class="hl">'+DOW_LAB[d]+'</div>'; for(let hr=0;hr<24;hr++) h+='<div class="hc"></div>'; }
-    h+='<div></div>'; for(let hr=0;hr<24;hr++) h+='<div class="hx">'+(hr%3===0?hl(hr):'')+'</div>';
-    h+='</div><div class="heatleg">Fewer <span class="ramp">'+HEAT.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span> More</div>';
-    hm.innerHTML=h; hm._cells=[...hm.querySelectorAll('.hc')];
-  }
-  hm.firstChild.setAttribute('aria-label', unitWord()+' by day of week and hour');
-  for(let d=0;d<7;d++) for(let hr=0;hr<24;hr++){ const v=g[d*24+hr], lvl=v&&max?Math.min(HEAT.length-1,Math.floor(v/max*HEAT.length)):-1, c=hm._cells[d*24+hr];
-    c.style.background=lvl<0?'#f1f2f3':HEAT[lvl]; c.style.opacity=((selD.size&&!selD.has(d))||(selH.size&&!selH.has(hr)))?.25:1;
-    c.title=DOW_LAB[d]+' '+hourLabel(hr)+': '+fmt(v); }
   document.getElementById('when-sub').textContent='Choose a weekday, an hour, or a square for both.';
   TrendCharts.heat(g);
 }
@@ -2107,7 +1991,7 @@ function drawEquity(){
 }
 
 // --- most dangerous streets (table) ---
-let _worstPage=0, _worstSize=5, _worstSig='', _lenCache={key:null, v:null}, _rankCache={sig:null, rows:null};
+let _lenCache={key:null, v:null}, _rankCache={sig:null, rows:null};
 function streetLengths(){   // street name -> {ft, tx, hin} over segments in the current area and owner filter
   const key=(district||'')+'|'+(sn||'')+'|'+(poly?poly.key:'')+'|'+owner+'|'+roads;
   if(_lenCache.key===key) return _lenCache.v; const o={};
@@ -2119,7 +2003,7 @@ function streetLengths(){   // street name -> {ft, tx, hin} over segments in the
 function selectedSurfaceStreet(){
   return !!selStreet && !selStreet.startsWith('__seg__') && [...selIds].some(id=>!seg2fwy[id]);
 }
-function pageForRow(i,size){return Math.floor(Math.max(i,0)/size);}
+
 
 const viewSig=()=>[mode,sev,owner,district,sn,poly?poly.key:'',[...selY],[...selM],[...selD],[...selH],ymLo,ymHi,lightSel,ageSel,sexSel,facSel,roads].join('|');
 // streets ranked within the current filters (not the street selection); shared by the table and the popups
@@ -2140,8 +2024,6 @@ function streetRankNow(name){
   return {rank, total:rows.length};
 }
 // freeway sections one at a time, ramps by interchange or exit; shown when freeways are included
-const freewayPageSize=10;
-let freewayPage=0, freewaySignature='', freewayRows=[], focusedFreeway=null;
 function rankFreeways(){
   const units={}, props={};
   geo.eachLayer(l=>{ const p=l.feature.properties; if(p._fwy) props[p.seg_id]=p; });
@@ -2153,75 +2035,11 @@ function rankFreeways(){
   return Object.keys(units).map(k=>({k, ...units[k], t:units[k].f+units[k].s, ft:len[k]||0}))
     .sort((a,b)=>b.t-a.t||b.f-a.f||a.k.localeCompare(b.k));
 }
-function drawFreeways(){
-  const card=document.getElementById('fwy-card');
-  card.hidden=!fwyOn;
-  if(!fwyOn){freewaySignature='';freewayRows=[];return;}
-  const sig=viewSig();
-  if(sig!==freewaySignature){
-    freewayRows=rankFreeways();freewaySignature=sig;freewayPage=0;focusedFreeway=null;
-  }
-  const focus=selSeg?._fwy?'s:'+selSeg.seg_id:selStreet && !selectedSurfaceStreet()?'g:'+selStreet:null;
-  if(focusedFreeway!==focus){
-    focusedFreeway=focus;
-    if(focus)freewayPage=pageForRow(freewayRows.findIndex(r=>r.k===focus),freewayPageSize);
-  }
-  const count=freewayRows.length, last=Math.max(0,Math.ceil(count/freewayPageSize)-1);
-  freewayPage=Math.max(0,Math.min(freewayPage,last));
-  const first=freewayPage*freewayPageSize, rows=freewayRows.slice(first,first+freewayPageSize);
-  document.getElementById('fwy-foot').hidden=!count;
-  document.getElementById('fwy-prev').disabled=freewayPage===0;
-  document.getElementById('fwy-next').disabled=freewayPage===last;
-  document.getElementById('fwy-range').textContent=count?fmt(first+1)+' to '+fmt(first+rows.length)+' of '+fmt(count):'';
-  const all=sev==='all';
-  document.getElementById('fwy-sub').textContent='Main lanes are ranked by direction between ramps. Ramps are grouped by exit or interchange.';
-  const head='<thead><tr><th>#</th><th>Freeway section or ramps</th><th>'+(all?'Killed or seriously injured':'Killed')+'</th><th>'+(all?'Other crashes':'Seriously injured')+'</th><th>Total</th><th>Miles</th><th>Per mile</th></tr></thead>';
-  const body=rows.map((r,i)=>{ const mi=r.ft/5280, isGrp=r.k.startsWith('g:'), lab=isGrp?r.pr.name:(r.pr.label||r.pr.name);
-    const click = isGrp ? 'selectStreet('+esc(JSON.stringify(r.pr.name))+',true)' : 'selectSegById('+esc(JSON.stringify(r.pr.seg_id))+')';
-    const on = isGrp ? selStreet===r.pr.name : (selSeg && selSeg.seg_id===r.pr.seg_id);
-    return '<tr'+(on?' class="on"':'')+' tabindex="0" role="button" onclick="'+click+'"><td>'+(first+i+1)+'</td><td><span class="sname">'+esc(lab)+'</span></td><td>'+fmt(r.f)+'</td><td>'+fmt(r.s)+'</td><td><b>'+fmt(r.t)+'</b></td><td>'+(mi?mi.toFixed(2):'–')+'</td><td>'+(mi>=0.05?(r.t/mi).toFixed(1):'–')+'</td></tr>'; }).join('');
-  document.getElementById('fwy-tbl').innerHTML = rows.length ? head+'<tbody>'+body+'</tbody>' : '<tbody><tr><td style="text-align:left;color:var(--muted)">No freeway crashes in this view.</td></tr></tbody>';
-}
 function selectSegById(id,showMap=true){
   const layer=traffic.byId.get(id);
   if(layer)selectSeg(layer.feature.properties,true,showMap);
 }
-function drawWorstStreets(){
-  const rows=rankStreets();
-  const all=sev==='all';
-  document.getElementById('worst-sub').textContent=selectedSurfaceStreet() && !rows.some(r=>r.nm===selStreet)
-    ?'No matching records between intersections on '+selStreet+'.'
-    :'Counts exclude intersections. Select a street to see its full profile.';
-  const tbl=document.getElementById('worst-tbl');
-  const street=selectedSurfaceStreet()?selStreet:null;
-  const sig=viewSig()+'|'+(street||'');
-  if(sig!==_worstSig){
-    _worstSig=sig;
-    _worstPage=street?pageForRow(rows.findIndex(r=>r.nm===street),_worstSize):0;
-  }
-  const pages=Math.max(1,Math.ceil(rows.length/_worstSize)); if(_worstPage>=pages) _worstPage=pages-1;
-  const first=_worstPage*_worstSize;
-  document.getElementById('worst-prev').disabled=_worstPage===0; document.getElementById('worst-next').disabled=_worstPage>=pages-1;
-  document.getElementById('worst-range').textContent=rows.length ? ((first+1)+' to '+Math.min(rows.length,first+_worstSize)+' of '+fmt(rows.length)) : '';
-  if(!rows.length){ tbl.innerHTML='<tbody><tr><td colspan="9" style="text-align:left;color:var(--muted)">No streets in this view.</td></tr></tbody>'; }
-  else {
-    const head='<thead><tr><th>#</th><th>Street</th><th>'+(all?'Killed or seriously injured':'Killed')+'</th><th>'+(all?'Other crashes':'Seriously injured')+'</th><th>Total</th>'+(_tblFull?'<th>Miles</th>':'')+'<th>Per mile</th>'+(_tblFull?'<th>Owner</th><th>High Injury Network</th>':'')+'</tr></thead>';
-    const body=rows.slice(first,first+_worstSize).map((r,i)=>{ const mi=r.L?r.L.ft/5280:0, txs=r.L&&r.L.ft?r.L.tx/r.L.ft:0, hs=r.L&&r.L.ft?r.L.hin/r.L.ft:0;
-      const own=txs>=.9?'TxDOT':txs<=.1?'City':'City and TxDOT', hin=hs>=.5?'Yes':hs>=.05?'Part':'No';
-      const tags=_tblFull?'':(own==='City'?'':'<span class="rtag tx">'+(own==='TxDOT'?'TxDOT':'Part TxDOT')+'</span>')+(hin==='No'?'':'<span class="rtag hin">'+(hin==='Yes'?'HIN':'Part HIN')+'</span>');
-      return '<tr'+(selStreet===r.nm?' class="on"':'')+' tabindex="0" role="button" onclick="selectStreet('+esc(JSON.stringify(r.nm))+',true)">'
-        +'<td>'+(first+i+1)+'</td><td><div class="nm"><span class="sname" title="'+esc(r.nm)+'">'+esc(r.nm)+'</span>'+tags+'</div></td><td>'+fmt(r.f)+'</td><td>'+fmt(r.s)+'</td><td><b>'+fmt(r.t)+'</b></td>'
-        +(_tblFull?'<td>'+(mi?mi.toFixed(1):'–')+'</td>':'')+'<td>'+(mi>=0.1?(r.t/mi).toFixed(1):'–')+'</td>'+(_tblFull?'<td>'+own+'</td><td>'+hin+'</td>':'')+'</tr>'; }).join('');
-    tbl.innerHTML=head+'<tbody>'+body+'</tbody>';
-  }
-  // ownership and High Injury Network shares for the whole view
-  let n=0, tx=0, toll=0, hin=0;
-  for(const p of (sev==='ksi'?injuryRows:pts)){ if(!timeOk(p)||!modeOkP(p)||!inArea(p)||!ownerOkP(p)) continue; const w=wts(p), v=w[0]+w[1]; if(!v) continue; n+=v; if(p[RT]===2) toll+=v; else if(p[13]===1) tx+=v; if(p[12]===1) hin+=v; }
-  document.getElementById('roadfacts').textContent= n ? ((selIds.size?'Across the full area, ':'In this view, ')+Math.round(100*tx/n)+'% were on TxDOT-owned roads'+(toll?', '+Math.round(100*toll/n)+'% on toll roads,':'')+' and '+Math.round(100*hin/n)+'% on the City’s High Injury Network.') : '';
-}
-// --- most dangerous intersections (table) ---
-let _ixPage=0, _ixSize=5, _ixSig='', _ixRank={sig:null, rows:null};
-let _tblFull=false;   // the printed report uses every column; on screen owner and HIN are tags after the name
+let _ixRank={sig:null,rows:null};
 function rankIntersections(){   // within the current filters (not the selection), like the street table
   const sig=viewSig(); if(_ixRank.sig===sig) return _ixRank.rows;
   const agg={};
@@ -2235,28 +2053,6 @@ function ixRankNow(id){
   const rows=rankIntersections(), i=rows.findIndex(r=>r.id===id); if(i<0) return null;
   let rank=i+1; while(rank>1 && rows[rank-2].t===rows[i].t) rank--;   // ties share a rank
   return {rank, total:rows.length};
-}
-function drawIntersections(){
-  const tbl=document.getElementById('ix-tbl'); if(!tbl) return;
-  const street=selectedSurfaceStreet()?selStreet:null, focus=selSeg?._ix?selSeg.seg_id:null;
-  const ranked=rankIntersections(), all=sev==='all';
-  const rows=street?ranked.filter(r=>selIds.has(r.p.seg_id)):ranked;
-  document.getElementById('ix-sub').textContent=street?'Along '+street+', including all approaches.':'Counts include all approaches. Select an intersection to see it on the map.';
-  const sig=viewSig()+'|'+(street||'')+'|'+(focus??'');
-  if(sig!==_ixSig){
-    _ixSig=sig;
-    _ixPage=focus!=null?pageForRow(rows.findIndex(r=>r.p.seg_id===focus),_ixSize):0;
-  }
-  const pages=Math.max(1,Math.ceil(rows.length/_ixSize)); if(_ixPage>=pages) _ixPage=pages-1;
-  const first=_ixPage*_ixSize;
-  document.getElementById('ix-prev').disabled=_ixPage===0; document.getElementById('ix-next').disabled=_ixPage>=pages-1;
-  document.getElementById('ix-range').textContent=rows.length ? ((first+1)+' to '+Math.min(rows.length,first+_ixSize)+' of '+fmt(rows.length)) : '';
-  if(!rows.length){ tbl.innerHTML='<tbody><tr><td colspan="7" style="text-align:left;color:var(--muted)">No intersections in this view.</td></tr></tbody>'; return; }
-  const head='<thead><tr><th>#</th><th>Intersection</th><th>'+(all?'Killed or seriously injured':'Killed')+'</th><th>'+(all?'Other crashes':'Seriously injured')+'</th><th>Total</th>'+(_tblFull?'<th>Owner</th><th>High Injury Network</th>':'')+'</tr></thead>';
-  const body=rows.slice(first,first+_ixSize).map((r,i)=>'<tr'+(selSeg&&selSeg.seg_id===r.p.seg_id?' class="on"':'')+' tabindex="0" role="button" onclick="selectSegById('+esc(JSON.stringify(r.p.seg_id))+')">'
-      +'<td>'+(first+i+1)+'</td><td><div class="nm"><span class="sname" title="'+esc(r.p.name)+'">'+esc(r.p.name)+'</span>'+(_tblFull?'':(r.p.on_txdot?'<span class="rtag tx">TxDOT</span>':'')+(r.p.on_hin?'<span class="rtag hin">HIN</span>':''))+'</div></td><td>'+fmt(r.f)+'</td><td>'+fmt(r.s)+'</td><td><b>'+fmt(r.t)+'</b></td>'
-      +(_tblFull?'<td>'+(r.p.on_txdot?'TxDOT road':'City')+'</td><td>'+(r.p.on_hin?'Yes':'No')+'</td>':'')+'</tr>').join('');
-  tbl.innerHTML=head+'<tbody>'+body+'</tbody>';
 }
 // year-to-date comparison for the latest (partial) year
 function drawYTD(){
@@ -2281,32 +2077,13 @@ function chartInc(p){ if(sev==='all') return true; const w=ppl(p); return w[0]+w
 function yearStacks(){ const f={},s={}; for(const p of chartRows()){ if(!timeOk(p)||!inLens(p))continue;
   const w=wts(p); if(!w[0]&&!w[1]) continue; const y=p[6]; f[y]=(f[y]||0)+w[0]; s[y]=(s[y]||0)+w[1]; } return {f,s}; }
 
-function niceMax(m){ for(const s of [4,8,12,16,20,30,40,60,80,100,150,200]) if(m<=s) return s; return Math.ceil(m/100)*100; }
-// compact y-axis tick label so large all-crashes counts fit the narrow left margin (41500 -> "42k", 8400 -> "8.4k")
 function fmtTick(v){ v=Math.round(v); if(v<1000) return ''+v; const k=v/1000; return (k>=10?Math.round(k):Math.round(k*10)/10)+'k'; }
-function stackLegend(){ return sev==='all'
-  ? '<span><span class="dot" style="background:'+FATAL_C+'"></span>Killed or seriously injured</span>'
-    +'<span><span class="dot" style="background:'+SERIOUS_C+'"></span>Other crashes</span>'
-  : '<span><span class="dot" style="background:'+FATAL_C+'"></span>Killed</span>'
-    +'<span><span class="dot" style="background:'+SERIOUS_C+'"></span>Seriously injured</span>'; }
-// SVG charts morph in place: the bars (rect.bar) keep their identity across
-// renders and transition their height/y to the new values (CSS) instead of the
-// chart being rebuilt and fading in. The SVG is only rebuilt when the bar set
-// itself changes (e.g. drilling year -> month), where a morph isn't meaningful.
-const _SVGNS='http://www.w3.org/2000/svg';
-function _svg(tag,attrs){ const e=document.createElementNS(_SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
-// ----- temporal facet selection: a two-handle slider sets a range; clicking a bar collapses to
-// that one bucket. Cyclical axes (month/dow/hour) wrap, so a range can span e.g. 6pm->6am. -----
 const AX={
   year: {cyc:false, set:()=>selY, n:()=>vz.years.length, val:i=>vz.years[i], idx:v=>vz.years.indexOf(v), fmt:v=>String(v)},
   month:{cyc:true,  set:()=>selM, n:()=>12, val:i=>i+1, idx:v=>v-1, fmt:v=>MONTHS[v-1]},
   dow:  {cyc:true,  set:()=>selD, n:()=>7,  val:i=>i,   idx:v=>v,   fmt:v=>DOW_LAB[v]},
   hour: {cyc:true,  set:()=>selH, n:()=>24, val:i=>i,   idx:v=>v,   fmt:v=>hourLabel(v)}
 };
-const RPFX={year:'yr', month:'mo', hour:'hr', dow:'dw'};       // slider element id prefix per dim
-const RCHART={year:'trend', month:'month', hour:'tod', dow:'dow'};  // chart container id per dim
-function _setFor(dim){ return AX[dim].set(); }
-function _valAt(dim,i){ return AX[dim].val(i); }
 function _commitSel(dim){ if(dim==='year') ymLo=ymHi=null; render(); }
 // the selected buckets as a contiguous arc {from,to,all} in index space (for the slider + labels).
 // cyclical wrap is encoded as from>to (e.g. hour 18..6 = evening through morning).
@@ -2316,80 +2093,9 @@ function arcOf(dim){ const ax=AX[dim], S=ax.set(), n=ax.n();
   if(!ax.cyc){ let lo=sel.indexOf(true), hi=n-1; while(hi>0&&!sel[hi])hi--; return {from:lo,to:hi,all:false}; }
   let from=0,to=n-1; for(let i=0;i<n;i++){ if(sel[i]&&!sel[(i-1+n)%n])from=i; if(sel[i]&&!sel[(i+1)%n])to=i; }
   return {from,to,all:false}; }
-// write an arc (from->to, forward with wrap for cyclical) into the facet Set; a full span clears it (= no filter)
-function setArc(dim,from,to){ const ax=AX[dim], n=ax.n(), S=ax.set(); S.clear();
-  const idxs=[];
-  if(!ax.cyc){ const lo=Math.min(from,to),hi=Math.max(from,to); for(let i=lo;i<=hi;i++)idxs.push(i); }
-  else if(from<=to){ for(let i=from;i<=to;i++)idxs.push(i); }
-  else { for(let i=from;i<n;i++)idxs.push(i); for(let i=0;i<=to;i++)idxs.push(i); }
-  if(idxs.length<n) idxs.forEach(i=>S.add(ax.val(i))); }
-function chartCollapse(dim,i){ const S=AX[dim].set(), v=AX[dim].val(i); if(S.size===1&&S.has(v)) S.clear(); else { S.clear(); S.add(v); } _commitSel(dim); }
-function clearDim(dim){ AX[dim].set().clear(); _commitSel(dim); }
 function facetLabel(dim){ const ax=AX[dim], arc=arcOf(dim); if(arc.all) return null;
   return arc.from===arc.to ? ax.fmt(ax.val(arc.from)) : (ax.fmt(ax.val(arc.from))+'–'+ax.fmt(ax.val(arc.to))); }
-// position a panel's slider handles + fill(s) from its facet Set (one band, or two for a wrap)
-function drawBarChart(container, labels, fatal, serious, opt){
-  opt=opt||{}; const W=opt.w||340, H=opt.h||156, L=34, R=6, T=10, B=26;
-  const n=labels.length, pw=W-L-R, ph=H-T-B, gap=pw/n, bw=Math.max(2,gap*0.72);
-  const tot=labels.map((_,i)=>(fatal[i]||0)+(serious[i]||0));
-  const nice=niceMax(Math.max(1,...tot)), y=v=>T+ph-(v/nice)*ph;
-  const key=W+'|'+n+'|'+labels.join('|')+'|line:'+(opt.line?1:0)+'|hit:'+((opt.dim||opt.clickKeys)?1:0);  // structure identity
-  let st=container._chart;
-  if(!st || st.key!==key){   // (re)build from scratch: structure changed
-    container.textContent='';
-    const svg=_svg('svg',{class:'chartsvg',viewBox:'0 0 '+W+' '+H,width:'100%',style:'display:block'});
-    st={key,svg,grid:[],gridT:[],se:[],fa:[],xlab:[],hit:[],line:null};
-    [0,1,2].forEach(()=>{ const ln=_svg('line',{stroke:'#eceef1'}); svg.appendChild(ln); st.grid.push(ln);
-      const tx=_svg('text',{'text-anchor':'end','font-size':12,fill:'#5b6672'}); svg.appendChild(tx); st.gridT.push(tx); });
-    for(let i=0;i<n;i++){
-      const rse=_svg('rect',{class:'bar',rx:1,fill:SERIOUS_C,y:T+ph,height:0}); svg.appendChild(rse); st.se.push(rse);
-      const rfa=_svg('rect',{class:'bar',rx:1,fill:FATAL_C,y:T+ph,height:0}); svg.appendChild(rfa); st.fa.push(rfa);
-      const xl=_svg('text',{'text-anchor':'middle','font-size':12,'font-weight':500,fill:'#5b6672'}); svg.appendChild(xl); st.xlab.push(xl);
-      if(opt.dim||opt.clickKeys){ const hit=_svg('rect',{class:'barhit',style:'cursor:pointer'}); const ti=_svg('title',{}); hit.appendChild(ti); svg.appendChild(hit); st.hit.push(hit); }
-    }
-    if(opt.line){ st.line=_svg('polyline',{fill:'none',stroke:'#15212b','stroke-width':1.5,'stroke-dasharray':'4 3',opacity:0.7}); svg.appendChild(st.line); }
-    container.appendChild(svg); container._chart=st;
-  }
-  st.dim=opt.dim;
-  [0,nice/2,nice].forEach((t,i)=>{ const yy=y(t);   // gridlines fixed in pixels; only the labels change with the scale
-    st.grid[i].setAttribute('x1',L); st.grid[i].setAttribute('y1',yy); st.grid[i].setAttribute('x2',W-R); st.grid[i].setAttribute('y2',yy);
-    st.gridT[i].setAttribute('x',L-5); st.gridT[i].setAttribute('y',yy+4); st.gridT[i].textContent=fmtTick(t); });
-  for(let i=0;i<n;i++){
-    const x=L+gap*i+(gap-bw)/2, se=serious[i]||0, fa=fatal[i]||0;
-    const hSe=(se/nice)*ph, hFa=(fa/nice)*ph, ySe=T+ph-hSe, yFa=ySe-hFa;
-    const op=(opt.fadeIdx&&opt.fadeIdx.has(i))?.45:1;
-    const rse=st.se[i]; rse.setAttribute('x',x); rse.setAttribute('width',bw);
-    rse.setAttribute('y',se>0?ySe:T+ph); rse.setAttribute('height',se>0?hSe:0); rse.setAttribute('opacity',op);
-    const rfa=st.fa[i]; rfa.setAttribute('x',x); rfa.setAttribute('width',bw);
-    rfa.setAttribute('y',fa>0?yFa:(se>0?ySe:T+ph)); rfa.setAttribute('height',fa>0?hFa:0); rfa.setAttribute('opacity',op);
-    const xl=st.xlab[i]; xl.setAttribute('x',x+bw/2); xl.setAttribute('y',H-9); xl.textContent=labels[i]||'';
-    if(opt.dim||opt.clickKeys){ const hit=st.hit[i]; hit.setAttribute('x',x-1); hit.setAttribute('y',T); hit.setAttribute('width',bw+2); hit.setAttribute('height',ph);
-      if(opt.dim){
-        const value=AX[opt.dim].val(i), selected=AX[opt.dim].set();
-        hit.setAttribute('role','button');hit.setAttribute('tabindex','0');
-        hit.setAttribute('aria-label',value+', '+fmt(tot[i])+' '+opt.unit);
-        hit.setAttribute('aria-pressed',selected.size===1 && selected.has(value));
-        hit.onclick=()=>chartCollapse(opt.dim,i);
-      }
-      else if(opt.clickKeys) hit.setAttribute('onclick',opt.clickKeys[i]);
-      hit.firstChild.textContent=tot[i]+' '+(opt.unit||'killed or seriously injured'); }
-  }
-  if(st.line){
-    const lp=[]; for(let i=0;i<n;i++){ const v=opt.line[i]; if(v==null) continue; lp.push((L+gap*i+gap/2)+','+y(Math.max(0,v))); }
-    if(lp.length>1){ st.line.setAttribute('points',lp.join(' ')); st.line.style.display=''; } else st.line.style.display='none';
-  }
-}
-// cyclical month distribution (Jan-Dec) across every year shown -- seasonality
-// per-panel sub line: a hint when nothing is selected on this axis, else the selection + a clear link
-function facetSub(dim, hint){ const lab=facetLabel(dim); if(lab===null) return hint;
-  return '<b>'+lab+'</b>&nbsp;&nbsp;<span style="color:var(--act);cursor:pointer;text-decoration:underline" onclick="clearDim(\''+dim+'\')">clear</span>'; }
 function drawTrend(){TrendCharts.time();}
-function annualPrintChart(){
-  const k=yearStacks(),labels=vz.years.map(yr=>'’'+String(yr).slice(-2));
-  const el=document.createElement('div');
-  drawBarChart(el,labels,vz.years.map(y=>k.f[y]||0),vz.years.map(y=>k.s[y]||0),{w:470,h:118});
-  return el.innerHTML;
-}
 const DOW_LAB=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 function selectYear(y){ if(selY.size===1 && selY.has(y)) selY.clear(); else { selY.clear(); selY.add(y); } _commitSel('year'); }
 function selectMonth(m){ if(selM.size===1 && selM.has(m)) selM.clear(); else { selM.clear(); selM.add(m); } _commitSel(); }
@@ -2661,7 +2367,7 @@ document.getElementById('share').onclick=async()=>{
   else { window.prompt('Copy this dashboard link',url); }
   _shareTimer=setTimeout(()=>{ notice.textContent=''; }, 2200);
 };
-// ---- printable report (council-ready PDF via the browser's Save as PDF) -------
+// ---- report map capture ----
 // Snapshot the current map by compositing the basemap tiles + the vector overlay
 // canvas onto one canvas. crossOrigin tiles keep it untainted; if a basemap blocks
 // CORS we fall back to the overlay alone (shape without the basemap).
@@ -2676,8 +2382,8 @@ function captureMap(){
     traffic.capture(ctx,mr);
     if(oc){ const r=oc.getBoundingClientRect(); try{ ctx.drawImage(oc, r.left-mr.left, r.top-mr.top, r.width, r.height); }catch(e){} }
     return c; };
-  try{ return draw(true).toDataURL('image/png'); }
-  catch(e){ try{ return draw(false).toDataURL('image/png'); }catch(e2){ return null; } }
+  try{ return draw(true).toDataURL('image/jpeg',.95); }
+  catch(e){ try{ return draw(false).toDataURL('image/jpeg',.95); }catch(e2){ return null; } }
 }
 // snap the map (no animation) to the active area's bounds and wait for its tiles,
 // so the captured image is zoomed to the filtered view (not mid-animation / citywide).
@@ -2702,7 +2408,7 @@ function settleMap(){
 function viewDesc(){
   const region = areaName()||'City of Houston';
   const when = !mrActive()&&!selY.size&&!selM.size&&fullSpan() ? fullSpan() : timeSpan(false);
-  const modeTxt = mode==='ped'?'people walking' : mode==='bike'?'people biking' : mode==='veh'?'people in vehicles' : null;
+  const modeTxt=mode==='all'?null:MODE_LAB[mode];
   const sel = selStreet!==null ? (selStreet.startsWith('__seg__')?'a selected block':selStreet) : (selSeg!==null ? (selSeg.name||'a selected block') : null);
   const extras=[];
   if(hrNarrow()){ extras.push(timeChoice(HOUR_BANDS,selH,'hour')); }
@@ -2716,110 +2422,103 @@ function viewDesc(){
   if(sev==='all') extras.push('All crashes');
   return {region, when, modeTxt, sel, extras};
 }
-const _ih=id=>{ const e=document.getElementById(id); return e?e.innerHTML:''; };
-const RSECT_KEYS=['summary','map','worst','ix','trend','mode','when','factors','people','light','eq'];
-const RSECT_DEFAULT=Object.fromEntries(RSECT_KEYS.map(k=>[k,true]));
-// build the report honoring cfg, await the map image decode, then print
+const RSECT_KEYS=['summary','map','worst','ix','freeways','trend','mode','when','factors','people','light','eq'];
+// All numbers in the exported charts describe the actual subset. Unlike the
+// clickable charts, the report never restores muted categories for comparison.
+function reportData(cfg){
+  const d=Dashboard.measurement(), desc=viewDesc(), S=cfg.sections;
+  const all=sev==='all', years=vz.years.filter(y=>mrActive()?y*12<=ymHi&&y*12+11>=ymLo:!selY.size||selY.has(y));
+  // A one-year selection has a more useful comparison at monthly resolution.
+  const monthly=years.length===1, times=new Array(168).fill(0);
+  const periods=new Map();
+  if(monthly){
+    for(let m=1;m<=12;m++){
+      const ym=years[0]*12+m-1;
+      if(ym>lastDataMonth() || (mrActive()&&(ym<ymLo||ym>ymHi)) || (selM.size&&!selM.has(m)))continue;
+      periods.set(m,[MONTHS[m-1].slice(0,3),0,0]);
+    }
+  }else for(const y of years)periods.set(y,[String(y),0,0]);
+  const pair=name=>[name,0,0], travel=TRAVEL_KEY.map(m=>pair(MODE_LAB[m]));
+  const age=AGE_LAB.map(pair), sex=SEX_LAB.map(pair), lighting=LIGHT_LAB.map(pair);
+  const factors=FACTORS.map(([,name])=>pair(name));
+  for(const p of chartRows()){
+    if(!inLens(p)||!timeOk(p))continue;
+    const [f,s]=wts(p),n=f+s;
+    if(!n)continue;
+    const add=row=>{if(row){row[1]+=f;row[2]+=s;}};
+    add(periods.get(monthly?+p[7]?.slice(5,7):p[6]));add(lighting[p[LT]||0]);
+    if(p[7]&&p[8]!=null)times[dowOf(p[7])*24+p[8]]+=n;
+    if(all)add(travel[p[4]?1:p[5]?2:0]);
+    FACTORS.forEach(([bit],i)=>{if(p[FAC]&bit)factors[i][1]++;});
+    for(const c of p[PPL]||[]){
+      const m=c>>6,ag=(c>>2)&7,sx=c&3,slot=(c>>5)&1?1:2;
+      if((mode!=='all'&&m!==TRAVEL[mode])||(ageSel&&ag!==ageSel)||(sexSel&&sx!==sexSel))continue;
+      if(!all)travel[m][slot]++;
+      if(age[ag])age[ag][slot]++; if(sex[sx])sex[sx][slot]++;
+    }
+  }
+  const positive=rows=>rows.filter(r=>r[1]+r[2]);
+  const pct=n=>d.total?Math.round(100*n/d.total)+'%':'0%';
+  const cost=fmtMoney(d.cost.econ),share=streetShare(d.concentration)?.replace('&lt;','<');
+  const coverage=fwyOn?'All roads and freeways':frontOn?'Streets and frontage roads':'Surface streets only';
+  const filters=[desc.when,coverage,desc.modeTxt,...desc.extras.filter(s=>!['Freeways included','Frontage roads included','All crashes'].includes(s))].filter(Boolean).join('   ·   ');
+  const metric=all?'crashes':'deaths and serious injuries';
+  const place=selIds.size?scopeName():areaName()||'Houston';
+  const units=all?'Reported crashes':'Killed or seriously injured';
+  const stats=[[fmt(d.total),units],[fmt(d.killed),'People killed'],[fmt(d.injured),'Seriously injured'],[fmt(d.loss),'Years of life lost'],[cost,'Economic cost']];
+  const lists=[];
+  if(!selIds.size && (S.worst||S.ix||fwyOn&&S.freeways)){
+    const ranked=Rankings.model();
+    if(S.worst)lists.push(['Streets between intersections',ranked.streets.slice(0,10)]);
+    if(S.ix)lists.push(['Intersections',ranked.intersections.slice(0,8)]);
+    if(fwyOn&&S.freeways)lists.push(['Freeway sections and ramps',ranked.freeways.slice(0,5)]);
+  }
+  const scope=d.total?share?'Half of all '+metric+' occurred on '+share+' of street miles.':
+    selectedSurfaceStreet()?fmt(d.at)+' '+metric+' occurred at intersections and '+fmt(d.mid)+' between intersections.':fmt(d.crashesInMode)+' matching '+(d.crashesInMode===1?'crash.':'crashes.'):'No records matched this selection.';
+  const insight=scope+(d.total?' '+pct(d.network)+' of '+metric+' occurred on the 2022 High Injury Network.':'');
+  const cards=[];
+  if(S.mode)cards.push(['Travel mode',positive(travel),units]);
+  if(S.factors)cards.push(['Contributing factors',factors.sort((a,b)=>b[1]-a[1]).map(([label,n])=>[label,n,0,d.crashesInMode?Math.round(n/d.crashesInMode*100)+'%':'–']),'Share of crashes. Factors can overlap.']);
+  if(S.people){
+    cards.push(['Age',positive([...age.slice(1),age[0]]),'People killed or seriously injured']);
+    cards.push(['Sex',positive([...sex.slice(1),sex[0]]),'People killed or seriously injured']);
+  }
+  if(S.light)cards.push(['Lighting',positive(lighting),units]);
+  if(S.eq&&!selIds.size){
+    drawEquity();
+    const eq=[...document.querySelectorAll('#eqbars .hb')].map(row=>{
+      const v=row.querySelector('.hb-v').textContent;
+      return [row.querySelector('.hb-l').textContent,+v||0,0,v];
+    });
+    cards.push(['Neighborhood income',eq,'Per 100,000 residents per year']);
+  }
+  const end=lastDataMonth(), partial=end%12!==11&&years.includes(Math.floor(end/12));
+  const yearNote=partial?Math.floor(end/12)+' is partial. '+MONTHS[end%12]+' is the last complete month.':'';
+  const zones=selIds.size?[d.meta,areaName()].filter(Boolean).join(' · '):'';
+  const mapKey=selIds.size&&view!=='points'?'Selected location in blue':view==='points'?'Each dot marks one crash':units+(view==='corridor'?' by street':' by block or intersection');
+  return {title:cfg.title,place,filters,stats,metric,all,lists,cards,yearNote,zones,mapKey,
+    url:location.href,stamp:new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}),
+    legend:[...document.querySelectorAll('#legend .swatches span')].map(el=>[el.querySelector('i').style.getPropertyValue('--color'),el.textContent]),
+    insight:S.summary?insight:'',periods:S.trend?[...periods.values()]:[],times:S.when?times:null,
+    periodTitle:monthly?(periods.size===1?'Selected month':'Monthly totals')+' in '+years[0]:'Annual totals',
+    cost:fmtMoney(d.cost.comp),snapshot:null};
+}
 async function generateReport(cfg){
-  flushPanels();
-  cfg=cfg||{}; const S=Object.assign({},RSECT_DEFAULT,cfg.sections||{});
-  const R=document.getElementById('report'); if(!R) return;
-  const d=viewDesc();
-  const t=Dashboard.selectedTally(tally()), yll=Math.round(yllTotal()), serious=Math.max(0,t.ksi-t.killed), cost=costTotal();
-  const con = selIds.size>0 ? null : concentration();
-  const conPct=streetShare(con);
-  const metric = sev==='all' ? 'crashes' : 'people killed or seriously injured';
-  const chips=[]; if(d.sel) chips.push(d.sel); chips.push(d.region); chips.push(d.when);
-  if(d.modeTxt) chips.push(d.modeTxt); d.extras.forEach(e=>chips.push(e));
-  const subtitle=chips.map(esc).join('&nbsp;&nbsp;|&nbsp;&nbsp;');
-  const where = d.sel?('on '+d.sel) : (areaName()!==null)?('on '+d.region+' streets') : 'on City of Houston streets';
-  // synthesis: ONE qualitative takeaway, no restated numbers (gated by S.summary)
-  let synthHTML='';
-  if(S.summary){
-    const trDir=(()=>{ if(selY.size||selM.size||mrActive())return null; const ys=vz.years.slice(0,-1); if(ys.length<4) return null;
-      const base=ys.slice(0,3), recent=ys.slice(-3);
-      const ys_=yearStacks(), sum=arr=>arr.reduce((a,y)=>a+(ys_.f[y]||0)+(ys_.s[y]||0),0);
-      const b=sum(base)/base.length, r=sum(recent)/recent.length; if(!b) return null;
-      const ch=(r-b)/b; return ch>0.05?'rising':ch<-0.05?'falling':'roughly flat'; })();
-    const conPhrase = conPct ? ('Half of the '+(sev==='all'?'crashes':'deaths and serious injuries')+' in this view occurred on '+conPct+' of street miles') : (selIds.size ? 'This view covers a single street' : 'This view has too few crashes to measure how concentrated they are');
-    const trPhrase = trDir ? ('. The recent annual average is '+(trDir==='rising'?'above':trDir==='falling'?'below':'close to')+' the 2016–2018 average') : '';
-    synthHTML='<p class="r-synth">'+(selIds.size ? Dashboard.reportSummary() : conPhrase+trPhrase+'.')+'</p>';
+  const data=reportData(cfg);
+  if(cfg.sections.map){
+    const panel=document.getElementById('mapwrap'),style=panel.getAttribute('style')||'';
+    const before=map.getCenter(),zoom=map.getZoom();
+    try{
+      panel.style.cssText=style+';flex:none;width:1320px;height:660px;min-height:0;max-width:none';
+      map.invalidateSize(false);await settleMap();
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      data.snapshot=captureMap();
+      if(!data.snapshot)throw Error('Map image unavailable');
+    }finally{
+      panel.setAttribute('style',style);map.invalidateSize(false);map.setView(before,zoom,{animate:false});
+    }
   }
-  // stats (ALWAYS)
-  const stat=(v,l)=>'<div class="r-stat"><div class="r-statv">'+v+'</div><div class="r-statl">'+l+'</div></div>';
-  const statsHTML = stat(fmt(t.killed),'People killed')+stat(fmt(serious),'Seriously injured')+stat(fmt(yll),'Years of life lost')
-    +stat(fmtMoney(cost.econ),'Economic cost')
-    +(selIds.size>0 ? stat(fmt(Dashboard.reportCrashes()),'Matching crashes') : stat(conPct||'–','of street miles had 50% of all '+(sev==='all'?'crashes':'deaths and serious injuries')));
-  // map (gated)
-  let mapHTML='';
-  if(S.map){
-    // capture at the report's shape (7.5 x 3.7 in) so the area fills the frame, then put the map back
-    const mw=document.getElementById('mapwrap'), keepStyle=mw.getAttribute('style')||'';
-    mw.style.cssText=keepStyle+';flex:none;width:960px;height:474px;min-height:0'; map.invalidateSize(false);
-    await settleMap();   // zoom to the active area + let tiles load before capturing
-    const mapURL=captureMap();
-    mw.setAttribute('style',keepStyle); Dashboard.fit();
-    const grad = selIds.size || view==='points' ? '' : '<span style="display:inline-block;width:96px;height:9px;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,'+ZERO+' 0 14%,'+REDS.join(',')+')"></span>';
-    const capLeft = selIds.size && view!=='points' ? 'Selected location shown in blue.' : view==='points' ? 'Each dot is one crash location.'
-      : view==='corridor' ? ('Whole streets shaded by '+metric+', intersections included (darker = more).')
-      : ('Blocks and intersections shaded by '+metric+' (darker = more).');
-    mapHTML = mapURL ? ('<div class="r-map"><img src="'+mapURL+'" alt="Map of '+metric+' '+where+'"><div class="r-mapcap"><span>'+capLeft+'</span><span>'+grad+'&nbsp;&nbsp;'+d.region+', '+d.when+'</span></div></div>') : '';
-  }
-  // charts (clone the live SVG/bars so they reflect the current filter; SVG prints as vector). title + chart + legend only.
-  const chart=(title,bodyHTML,legHtml,noteHtml,wide)=>'<div class="r-chart'+(wide?' s2':'')+'"><h3>'+title+'</h3>'+bodyHTML+(legHtml?('<div class="bleg">'+legHtml+'</div>'):'')+(noteHtml||'')+'</div>';
-  // the trend versus the 2016-2018 baseline (the one takeaway not shown elsewhere)
-  const trendNote=(()=>{ if(selY.size||selM.size||mrActive())return ''; const ys=vz.years.slice(0,-1); if(ys.length<4) return '';
-    const base=ys.slice(0,3), recent=ys.slice(-3);
-    const ys_=yearStacks(), sum=arr=>arr.reduce((a,y)=>a+(ys_.f[y]||0)+(ys_.s[y]||0),0);
-    const b=sum(base)/base.length, r=sum(recent)/recent.length; if(!b) return '';
-    const ch=(r-b)/b, dir=ch>0.05?'above':ch<-0.05?'below':'about even with';
-    return '<div class="r-note">Recent years run '+dir+' the 2016 to 2018 baseline. '+_ih('ytd-note')+'</div>'; })();
-  const trendHTML=S.trend?annualPrintChart():'';
-  const note=id=>{ const v=_ih(id); return v?'<div class="r-note">'+v+'</div>':''; };
-  let chartsHTML='';
-  if(S.trend)   chartsHTML += chart((sev==='all'?'All crashes':'Killed or seriously injured')+', by year', trendHTML, _ih('trend-leg'), trendNote, true);
-  if(S.mode)    chartsHTML += chart('By travel mode', _ih('donut'), '', note('modedeaths'));
-  if(S.when)    chartsHTML += chart('By day and time', _ih('heat'), '', note('when-note'), true);
-  if(S.factors) chartsHTML += chart('Contributing factors', _ih('facbars'), '', '<div class="r-note">Share of crashes where police recorded each factor.</div>');
-  if(S.people)  chartsHTML += chart('Age and sex of people hurt', _ih('agebars')+_ih('sexbars'), _ih('ppl-leg'));
-  if(S.light)   chartsHTML += chart('Lighting', _ih('lightbars'), _ih('light-leg'), note('light-note'));
-  if(S.eq)      chartsHTML += chart('Per 100,000 residents per year, by neighborhood income', _ih('eqbars'), '', note('eqnote'));
-  // worst-streets table (gated)
-  let worstHTML='';
-  if(S.worst && !selIds.size){
-    const keepPage=_worstPage; _worstPage=0; _worstSize=10; _tblFull=true; drawWorstStreets(); _tblFull=false;   // the report prints the top 10
-    const t_=document.getElementById('worst-tbl'), hd=t_.querySelector('thead');
-    const rws=[...t_.querySelectorAll('tbody tr')].slice(0,10).map(tr=>'<tr>'+[...tr.children].map(td=>'<td>'+td.textContent+'</td>').join('')+'</tr>').join('');
-    worstHTML = (hd && rws) ? ('<table class="r-worst"><thead>'+hd.innerHTML+'</thead><tbody>'+rws+'</tbody></table>'+note('roadfacts').replace('r-note','r-facts')) : '';
-    _worstPage=keepPage; _worstSize=5; drawWorstStreets();
-  }
-  let ixHTML='';
-  if(S.ix && ixLayers.length && !selIds.size){
-    const keepPage=_ixPage; _ixPage=0; _ixSize=8; _tblFull=true; drawIntersections(); _tblFull=false;   // top 8: page 2 also holds every chart
-    const t_=document.getElementById('ix-tbl'), hd=t_.querySelector('thead');
-    const rws=[...t_.querySelectorAll('tbody tr')].slice(0,8).map(tr=>'<tr>'+[...tr.children].map(td=>'<td>'+td.textContent+'</td>').join('')+'</tr>').join('');
-    ixHTML = (hd && rws) ? ('<h2 class="r-sec">Intersections</h2><table class="r-worst"><thead>'+hd.innerHTML+'</thead><tbody>'+rws+'</tbody></table>') : '';
-    _ixPage=keepPage; _ixSize=5; drawIntersections();
-  }
-  const rTitle = (cfg.title||'Traffic deaths and serious injuries').replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-  if(selIds.size) worstHTML=Dashboard.reportDetails();
-  const p1 =
-    '<div class="r-hd"><div><div class="r-eyebrow">Houston Traffic Crash Dashboard</div>'
-      +'<h1 class="r-title">'+rTitle+'</h1>'
-      +'<div class="r-sub">'+subtitle+'</div></div>'
-      +'<div class="r-date">Prepared '+today+'<br>wrenvin.github.io/PharisFellowshipVisionZero</div></div>'
-    +'<div class="r-stats">'+statsHTML+'</div>'
-    +synthHTML+mapHTML
-    +(worstHTML?('<h2 class="r-sec">'+(selIds.size?'Selected location':'Streets between intersections')+'</h2>'+worstHTML):'');
-  const about='<div class="r-foot"><b>About this report.</b> Traffic deaths and serious injuries on surface streets in the City of Houston, '+vz.years[0]+' to '+vz.years[vz.years.length-2]+' and part of '+vz.years[vz.years.length-1]+', from TxDOT crash records (CRIS).'+(fwyOn?' Includes crashes on freeway and toll-road main lanes and ramps, shaded by section. Street rankings cover streets and frontage roads only.':frontOn?' Includes freeway frontage roads; freeway main lanes and ramps are not included.':' Freeway frontage roads, main lanes and ramps are not included.')+' Crashes inside an intersection&rsquo;s area (75 feet down each local street or collector, 125 feet down each arterial or frontage road, on the Vision Zero Austin method) count for the intersection; street rankings count crashes between intersections. Streets and intersections are ranked by count, not adjusted for traffic volume. Economic cost uses FHWA per-person costs by injury level (FHWA-SA-25-021, 2024 dollars); the comprehensive cost ('+fmtMoney(cost.comp)+' for this view) also values lost quality of life and overlaps with years of life lost. Costs are a minimum because some crashes are never reported. Contributing factors and lighting are as recorded by police. Income rates use 2023 American Community Survey population. The purple overlay, if shown, is the City&rsquo;s 2022 High Injury Network. Sources: TxDOT CRIS and Roadway Inventory, OpenStreetMap, City of Houston GIS, U.S. Census, FHWA. Methods: the project CODEBOOK on GitHub. <b>Public data project, not an official City of Houston website;</b> figures may differ from official City counts.</div>';
-  const p2=ixHTML+(chartsHTML ? ('<h2 class="r-sec">Breakdowns'+(sev==='all'?' (all crashes)':'')+'</h2><div class="r-charts">'+chartsHTML+'</div>') : '');
-  R.innerHTML = '<div class="r-page r-p1">'+p1+(p2?'':about)+'</div>'
-    + (p2 ? ('<div class="r-page r-p2">'+p2+about+'</div>') : '');
-  R.dataset.built='1';
-  const img=document.querySelector('#report .r-map img');   // wait for the map data-URL image to be ready (capped, never hangs)
-  if(img){ await new Promise(r=>{ if(img.complete && img.naturalWidth) return r(); img.onload=img.onerror=r; setTimeout(r,800); }); }
-  window.print();
+  return CrashReport.compose(data);
 }
 // ---- "Build your report" configuration overlay -------------------------------
 // Opened by the Create report button. Pre-fills every control from the current
@@ -2849,8 +2548,10 @@ function _rcDateNote(){
   const lo=val('from'), hi=val('to');
   _rcEl('rc-date-note').textContent=lo>hi?'Choose an end month on or after the start month.':'';
   const missing=_rcEl('rc-areatype').value && !_rcEl('rc-area').value;
-  _rcEl('rcfg-go').disabled=lo>hi || !!missing;
-  _rcEl('rc-message').textContent=lo>hi?'Check the date range.':missing?'Choose an area under Filters & map.':'Choose Save as PDF in the print window.';
+  _rcEl('rc-s-freeways').closest('label').hidden=_rcEl('rc-fwy').value!=='freeways'||_rcEl('rc-street').checked;
+  _rcEl('rc-s-eq').closest('label').hidden=_rcEl('rc-street').checked;
+  _rcEl('rcfg-print').disabled=_rcEl('rcfg-go').disabled=lo>hi || !!missing;
+  _rcEl('rc-message').textContent=lo>hi?'Check the date range.':missing?'Choose an area under Filters & map.':'US Letter · Includes sources and methods';
   const name=k=>_rcEl('rc-'+k).selectedOptions[0]?.text||'';
   const region=_rcEl('rc-areatype').value?name('area'):'Houston';
   _rcEl('rc-scope-title').textContent=(_rcEl('rc-street').checked?scopeName()+' · ':'')+region;
@@ -2934,7 +2635,7 @@ _rcEl('rc-all').onclick=()=>{
   boxes.forEach(c=>c.checked=check); _rcDateNote();
 };
 // apply the chosen filters to the live dashboard, then build cfg and print
-async function _rcGenerate(){
+async function _rcGenerate(print){
   await _rcAreaFill;
   if(!_rcEl('rcfg').open || _rcEl('rcfg-go').disabled)return;
   if(_rcEl('rc-fwy').value==='freeways' && !fwyPts){
@@ -2945,6 +2646,7 @@ async function _rcGenerate(){
     finally{_rcEl('rcfg-go').disabled=false;}
     if(!_rcEl('rcfg').open)return;
   }
+  _rcEl('rc-message').textContent='Preparing your report…';
   const radio=(name,val)=>{ const el=document.querySelector('input[name='+name+'][value="'+val+'"]'); if(el) el.checked=true; };
   const vw=_rcEl('rc-view').value; if(['corridor','streets','points'].includes(vw)){ view=vw; radio('view',vw); }
   sev=_rcEl('rc-sev').value==='all'?'all':'ksi'; radio('sev',sev);
@@ -2970,22 +2672,51 @@ async function _rcGenerate(){
   if(hinBox){ hinBox.checked=wantHin;
     if(wantHin){ if(!map.hasLayer(hinLayer)) hinLayer.addTo(map); }
     else if(map.hasLayer(hinLayer)){ map.removeLayer(hinLayer); } }
-  // area: one kind at a time; selectArea clears the others and renders (polygon kinds load first)
+  // Reuse the current area when possible to preserve a panned map.
   await _rcAreaFill;   // read the area only once its list has loaded
   { const t=_rcEl('rc-areatype').value, v=_rcEl('rc-area').value;
-    await selectArea(t && v ? t : '', t && v ? v : ''); }
-  render();   // final recompute so the cloned charts + captured map reflect every chosen filter
+    const type=t&&v?t:'', id=t&&v?v:'';
+    if(type!==activeAreaType() || id!==String(activeAreaId()))await selectArea(type,id); }
+  render();   // recompute the charts and map with the report filters
   // gather the config: headline stats are always on; a section renders only if its box is checked
   const cfg={ title:(_rcEl('rc-title').value||'').trim()||'Traffic deaths and serious injuries',
     sections:Object.fromEntries(RSECT_KEYS.map(k=>[k, !!(_rcEl('rc-s-'+k)||{}).checked])) };
-  closeReportModal();   // remove the overlay before printing so it is not in the PDF
-  Dashboard.openMap();
-  await generateReport(cfg);
+  const previous=document.body.dataset.page;
+  const switchView=previous!=='map' && cfg.sections.map, scroll=window.scrollY;
+  if(switchView) Dashboard.restoreView('map',false);
+  try{
+    const output=await generateReport(cfg);
+    if(!_rcEl('rcfg').open)return;
+    if(print){
+      const target=document.getElementById('report');
+      target.innerHTML=output.svg();target.dataset.built='1';
+      closeReportModal();
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      window.print();
+    }else{
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([output.pdf()],{type:'application/pdf'}));
+      link.download='Houston-crash-report-'+scopeName().replace(/[^a-zA-Z0-9]+/g,'-').slice(0,70)+'.pdf';
+      closeReportModal();
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    }
+  }finally{if(switchView){Dashboard.restoreView(previous,false);window.scrollTo(0,scroll);}}
 }
 (()=>{ const ov=_rcEl('rcfg'); if(!ov) return;
   _rcEl('rcfg-x').onclick=closeReportModal;
   _rcEl('rcfg-cancel').onclick=closeReportModal;
-  _rcEl('rcfg-go').onclick=_rcGenerate;
+  for(const id of ['rcfg-print','rcfg-go']){
+    _rcEl(id).onclick=async()=>{
+      if(ov.hasAttribute('aria-busy'))return;
+      ov.setAttribute('aria-busy','true');
+      const body=ov.querySelector('.rc-body');
+      body.inert=true;
+      try{await _rcGenerate(id==='rcfg-print');}
+      catch(err){console.error(err);_rcEl('rc-message').textContent='Report unavailable. Try again or deselect the map.';}
+      finally{ov.removeAttribute('aria-busy');body.inert=false;}
+    };
+  }
   ov.addEventListener('click',e=>{ if(e.target===ov) closeReportModal(); });   // click backdrop to dismiss
 })();
 document.getElementById('report-btn').onclick=openReportModal;
@@ -2999,12 +2730,6 @@ document.querySelector('.below').addEventListener('keydown',e=>{
     else row.click();
   }
 });
-document.getElementById('fwy-prev').onclick=()=>{freewayPage--;drawFreeways();};
-document.getElementById('fwy-next').onclick=()=>{freewayPage++;drawFreeways();};
-document.getElementById('worst-prev').onclick=()=>{ if(_worstPage>0){ _worstPage--; drawWorstStreets(); } };
-document.getElementById('worst-next').onclick=()=>{ _worstPage++; drawWorstStreets(); };
-document.getElementById('ix-prev').onclick=()=>{ if(_ixPage>0){ _ixPage--; drawIntersections(); } };
-document.getElementById('ix-next').onclick=()=>{ _ixPage++; drawIntersections(); };
 // "Send feedback" modal: embeds a Google Form, so no backend is needed on GitHub Pages.
 // TO ACTIVATE: paste your Google Form link into FEEDBACK_FORM_URL below (either the
 // "Send > link" URL or the .../viewform address). Until it is set, the modal shows a

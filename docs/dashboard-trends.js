@@ -145,7 +145,7 @@ const TrendCharts=(()=>{
     }
     const caption=peak<0?'No matching hours.':'Peak hour · '+DOW_LAB[Math.floor(peak/24)]+' '+hourLabel(peak%24)+' to '+hourLabel((peak+1)%24)+' · '+fmt(g[peak]);
     $('heat-value').textContent=grid.dataset.caption=caption;
-    $('when-note').textContent=caption;
+
   }
   function init(){
     for(const b of $('time-grain').children) b.onclick=()=>choosePeriod(b.dataset.period);
