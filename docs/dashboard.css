@@ -97,8 +97,7 @@ button.info {width:17px;height:17px;font-size:12px;color:var(--act);border-color
 #geography {display:flex;flex-direction:column;min-width:0}
 #mapwrap {height:auto;min-width:0;min-height:400px;flex:1 1 auto;border:0;border-radius:0}
 #map {position:absolute;inset:0;background:#edf2f3;font-family:var(--sans)}
-#map .leaflet-tile-pane {filter:contrast(.79) brightness(1.11) sepia(.04)}
-#map.satellite .leaflet-tile-pane {filter:none}
+#map .leaflet-traffic-pane {pointer-events:none;will-change:transform}
 #map .leaflet-control-attribution {font-size:.72rem;color:var(--muted);background:#fffffff2}
 #map .leaflet-control-attribution a {color:var(--muted)}
 #map .leaflet-control-layers,#map .leaflet-bar,#recenter {border:1px solid #9bb1bb!important;border-radius:4px!important;box-shadow:none;overflow:hidden;background:white}

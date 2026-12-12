@@ -56,9 +56,9 @@ const Dashboard = (() => {
     let bounds;
     if(selStreet) {
       const layers=(streetIndex[selStreet.toLowerCase()]||[]).filter(l=>selIds.has(l.feature.properties.seg_id));
-      if(layers.length) bounds=L.featureGroup(layers).getBounds();
+      if(layers.length) bounds=L.latLngBounds(layers.map(l=>l.getBounds()));
     }else if(selSeg) {
-      geo.eachLayer(l=>{if(l.feature.properties.seg_id===selSeg.seg_id) bounds=l.getBounds();});
+      bounds=traffic.byId.get(selSeg.seg_id)?.getBounds();
     }
     if(!bounds) bounds=(distLayer||snLayer||polyLayer)?.getBounds();
     if(bounds?.isValid()) map.fitBounds(bounds,{animate:false,maxZoom:selSeg?17:16,padding:[Math.min(62,map.getSize().x*.07),selStreet?64:20]});
@@ -84,7 +84,7 @@ const Dashboard = (() => {
     const data={...selected,injured:selected.ksi-selected.killed,at:0,mid:0,network:0,total:0,
       atKilled:0,crashesInMode:0,loss:Math.round(yllTotal()),cost:costTotal(),intersections:new Map(),
       deaths:[['Walking',t.ped_killed],['In or on a vehicle',t.killed-t.ped_killed-t.bike_killed],['Biking',t.bike_killed]]};
-    for(const p of pts){
+    for(const p of selectedRows){
       if(!inLens(p)||!timeOk(p))continue;
       const [a,b]=wts(p), n=a+b;
       if(!n)continue;
@@ -115,7 +115,7 @@ const Dashboard = (() => {
       statistic('Estimated economic cost',money(d.cost.econ),'Medical costs, lost work, property damage and related expenses in 2024 dollars. Including quality of life, comprehensive cost is '+money(d.cost.comp)+'.')+'</div>';
   }
   function overview(d){
-    const place=areaName(), con=concentration(), percent=100*con.pctForHalf;
+    const place=areaName(), con=d.concentration, percent=100*con.pctForHalf;
     const share=pct(d.network,d.total);
     const roadsNote=fwyOn?'Includes frontage roads, freeways and ramps.':frontOn?'Includes frontage roads and excludes freeway main lanes.':'Excludes frontage roads and freeways.';
     const findings=con.totK>=20 && con.pctForHalf!=null?
@@ -161,9 +161,13 @@ const Dashboard = (() => {
     const note=d.killed && mode==='all'?'People walking accounted for '+pct(d.ped_killed,d.killed)+'% of deaths in this view.':d.killed?'Deaths for the selected travel mode.':'No deaths recorded in this view.';
     return '<div>'+left+'</div><div><h2>Deaths by travel mode</h2>'+bars+'<p>'+note+'</p></div>';
   }
-  function render(t,props){
-    const d=current=measure(t,props);
+  let overviewData=null;
+  function render(t,props,keepZoom){
     const selected=selIds.size>0;
+    if(!selected && overviewData?.tally!==t){
+      overviewData={tally:t,...measure(t,props),concentration:concentration()};
+    }
+    const d=current=selected?measure(t,props):overviewData;
     const changed=lastLocation!==locationKey();lastLocation=locationKey();
     $('explorer').classList.toggle('selected',selected);
     $('summary').innerHTML=selected?profile(d):overview(d);
@@ -185,8 +189,16 @@ const Dashboard = (() => {
       $('road-info').querySelector('.other-costs').innerHTML=costs(d);
     }else $('road-info').querySelector('.other-costs').replaceChildren();
     if(needsPanels()) sectionHeading();
-    if(changed && page==='map') fit();
-    else placeLabels();
+    if(changed && page==='map'){
+      if(keepZoom && selSeg){
+        // A direct tap changes the layout. Keep the same scale and only
+        // move the map if the now-smaller viewport would hide that block.
+        map.invalidateSize({pan:true,animate:false});
+        const bounds=traffic.byId.get(selSeg.seg_id)?.getBounds();
+        if(bounds && !map.getBounds().pad(-.05).intersects(bounds))map.panTo(bounds.getCenter(),{animate:false});
+        placeLabels();
+      }else fit();
+    }else placeLabels();
   }
   function legend(){
     if(!readyForInput) return;
@@ -226,7 +238,7 @@ const Dashboard = (() => {
     const group=callouts=L.layerGroup().addTo(map), used=[], size=map.getSize();
     const sorted=[...current.intersections].sort((a,b)=>b[1]-a[1]);
     for(const [id,v] of sorted){
-      const layer=(streetIndex[selStreet.toLowerCase()]||[]).find(l=>l.feature.properties.seg_id===id);
+      const layer=traffic.byId.get(id);
       if(!layer) continue;
       const pos=layer.getBounds().getCenter(), p=map.latLngToContainerPoint(pos);
       if(p.x<84||p.x>size.x-84||p.y<18||p.y>size.y-16)continue;
@@ -356,7 +368,7 @@ const Dashboard = (() => {
     };
     searchInit();
     map.on('moveend',placeLabels);
-    map.on('baselayerchange',e=>$('map').classList.toggle('satellite',e.name==='Satellite'));
+
     const widthQuery=matchMedia('(max-width: 1190px)');
     const adapt=()=>{$('search').placeholder=widthQuery.matches?'Find a street or area':'Search streets, intersections or areas';};
     adapt();widthQuery.addEventListener('change',adapt);
