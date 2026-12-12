@@ -4,6 +4,7 @@ const Dashboard = (() => {
   const $ = id => document.getElementById(id);
   const all = selector => Array.from(document.querySelectorAll(selector));
   const icons = {
+    print:'<path d="M6 9V3h12v6m0 8h3V9H3v8h3m0-3h12v7H6zM17 11.5h1"/>',
     map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>',
     rankings:'<path d="M4 5h16M4 12h11M4 19h6"/>',
     trends:'<path d="m3 17 6-7 4 4 8-9m-6 0h6v6"/>',
@@ -69,7 +70,7 @@ const Dashboard = (() => {
       history.pushState(null,'',location.pathname+location.search+(page==='map'?'':'#'+page));
     }
     if(readyForInput){
-      if(needsPanels()){ sectionHeading();flushPanels();if(page==='trends') drawTrend(); }
+      if(needsPanels()){ sectionHeading();flushPanels(page); }
       if(page==='map') fit();
       syncURL();
     }
@@ -96,8 +97,8 @@ const Dashboard = (() => {
     $('section-title').textContent=rankings?'Rankings in '+place:'Trends for '+place;
     const what=sev==='all'?'reported crashes':'people killed or seriously injured';
     $('section-description').textContent=rankings
-      ?'Ranked by '+what+', without adjustment for traffic volume.'+(selIds.size?' Rankings compare the full area. Your location stays selected on Map and Trends.':'')
-      :'Select a year or category to update the map, rankings and charts.';
+      ?'Ranked by '+what+', without adjustment for traffic volume.'+(selectedSurfaceStreet()?' Intersections are limited to '+selStreet+'.':'')
+      :'Select a bar, category or time to filter all views.';
   }
   // For a mode-specific selection, the headline and the report both use the same people.
   function selectedTally(t){
@@ -141,11 +142,11 @@ const Dashboard = (() => {
       statistic('Estimated economic cost',money(d.cost.econ),'Medical costs, lost work, property damage and related expenses in 2024 dollars. Including quality of life, comprehensive cost is '+money(d.cost.comp)+'.')+'</div>';
   }
   function overview(d){
-    const place=areaName(), con=d.concentration, percent=100*con.pctForHalf;
+    const place=areaName(), concentrationShare=streetShare(d.concentration);
     const share=pct(d.network,d.total);
     const roadsNote=fwyOn?'Includes frontage roads, freeways and ramps.':frontOn?'Includes frontage roads and excludes freeway main lanes.':'Excludes frontage roads and freeways.';
-    const findings=con.totK>=20 && con.pctForHalf!=null?
-      'Half of all '+(sev==='all'?'crashes':'deaths and serious injuries')+' occurred on <em>'+(percent<.05?'&lt;0.1':percent<10?percent.toFixed(1):Math.round(percent))+'%</em> of street miles.':
+    const findings=concentrationShare?
+      'Half of all '+(sev==='all'?'crashes':'deaths and serious injuries')+' occurred on <em>'+concentrationShare+'</em> of street miles.':
       d.total?'At least 20 '+(sev==='all'?'crashes':'deaths or serious injuries')+' are needed to measure concentration.':'No matching records. Try a wider area or date range.';
     const hin=d.total?'<div class="stacked" aria-hidden="true"><i style="width:'+share+'%"></i></div><div class="split"><b>'+share+'% on the network</b><b>'+(100-share)+'% outside it</b></div>':'';
     return '<div class="place"><div class="eyebrow">'+(place?'Area':'Citywide')+' overview</div><h1>'+esc(place||'Houston')+'</h1><p>'+roadsNote+'</p></div>'+
@@ -197,7 +198,9 @@ const Dashboard = (() => {
     const changed=lastLocation!==locationKey();lastLocation=locationKey();
     $('explorer').classList.toggle('selected',selected);
     $('summary').innerHTML=selected?profile(d):overview(d);
+    $('breakdown').hidden=!selected;
     $('breakdown').innerHTML=selected?breakdown(d):'';
+    TrendCharts.headline(d);
     $('road-info').hidden=!selected;
     if(changed) $('road-info').open=!!selSeg;
     $('road-info').querySelector('summary').textContent=selStreet?'Road details and impact':'Location details and connecting streets';
@@ -465,6 +468,7 @@ const Dashboard = (() => {
       catch(e){$('citation').hidden=false;$('citation').value=citation;$('citation').select();}
     };
     searchInit();
+    TrendCharts.init();
     map.on('moveend',placeLabels);
 
     const widthQuery=matchMedia('(max-width: 1280px)');
@@ -511,6 +515,6 @@ const Dashboard = (() => {
       if(key==='hin') hinLayer.addTo(map); else setOverlay(key,true);
     }
   }
-  return {init,ready,failed,indexLocations,render,legend,openMap,restore,restoreOverlays,selectedTally,reportSummary,reportDetails,needsPanels,fit,
+  return {init,ready,failed,shortDate,indexLocations,render,legend,openMap,restore,restoreOverlays,selectedTally,reportSummary,reportDetails,needsPanels,fit,
     reportCrashes:()=>current.crashesInMode};
 })();

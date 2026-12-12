@@ -1,0 +1,154 @@
+// Charts keep other categories visible for comparison. Each action changes the
+// same selection sets used by the map, report builder and shareable URL.
+const TrendCharts=(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const ramp=['#edf4f6','#d5ebee','#acdce0','#76c4cb','#3d9faa','#147380','#06445a'];
+  const labels=()=>sev==='all'?['Fatal or serious injury crashes','Other crashes']:['Killed','Seriously injured'];
+  let period='year';
+  const totalLabel=n=>sev==='all'?n===1?'crash':'crashes':n===1?'person':'people';
+  const exact=(set,n)=>set.size===1 && set.has(n);
+  const toggle=(set,n)=>{const matched=exact(set,n);set.clear();if(!matched)set.add(n);};
+  function headline(d){
+    const metric=(n,name)=>'<div><b>'+fmt(n)+'</b><span>'+name+'</span></div>';
+    const primary=sev==='all'?metric(d.total,'Reported crashes'):metric(d.ksi,'Killed or seriously injured');
+    $('trend-stats').innerHTML=primary+metric(d.killed,'People killed')+metric(d.injured,'Seriously injured');
+    $('trend-empty').hidden=!!d.total;
+  }
+  function choosePeriod(dim){
+    period=dim;
+    for(const b of $('time-grain').children) b.setAttribute('aria-pressed',b.dataset.period===period);
+    time();
+  }
+  function time(){
+    const year=period==='year', keys=year?vz.years:MONTHS.map((_,i)=>i+1);
+    const active=year?selY:selM;
+    const hasRange=year && mrActive();
+    const selected=value=>hasRange?value*12<=ymHi && value*12+11>=ymLo:!active.size || active.has(value);
+    const groups=new Map(keys.map(x=>[x,[0,0]]));
+    for(const p of chartRows()){
+      if(!inLens(p)||!timeOk(p,period))continue;
+      const value=year?p[6]:p[7] && +p[7].slice(5,7);
+      const tally=groups.get(value);
+      if(!tally)continue;
+      // At a range boundary show only the selected months, while years
+      // entirely outside the range remain available as muted comparisons.
+      if(hasRange && selected(value) && !timeOk(p)) continue;
+      const [f,s]=wts(p);tally[0]+=f;tally[1]+=s;
+    }
+    const top=Math.max(1,...[...groups.values()].map(([a,b])=>a+b));
+    const series=$('time-bars'), key=period+'-'+keys.length;
+    if(series.dataset.series!==key){
+      series.dataset.series=key;
+      series.style.setProperty('--steps',keys.length);
+      series.innerHTML=keys.map(k=>'<button type="button" class="period-bar" data-value="'+k+'"><span class="period-height"><span class="period-fill"><span class="period-value"></span><i></i></span></span><span class="period-label"></span></button>').join('');
+      for(const b of series.children){
+        const k=+b.dataset.value;
+        b.onclick=()=>year?selectYear(k):selectMonth(k);
+        b.onpointerenter=b.onfocus=()=>{$('time-readout').textContent=b.getAttribute('aria-label');};
+        b.onpointerleave=b.onblur=()=>{$('time-readout').textContent=series.dataset.caption;};
+      }
+    }
+    const last=lastDataMonth(),partial=last%12!==11?Math.floor(last/12):null;
+    const caption=year?(hasRange?'Boundary years include only the selected months.':partial?partial+' is partial. '+MONTHS[last%12]+' is the last complete month.':'Select a year to focus the dashboard.'):
+      'Each month combines records across the selected years.';
+    series.dataset.caption=caption;
+    $('time-readout').textContent=caption;
+    const [one,two]=labels();
+    for(const b of series.children){
+      const k=+b.dataset.value, [f,s]=groups.get(k),n=f+s, name=year?String(k):MONTHS[k-1];
+      const on=selected(k), pressed=on && (!!active.size || hasRange);
+      b.classList.toggle('muted',!on);
+      b.setAttribute('aria-pressed',pressed);
+      b.setAttribute('aria-label',name+' · '+fmt(n)+' '+totalLabel(n)+' · '+one+' '+fmt(f)+' · '+two+' '+fmt(s));
+      b.querySelector('.period-label').textContent=year?name:name.slice(0,3);
+      const value=b.querySelector('.period-value');
+      value.textContent=fmt(n);
+      value.dataset.compact=n>=10000?fmtTick(n):n>=1000?String(n):fmt(n);
+      b.querySelector('.period-fill').style.height=n?Math.max(1,n/top*100)+'%':'0';
+      b.querySelector('i').style.height=(n?f/n*100:0)+'%';
+    }
+    $('trend-title').textContent=year?'By year':'By month of year';
+    $('trend-leg').innerHTML=legKS();
+    $('trend-sub').textContent=year?'Select a bar to focus on one year.':'Select a month to compare it across years.';
+    drawYTD();
+    $('ytd-note').hidden=!year;
+  }
+  function travel(counts,deaths){
+    const keys=['veh','ped','bike'], el=$('mode-bars');
+    if(!el.children.length){
+      el.innerHTML=keys.map(k=>'<button class="mode-row" data-mode="'+k+'"><span>'+MODE_LAB[k]+'</span><strong></strong><span class="mode-share"></span><span class="mode-track"><i></i></span></button>').join('');
+      for(const b of el.children) b.onclick=()=>pickMode(b.dataset.mode);
+    }
+    const sum=keys.reduce((n,k)=>n+counts[k],0);
+    for(const b of el.children){
+      const k=b.dataset.mode,n=counts[k],share=sum?n/sum:0;
+      b.querySelector('strong').textContent=fmt(n);
+      b.querySelector('.mode-share').textContent=sum?Math.round(share*100)+'%':'–';
+      b.querySelector('i').style.width=share*100+'%';
+      b.setAttribute('aria-pressed',String(mode===k));
+      b.setAttribute('aria-label',MODE_LAB[k]+', '+fmt(n)+' '+totalLabel(n));
+      b.title=MODE_LAB[k]+' · '+fmt(deaths[k])+(sev==='all'?' fatal crashes':' killed');
+    }
+    $('mode-sub').textContent=(sev==='all'?'Share of crashes':'Share of people killed or seriously injured')+' across all modes.';
+  }
+  function buildHeat(){
+    const grid=$('hour-grid');
+    const hours=Array.from({length:24},(_,h)=>h);
+    const axis=(n,d)=>'<button class="axis-label" data-'+(d?'day':'hour')+'="'+n+'" aria-label="'+(d?days[n]:hourLabel(n))+'">'+(d?DOW_LAB[n]:n%12===0?(n?'12p':'12a'):n%12)+'</button>';
+    grid.innerHTML='<span></span>'+hours.map(h=>axis(h,false)).join('')+days.map((day,d)=>axis(d,true)+hours.map(h=>
+      '<button class="tile" tabindex="-1" data-day="'+d+'" data-hour="'+h+'"></button>').join('')).join('');
+    $('heat-key').innerHTML=ramp.map(c=>'<i style="background:'+c+'"></i>').join('');
+    const cells=Array.from(grid.querySelectorAll('.tile'));
+    cells[0].tabIndex=0;
+    const setTab=b=>{const old=grid.querySelector('.tile[tabindex="0"]');if(old)old.tabIndex=-1;b.tabIndex=0;};
+    grid.onclick=e=>{
+      const b=e.target.closest('button');if(!b)return;
+      const day=+b.dataset.day, hour=+b.dataset.hour;
+      if(b.classList.contains('tile')){
+        setTab(b);
+        const reset=exact(selD,day)&&exact(selH,hour);
+        selD.clear();selH.clear();
+        if(!reset){selD.add(day);selH.add(hour);}
+      }else if(Number.isInteger(day)) toggle(selD,day);
+      else toggle(selH,hour);
+      render();
+    };
+    grid.onkeydown=e=>{
+      if(!e.target.matches('.tile'))return;
+      const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-24,ArrowDown:24}[e.key];
+      if(!delta)return;
+      e.preventDefault();const next=cells[cells.indexOf(e.target)+delta];
+      if(next){setTab(next);next.focus({preventScroll:true});}
+    };
+    grid.onpointerover=grid.onfocusin=e=>{
+      $('heat-value').textContent=e.target.matches('.tile')?e.target.getAttribute('aria-label'):grid.dataset.caption;
+    };
+    grid.onpointerleave=grid.onfocusout=()=>{$('heat-value').textContent=grid.dataset.caption;};
+    return grid;
+  }
+  function heat(g){
+    const grid=$('hour-grid').children.length?$('hour-grid'):buildHeat();
+    let peak=-1, max=Math.max(1,...g);
+    for(const b of grid.querySelectorAll('button')){
+      const d=+b.dataset.day,h=+b.dataset.hour,cell=b.classList.contains('tile');
+      const included=(!selD.size || isNaN(d) || selD.has(d)) && (!selH.size || isNaN(h) || selH.has(h));
+      const active=cell?(selD.size&&selH.size):isNaN(d)?selH.size:selD.size;
+      b.setAttribute('aria-pressed',String(!!active && included));
+      b.classList.toggle('muted',!included);
+      if(!cell)continue;
+      const idx=d*24+h, n=g[idx];
+      if(included && n && (peak<0||n>g[peak]))peak=idx;
+      b.style.backgroundColor=ramp[n?Math.max(1,Math.ceil(n/max*(ramp.length-1))):0];
+      b.setAttribute('aria-label',days[d]+' '+hourLabel(h)+' to '+hourLabel((h+1)%24)+' · '+fmt(n)+' '+totalLabel(n));
+    }
+    const caption=peak<0?'No matching hours.':'Peak hour · '+DOW_LAB[Math.floor(peak/24)]+' '+hourLabel(peak%24)+' to '+hourLabel((peak+1)%24)+' · '+fmt(g[peak]);
+    $('heat-value').textContent=grid.dataset.caption=caption;
+    $('when-note').textContent=caption;
+  }
+  function init(){
+    for(const b of $('time-grain').children) b.onclick=()=>choosePeriod(b.dataset.period);
+  }
+  return {init,headline,time,travel,heat};
+})();
