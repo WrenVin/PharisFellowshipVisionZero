@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+  <rect width="52" height="52" rx="6" fill="#102e45"/>
+  <path d="M11 4v44M41 4v44" stroke="#fff" stroke-width="8"/>
+  <path id="crossing" d="M4 35h14l16-18h14" fill="none" stroke="#102e45" stroke-width="13"/>
+  <path d="M4 35h14l16-18h14" fill="none" stroke="#83d6df" stroke-width="7"/>
+</svg>

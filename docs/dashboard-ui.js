@@ -1,0 +1,395 @@
+// Presentation for the Houston dashboard. All views use the same geographic and person filters.
+const Dashboard = (() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const icons = {
+    search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+    date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 15h3"/>',
+    chevron:'<path d="m6 9 6 6 6-6"/>',
+    filter:'<path d="M2 5h10m4 0h6M2 12h4m4 0h12M2 19h12m4 0h4"/><circle cx="14" cy="5" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="19" r="2"/>',
+    doc:'<path d="M4 2h10l6 6v14H4zM14 2v6h6M8 13h8M8 17h6"/>',
+    share:'<circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/>',
+    menu:'<path d="M3 5h18M3 12h18M3 19h18"/>',
+    fit:'<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><circle cx="12" cy="12" r="3"/>'
+  };
+  let page='map', readyForInput=false, lastLocation='', current=null, edition='', callouts=null;
+  const firstPage=location.hash.slice(1);
+  const routes=['map','rankings','trends','methods'];
+  const needsPanels=()=>page==='trends'||page==='rankings';
+  const shortDate=()=>mrActive()||selY.size||selM.size ? timeSpan(true) :
+    (fullSpan()||timeSpan(false)).replace(/[A-Z][a-z]+/g,w=>w.slice(0,3));
+  const metric=()=>sev==='all'?'crashes':'people killed or seriously injured';
+  const labelMode=()=>mode==='all'?'All travel modes':MODE_LAB[mode];
+  const locationKey=()=>[district,sn,poly?.key,selStreet,selSeg?.seg_id,roads].join('|');
+  const money=n=>fmtMoney(n).replace(/B$/,' billion').replace(/M$/,' million');
+  const pct=(n,d)=>d?Math.round(100*n/d):0;
+  const count=(n,one,many=one+'s')=>fmt(n)+' '+(n===1?one:many);
+  function route(next,write=true){
+    if(!routes.includes(next)) next='map';
+    page=next;
+    document.body.dataset.page=next;
+    $('actions').classList.remove('is-open');
+    $('options').setAttribute('aria-expanded','false');
+    $('toolbar').hidden=next==='methods';
+    $('explorer').hidden=next!=='map';
+    $('method-page').hidden=next!=='methods';
+    document.querySelector('.below').hidden=!needsPanels();
+    all('a[data-page]').forEach(a=>{
+      if(a.dataset.page===page) a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+    if(write && (location.hash.slice(1)||'map')!==page){
+      history.pushState(null,'',location.pathname+location.search+(page==='map'?'':'#'+page));
+    }
+    if(readyForInput){
+      if(needsPanels()){ sectionHeading();flushPanels();if(page==='trends') drawTrend(); }
+      if(page==='map') fit();
+      syncURL();
+    }
+    window.scrollTo(0,0);
+  }
+  function openMap(){ if(page!=='map') route('map'); }
+  function fit(){
+    if(!geo||page!=='map')return;
+    map.invalidateSize(false);
+    let bounds;
+    if(selStreet) {
+      const layers=(streetIndex[selStreet.toLowerCase()]||[]).filter(l=>selIds.has(l.feature.properties.seg_id));
+      if(layers.length) bounds=L.featureGroup(layers).getBounds();
+    }else if(selSeg) {
+      geo.eachLayer(l=>{if(l.feature.properties.seg_id===selSeg.seg_id) bounds=l.getBounds();});
+    }
+    if(!bounds) bounds=(distLayer||snLayer||polyLayer)?.getBounds();
+    if(bounds?.isValid()) map.fitBounds(bounds,{animate:false,maxZoom:selSeg?17:16,padding:[Math.min(62,map.getSize().x*.07),selStreet?64:20]});
+    else fitCity();
+    placeLabels();
+  }
+  function sectionHeading(){
+    const rankings=page==='rankings', place=rankings?areaName()||'Houston':scopeName();
+    $('section-place').textContent=[place,shortDate(),labelMode(),$('roads').selectedOptions[0].text].join('   ·   ');
+    $('section-title').textContent=rankings?place+' street rankings':'Trends and patterns';
+    $('section-description').textContent=rankings
+      ?(sev==='all'?'Reported crashes':'People killed or seriously injured')+'. Counts are not adjusted for traffic volume.'+(selIds.size?' Rankings cover the surrounding area. The map retains your selection.':'')
+      :(sev==='all'?'Reported crashes':'Deaths and serious injuries')+' in this view. Select a category to filter the dashboard.';
+  }
+  // For a mode-specific selection, the headline and the report both use the same people.
+  function selectedTally(t){
+    const killed=mode==='all'?t.killed:mode==='ped'?t.ped_killed:mode==='bike'?t.bike_killed:t.killed-t.ped_killed-t.bike_killed;
+    const ksi=mode==='all'?t.ksi:mode==='ped'?t.ped_ksi:mode==='bike'?t.bike_ksi:t.ksi-t.ped_ksi-t.bike_ksi;
+    return {...t,killed,ksi};
+  }
+  function measure(t,props){
+    const selected=selectedTally(t);
+    const data={...selected,injured:selected.ksi-selected.killed,at:0,mid:0,network:0,total:0,
+      atKilled:0,crashesInMode:0,loss:Math.round(yllTotal()),cost:costTotal(),intersections:new Map(),
+      deaths:[['Walking',t.ped_killed],['In or on a vehicle',t.killed-t.ped_killed-t.bike_killed],['Biking',t.bike_killed]]};
+    for(const p of pts){
+      if(!inLens(p)||!timeOk(p))continue;
+      const [a,b]=wts(p), n=a+b;
+      if(!n)continue;
+      data.crashesInMode++;
+      data.total+=n;
+      if(p[12]===1)data.network+=n;
+      if(seg2ix[p[SEG]]){
+        data.at+=n;
+        if(sev!=='all') data.atKilled+=a;
+        if(props) data.intersections.set(p[SEG],(data.intersections.get(p[SEG])||0)+n);
+      }else data.mid+=n;
+    }
+    if(props){
+      const blocks=props.filter(p=>!p._ix);
+      const tx=blocks.filter(p=>p.on_txdot).length;
+      data.meta=[(blocks.reduce((sum,p)=>sum+(p.length_ft||0),0)/5280).toFixed(2)+' miles',
+        count(blocks.length,blocks[0]?._fwy?'section':'block'),count(props.length-blocks.length,'intersection'),
+        tx&&tx<blocks.length?'City and TxDOT':tx?'TxDOT':blocks[0]?.road_class==='Toll road'?'Toll road':'City of Houston'].join('   ·   ');
+    }
+    return data;
+  }
+  function stat(value,title){return '<div class="number"><strong>'+fmt(value)+'</strong><span>'+title+'</span></div>';}
+  function statistic(name,val,help){
+    return '<div class="stat grp"><span>'+name+' <button class="info" onclick="toggleTip(this)" aria-label="About '+name.toLowerCase()+'">i</button></span><b>'+val+'</b><div class="tip">'+help+'</div></div>';
+  }
+  function costs(d){
+    return '<div class="costs">'+statistic('Years of life lost',fmt(d.loss),'Years of life lost before age 75, using each person’s age from the crash report.')+
+      statistic('Estimated economic cost',money(d.cost.econ),'Medical costs, lost work, property damage and related expenses in 2024 dollars. Including quality of life, comprehensive cost is '+money(d.cost.comp)+'.')+'</div>';
+  }
+  function overview(d){
+    const place=areaName(), con=concentration(), percent=100*con.pctForHalf;
+    const share=pct(d.network,d.total);
+    const roadsNote=fwyOn?'Includes frontage roads, freeways and ramps.':frontOn?'Includes frontage roads and excludes freeway main lanes.':'Excludes frontage roads and freeways.';
+    const findings=con.totK>=20 && con.pctForHalf!=null?
+      'Half of all '+(sev==='all'?'crashes':'deaths and serious injuries')+' occurred on <em>'+(percent<.05?'&lt;0.1':percent<10?percent.toFixed(1):Math.round(percent))+'%</em> of street miles.':
+      d.total?'At least 20 '+(sev==='all'?'crashes':'deaths or serious injuries')+' are needed to measure concentration.':'No matching records. Try a wider area or date range.';
+    const hin=d.total?'<div class="stacked" aria-hidden="true"><i style="width:'+share+'%"></i></div><div class="split"><b>'+share+'% on the network</b><b>'+(100-share)+'% outside it</b></div>':'';
+    return '<div class="place"><div class="eyebrow">'+(place?'Area':'Citywide')+' overview</div><h1>'+esc(place||'Houston')+'</h1><p>'+roadsNote+'</p></div>'+
+      (sev==='all'?'<div class="all-crashes">'+stat(d.total,'Reported crashes')+'</div>':'')+
+      '<div class="numbers">'+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>'+costs(d)+
+      '<div class="finding"><h2>'+findings+'</h2><a href="#rankings" data-page="rankings">Explore street rankings</a></div>'+
+      '<div class="network"><h2>2022 High Injury Network</h2><p>Share of '+(sev==='all'?'reported crashes':'deaths and serious injuries')+'</p>'+hin+
+      '<label><input type="checkbox" id="hin-shortcut" '+($('hin').checked?'checked':'')+'> Show the network on the map</label></div>';
+  }
+  function profile(d){
+    const type=selStreet?'Street':selSeg._ix?'Intersection':'Block';
+    const meta=d.meta||[selSeg.road_class,selSeg.on_txdot?'TxDOT':'Houston',selSeg.on_hin?'High Injury Network':''].filter(Boolean).join('   ·   ');
+    return '<div class="place"><div class="crumb"><button id="back-area">'+esc(areaName()||'Houston')+'</button><span>/</span>'+type+' profile</div><h1>'+esc(scopeName())+'</h1><p>'+esc(meta)+'</p></div>'+
+      '<div class="numbers">'+stat(d.total,sev==='all'?'Reported crashes':'Killed or seriously injured')+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>';
+  }
+  function reportSummary(){
+    const d=current;
+    if(!selStreet) return 'This view covers one '+(selSeg?._ix?'intersection':'section of road')+'.';
+    return fmt(d.total)+' '+metric()+' on this street, including '+fmt(d.at)+' at intersections and '+fmt(d.mid)+' between them.';
+  }
+  function reportDetails(){
+    const d=current;
+    const row=(label,k,n)=>'<tr><th scope="row">'+label+'</th><td>'+fmt(k)+'</td><td>'+fmt(n-k)+'</td><td>'+fmt(n)+'</td></tr>';
+    const table=selStreet && sev==='ksi' && !selStreet.startsWith('__seg__')
+      ? '<table class="r-worst r-profile"><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead><tbody>'+
+        row('Between intersections',d.killed-d.atKilled,d.mid)+row('At intersections',d.atKilled,d.at)+row('Full street',d.killed,d.total)+'</tbody></table>'
+      : '';
+    return '<p class="r-note">'+esc(d.meta||scopeName())+'</p>'+table+'<p class="r-note">'+d.deaths.filter((_,i)=>mode==='all'||['ped','veh','bike'][i]===mode).map(([k,n])=>k+' ('+count(n,'death')+')').join(' &nbsp; · &nbsp; ')+'</p>';
+  }
+  function breakdown(d){
+    const split=selStreet&&d.total>0&&!selStreet.startsWith('__seg__');
+    const deaths=d.deaths.filter((_,i)=>mode==='all'||['ped','veh','bike'][i]===mode);
+    const max=Math.max(1,...deaths.map(row=>row[1]));
+    const bars=deaths.map(([s,n])=>'<div class="death-row"><span>'+s+'</span><div><i style="width:'+n/max*100+'%"></i></div><b>'+fmt(n)+'</b></div>').join('');
+    const left=split?'<h2>'+(sev==='all'?'Where crashes occurred':'Where people were killed or seriously injured')+'</h2>'+
+      '<div class="stacked"><i style="width:'+d.at/d.total*100+'%"></i></div><div class="split"><span><b>'+fmt(d.at)+'</b> at intersections</span><span><b>'+fmt(d.mid)+'</b> between intersections</span></div>'+
+      '<p>The street ranking counts only '+fmt(d.mid)+' between intersections. Including intersections brings the total to '+fmt(d.total)+'.</p>':
+      '<h2>Impact at this location</h2>'+costs(d);
+    const note=d.killed && mode==='all'?'People walking accounted for '+pct(d.ped_killed,d.killed)+'% of deaths in this view.':d.killed?'Deaths for the selected travel mode.':'No deaths recorded in this view.';
+    return '<div>'+left+'</div><div><h2>Deaths by travel mode</h2>'+bars+'<p>'+note+'</p></div>';
+  }
+  function render(t,props){
+    const d=current=measure(t,props);
+    const selected=selIds.size>0;
+    const changed=lastLocation!==locationKey();lastLocation=locationKey();
+    $('explorer').classList.toggle('selected',selected);
+    $('summary').innerHTML=selected?profile(d):overview(d);
+    $('breakdown').innerHTML=selected?breakdown(d):'';
+    $('road-info').hidden=!selected;
+    if(changed) $('road-info').open=!!selSeg;
+    $('road-info').querySelector('summary').textContent=selStreet?'Road details and impact':'Location details and connecting streets';
+    if($('back-area')) $('back-area').onclick=clearSel;
+    if($('hin-shortcut')) $('hin-shortcut').onchange=()=>$('hin').click();
+    $('travel').value=mode;$('roads').value=roads;$('display').value=view;
+    $('date-label').textContent=shortDate();
+    $('compact-scope').textContent=shortDate()+'   ·   '+$('roads').selectedOptions[0].text;
+    if(changed||document.activeElement!==$('search')){
+      $('search').value=selected?scopeName():areaName()||'';
+      $('searchnote').textContent='';
+      $('clear-query').hidden=!$('search').value;
+    }
+    if(selected&&selStreet){
+      $('road-info').querySelector('.other-costs').innerHTML=costs(d);
+    }else $('road-info').querySelector('.other-costs').replaceChildren();
+    if(needsPanels()) sectionHeading();
+    if(changed && page==='map') fit();
+    else placeLabels();
+  }
+  function legend(){
+    if(!readyForInput) return;
+    const selected=selIds.size>0, points=view==='points',corr=view==='corridor';
+    let heading=sev==='all'?'Reported crashes':'People killed or seriously injured';
+    let note=corr?'Per street, including intersections':'Per block or intersection';
+    let bins='';
+    const key=(color,text)=>'<span><i style="background:'+color+'"></i>'+text+'</span>';
+    if(points){
+      heading='Crash locations';note='Each dot represents one crash.';
+      bins=key('#c0151a','Fatal or serious injury')+(sev==='all'?key('#f08a5c','Other'):'');
+    }else if(selected){
+      heading=selStreet?'Selected street':selSeg?._ix?'Selected intersection':'Selected block';
+      note=selStreet?'Callouts show '+metric()+' at selected crossings.':'Open location details for connecting streets.';
+      if(!current?.intersections.size && selStreet) note='The selected street is shown in blue.';
+    }else{
+      const breaks=corr?_cbreaks:_breaks;
+      let low=1;
+      REDS.forEach((color,i)=>{
+        const high=i===REDS.length-1?Infinity:Math.floor(breaks[i]);
+        if(high<low)return;
+        bins+=key(color,high===Infinity?fmt(low)+'+':high===low?fmt(low):fmt(low)+' to '+fmt(high));
+        low=high+1;
+      });
+      if(!corr && map.getZoom()<IX_ALL_ZOOM && _ixDotMin>1) note+=' · Intersections '+_ixDotMin+'+ at this zoom';
+    }
+    if(fwyOn&&!points&&!selected)note+=' · Freeways by section';
+    if($('hin-shortcut')) $('hin-shortcut').checked=$('hin').checked;
+    for(const [id,color,name] of [['hin',HINCOLOR,'High Injury Network'],['schools',SCHOOL_C,'Schools'],['parks',PARK_C,'Parks']]){
+      if($(id).checked) bins+=key(color,name);
+    }
+    $('legend').innerHTML='<div><strong>'+heading+'</strong><small>'+note+'</small></div><div class="swatches">'+bins+'</div>';
+  }
+  function placeLabels(){
+    if(callouts) {callouts.remove();callouts=null;}
+    if(!current||!selStreet||page!=='map'||view==='points') return;
+    const group=callouts=L.layerGroup().addTo(map), used=[], size=map.getSize();
+    const sorted=[...current.intersections].sort((a,b)=>b[1]-a[1]);
+    for(const [id,v] of sorted){
+      const layer=(streetIndex[selStreet.toLowerCase()]||[]).find(l=>l.feature.properties.seg_id===id);
+      if(!layer) continue;
+      const pos=layer.getBounds().getCenter(), p=map.latLngToContainerPoint(pos);
+      if(p.x<84||p.x>size.x-84||p.y<18||p.y>size.y-16)continue;
+      const above=p.y>119;
+      const rect={x:p.x,y:p.y+(above?-65:65)};
+      if(rect.y>size.y-46||used.some(r=>Math.abs(r.x-rect.x)<168&&Math.abs(r.y-rect.y)<90))continue;
+      const name=ix2streets[id].filter(n=>n!==selStreet).join(' & ')||ixProps[id].name;
+      const val=sev==='all'?count(v,'crash','crashes'):count(v,'person','people');
+      const icon=L.divIcon({className:'crossing '+(above?'above':'under'),iconSize:[14,14],iconAnchor:[7,7],html:'<span><b>'+esc(name)+'</b>'+val+'</span>'});
+      L.marker(pos,{icon,title:name+' · '+val,keyboard:true}).addTo(group).on('click',()=>selectSegById(id));
+      used.push(rect);if(used.length===(size.x<600?1:2))break;
+    }
+  }
+  let places=[], choices=[], cursor=-1;
+  const normalize=q=>q.toLowerCase().replace(/[.]/g,'').replace(/\b(?:and|at)\b|\//g,'&').replace(/\s+/g,' ').trim();
+  function indexLocations(){
+    const item=(label,type,value)=>({label,key:normalize(label),type,value});
+    places=[
+      ...(distFeats||[]).map(f=>item('District '+f.properties.DISTRICT,'Council district',f.properties.DISTRICT)),
+      ...(snFeats||[]).map(f=>item(titleCase(f.properties.SNBNAME),'Super neighborhood',f.properties.POLYID)),
+      ...Object.values(streetCase).map(n=>item(n,'Street',n)),
+      ...Object.values(ixIndex).map(l=>item(l.feature.properties.name,'Intersection',l.feature.properties.seg_id))
+    ];
+  }
+  function dismiss(){
+    $('suggestions').hidden=true;$('search').setAttribute('aria-expanded','false');
+    $('search').removeAttribute('aria-activedescendant');cursor=-1;
+  }
+  function suggest(){
+    const raw=$('search').value, q=normalize(raw).replace(/^council district /,'district ');
+    $('clear-query').hidden=!raw && !selIds.size && !areaName();
+    $('searchnote').textContent='';cursor=-1;
+    if(!q){dismiss();choices=[];return;}
+    const terms=q.split('&').map(s=>s.trim()).filter(Boolean);
+    const score=p=>p.key===q?0:(p.type==='Intersection'&&terms.length<2?4:0)+(p.key.startsWith(q)?1:2);
+    choices=places.filter(p=>terms.length>1?p.type==='Intersection'&&terms.every(x=>p.key.includes(x)):p.key.includes(q))
+      .sort((a,b)=>score(a)-score(b)||
+        (a.type==='Street'&&b.type==='Street'?streetIndex[b.value.toLowerCase()].length-streetIndex[a.value.toLowerCase()].length:0)||
+        a.key.length-b.key.length||a.key.localeCompare(b.key)).slice(0,8);
+    $('suggestions').innerHTML=choices.length?choices.map((p,i)=>'<div role="option" aria-selected="false" data-index="'+i+'" id="match-'+i+'"><span>'+esc(p.label)+'</span><small>'+p.type+'</small></div>').join(''):'<div class="empty">No match. Try a street name, two streets with &amp;, a district or a neighborhood.</div>';
+    $('suggestions').hidden=false;$('search').setAttribute('aria-expanded','true');
+  }
+  function choose(index){
+    const hit=choices[index];if(!hit)return;
+    dismiss();$('search').blur();openMap();
+    if(hit.type==='Street'){
+      if(!selectStreet(hit.value,true).length) $('searchnote').textContent='Outside the active filters. Reset filters to search citywide.';
+    }else if(hit.type==='Intersection'){
+      if(!segIdOk(hit.value)) $('searchnote').textContent='Outside the active filters. Reset filters to search citywide.';
+      else selectSegById(hit.value);
+    }else{
+      selStreet=null;selSeg=null;selIds=new Set();
+      selectArea(hit.type==='Council district'?'district':'sn',hit.value);
+    }
+  }
+  function searchInit(){
+    const q=$('search');
+    q.addEventListener('input',suggest);
+    q.addEventListener('focus',()=>q.select());
+    q.onkeydown=e=>{
+      if(e.key==='Escape'){dismiss();q.blur();return;}
+      if(e.key==='Enter'){e.preventDefault();if($('suggestions').hidden)suggest();choose(cursor<0?0:cursor);return;}
+      if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault();if($('suggestions').hidden)suggest();if(!choices.length)return;
+      cursor=cursor===-1?(e.key==='ArrowDown'?0:choices.length-1):(cursor+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length;
+      all('#suggestions [role=option]').forEach((row,i)=>row.setAttribute('aria-selected',i===cursor));
+      q.setAttribute('aria-activedescendant','match-'+cursor);
+      $('match-'+cursor).scrollIntoView({block:'nearest'});
+    };
+    $('suggestions').onmousedown=e=>e.preventDefault();
+    $('suggestions').onclick=e=>{const row=e.target.closest('[data-index]');if(row)choose(+row.dataset.index);};
+    $('clear-query').onclick=()=>{
+      dismiss();q.value='';$('searchnote').textContent='';
+      if(selIds.size)clearSel();else if(areaName())selectArea('','');else $('clear-query').hidden=true;
+    };
+    document.addEventListener('focusin',e=>{if(!e.target.closest('#lookup'))dismiss();});
+  }
+  function drawer(when){
+    const dlg=$('filters');
+    dlg.showModal();
+    if(when){
+      const group=dlg.querySelector('[data-sec=when]');group.open=true;
+      $('yr-from').focus();group.scrollIntoView({block:'start'});
+    }else dlg.querySelector('.ctrl').scrollTop=0;
+  }
+  function init(){
+    all('[data-icon]').forEach(el=>{
+      el.setAttribute('aria-hidden','true');
+      el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">'+icons[el.dataset.icon]+'</svg>';
+    });
+    $('road-info').insertAdjacentHTML('beforeend','<div class="other-costs"></div>');
+    const mobileNav=document.querySelector('.view-nav');
+    all('.sections a:not([data-page=methods])').forEach(a=>mobileNav.append(a.cloneNode(true)));
+    $('options').onclick=()=>$('options').setAttribute('aria-expanded',$('actions').classList.toggle('is-open'));
+    document.addEventListener('click',e=>{
+      const a=e.target.closest('a[data-page]');
+      if(a && !(e.ctrlKey||e.metaKey||e.shiftKey)){e.preventDefault();route(a.dataset.page);}
+      if(!e.target.closest('#lookup'))dismiss();
+      if(!e.target.closest('#options')){$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}});
+    window.addEventListener('popstate',()=>route(location.hash.slice(1),false));
+    $('refine').onclick=()=>drawer(false);
+    $('dates').onclick=$('compact-scope').onclick=()=>drawer(true);
+    all('[data-done]').forEach(b=>b.onclick=()=>$('filters').close());
+    $('filters').addEventListener('click',e=>{if(e.target===$('filters') && e.clientX<$('filters').getBoundingClientRect().left)$('filters').close();});
+    $('filters').onclose=()=>{closeTip();if(page==='map')map.invalidateSize(false);};
+    $('travel').onchange=e=>setMode(e.target.value);
+    $('roads').onchange=e=>setRoads(e.target.value);
+    $('display').onchange=e=>document.querySelector('input[name=view][value="'+e.target.value+'"]').click();
+    $('recenter').onclick=fit;
+    new MutationObserver(()=>{
+      $('roads').disabled=$('roadsel').disabled;
+      $('tool-status').textContent=$('fwy-note').textContent;
+      if(!$('roads').disabled)$('roads').value=roads;
+    }).observe($('fwy-note'),{childList:true,subtree:true});
+    document.body.dataset.ranking='streets';
+    all('[data-ranking]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{
+      document.body.dataset.ranking=b.dataset.ranking;
+      all('.rank-select button').forEach(r=>r.setAttribute('aria-pressed',r===b));
+    });
+    $('cite').onclick=async()=>{
+      const url=new URL(location.href);url.search='';url.hash='methods';
+      const citation='Houston Traffic Crash Dashboard. Pharis Fellowship, University of Houston. '+(edition?edition+' edition. ':'')+'Source: TxDOT Crash Records Information System. '+url.href;
+      try{await navigator.clipboard.writeText(citation);$('cite').textContent='Citation copied';}
+      catch(e){$('citation').hidden=false;$('citation').value=citation;$('citation').select();}
+    };
+    searchInit();
+    map.on('moveend',placeLabels);
+    map.on('baselayerchange',e=>$('map').classList.toggle('satellite',e.name==='Satellite'));
+    const widthQuery=matchMedia('(max-width: 1190px)');
+    const adapt=()=>{$('search').placeholder=widthQuery.matches?'Find a street or area':'Search streets, intersections or areas';};
+    adapt();widthQuery.addEventListener('change',adapt);
+    let timer;
+    window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(readyForInput&&page==='map')fit();},200);});
+    if(firstPage==='methods')route('methods',false);
+  }
+  function ready(){
+    readyForInput=true;
+    $('toolbar').inert=false;
+    $('share').disabled=$('report-btn').disabled=false;
+    if(vz.generated){
+      edition=new Date(vz.generated+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+      $('release').textContent=edition+' edition';
+      $('data-asof').textContent='TxDOT crash records (CRIS)   ·   Compiled '+edition;
+    }
+    if(fullSpan()){
+      [$('start-month').textContent,$('end-month').textContent]=fullSpan().split(' to ');
+    }
+  }
+  function restore(){
+    route(location.hash.slice(1),false);
+  }
+  function failed(){
+    $('summary').innerHTML='<h1>Houston</h1><p>Data unavailable. Reload to try again.</p>';
+  }
+  function restoreOverlays(params){
+    for(const key of ['hin','schools','parks']){
+      if(params.get(key)!=='1')continue;
+      $(key).checked=true;
+      if(key==='hin') hinLayer.addTo(map); else setOverlay(key,true);
+    }
+  }
+  return {init,ready,failed,indexLocations,render,legend,openMap,restore,restoreOverlays,selectedTally,reportSummary,reportDetails,needsPanels,fit,
+    reportCrashes:()=>current.crashesInMode};
+})();

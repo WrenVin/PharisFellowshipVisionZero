@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--ink:#15212b;--muted:#434e59;--line:#d7dce2;--panel:#f7f8fa;--accent:#b4232a;
     --sans:'Public Sans',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;color-scheme:light}
@@ -50,11 +50,6 @@
   *{box-sizing:border-box}
   html,body{margin:0;font-family:var(--sans);color:var(--ink);background:#e9edf2}
   a{color:#1d4ed8}
-  .wrap{max-width:1360px;margin:0 auto;padding:10px 18px 10px}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:8px}
-  h1{font-size:21px;margin:0;font-weight:700}
-  .mast{background:#15212b;color:#e8ecf0;font-size:12px;padding:6px 18px;margin:-10px -18px 12px;line-height:1.4}
-  .foot .foot-note{flex-basis:100%;font-size:11px}
   .leaflet-bar,.leaflet-control-layers{box-shadow:none!important;border:1px solid var(--line)!important;border-radius:2px!important}
   .leaflet-bar a{border-radius:0!important}
   .leaflet-popup-content-wrapper{border-radius:2px!important;box-shadow:none!important;border:1px solid var(--line)}
@@ -77,16 +72,6 @@
   #tipbox.show{display:block}
   #tipbox .tx{position:absolute;top:4px;right:6px;border:none;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--muted);padding:2px}
   .info[aria-expanded=true]{background:var(--act);color:#fff;border-color:var(--act)}
-  .kpi .ktip{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:1200;background:#fff;
-    box-shadow:none;border:1px solid var(--line)}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:10px 0 8px}
-  .kpi{background:#fff;border:1px solid var(--line);border-radius:2px;padding:7px 14px;position:relative}
-  .kpi .ic{position:absolute;top:10px;right:12px}
-  .kpi .ic svg{width:20px;height:20px;display:block}
-  .kpi .l{font-size:12.5px;color:var(--muted);padding-right:24px}
-  .kpi .v{font-size:26px;font-weight:700;color:#7a1419;line-height:1.1;margin-top:1px}
-  .kpi.neutral .v{color:var(--ink)}
-  .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
   .card h3 .ic{display:inline-flex;vertical-align:-2px;margin-right:6px}
   .card h3 .ic svg{width:15px;height:15px;display:block}
   .bleg{display:flex;gap:14px;margin-top:9px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
@@ -177,9 +162,9 @@
     font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s}
   .topbtn:hover{border-color:var(--accent);color:#7a1419}
   /* Data & methods modal */
-  #modal,#fbmodal,#welcome{position:fixed;inset:0;z-index:2000;display:none;align-items:flex-start;justify-content:center;
+  #fbmodal{position:fixed;inset:0;z-index:2000;display:none;align-items:flex-start;justify-content:center;
     background:rgba(16,24,40,.45);padding:40px 16px;overflow-y:auto}
-  #modal.show,#fbmodal.show,#welcome.show{display:flex}
+  #fbmodal.show{display:flex}
   #fbmodal .fbframe{width:100%;height:600px;max-height:68vh;border:0;border-radius:2px;background:var(--panel)}
   .sheet{background:#fff;border-radius:2px;max-width:640px;width:100%;box-shadow:none}
   .sheet .shd{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
@@ -193,7 +178,7 @@
   .sheet section p:last-child{margin-bottom:0}
   .sheet section .lbl{font-weight:600}
   .sheet a{color:#1d4ed8}
-  /* "Build your report" configuration overlay (separate from #modal; never printed) */
+  /* "Build your report" configuration overlay (never printed) */
   #rcfg{position:fixed;inset:0;z-index:2100;display:none;align-items:flex-start;justify-content:center;
     background:rgba(16,24,40,.5);padding:32px 16px;overflow-y:auto}
   #rcfg.show{display:flex}
@@ -290,44 +275,16 @@
   @media print{
     @page{size:letter;margin:0.5in}
     html,body{background:#fff !important}
-    .wrap,#modal,#fbmodal,#rcfg,#welcome,#tipbox{display:none !important}
+    .wrap,#fbmodal,#rcfg,#tipbox{display:none !important}
     #report{display:block !important;color:var(--ink);font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
     a{color:var(--ink);text-decoration:none}
   }
 
-  /* ---- civic layout: header, key-figure band, form panel, ruled sections, footer ---- */
+  /* Shared chart, filter, and report controls */
   :root{--fatal:#a3302a;--serious:#df735c;--ink:#1b1b1b;--muted:#565c65;--line:#dfe1e2;--panel:#f0f0f0;--act:#005ea2;--act-dk:#1a4480;--act-lt:#e7f2f8;--navy:#162e51}
   html,body{background:#fff}
   a{color:var(--act)}
   :focus-visible{outline:2px solid #2491ff;outline-offset:2px;border-radius:0}
-  .sitehead{background:var(--navy);color:#fff}
-  .sh-in{max-width:1360px;margin:0 auto;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
-  .sitehead .sh-in{min-height:56px}
-  .sh-name{color:#fff;text-decoration:none;font-weight:700;font-size:18px;white-space:nowrap}
-  .sh-name span{font-weight:400;font-size:14px;color:#c9d3df;margin-left:10px;padding-left:10px;border-left:1px solid #4a5f7a}
-  .sh-nav{display:flex;flex-wrap:wrap}
-  .sh-nav a{color:#fff;text-decoration:none;font-size:14px;padding:18px 12px 15px;border-bottom:3px solid transparent}
-  .sh-nav a:hover{border-bottom-color:#73b3e7}
-  .sh-nav a[aria-current]{border-bottom-color:#fff;font-weight:600}
-  .provenance{background:var(--panel);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
-  .provenance .sh-in{min-height:32px}
-  .wrap{padding:20px 18px 10px}
-  .top{align-items:flex-end;margin-bottom:16px}
-  h1{font-size:26px;font-weight:700;line-height:1.2}
-  .tag{font-size:15px;color:var(--muted);margin-top:6px;max-width:760px}
-  .topbtn,.sharebtn{border:1px solid var(--act);color:var(--act);background:#fff}
-  .topbtn:hover,.sharebtn:hover{background:var(--act-lt);color:var(--act-dk);border-color:var(--act-dk)}
-  .sh-nav{margin-left:auto}
-  .sh-act{display:flex;gap:8px;align-items:center;margin-left:8px}
-  .sh-act button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;border-radius:2px;cursor:pointer;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.75)}
-  .sh-act button svg{width:15px;height:15px}
-  .sh-act button:hover{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
-  .sh-act #report-btn{background:#fff;color:var(--navy);border-color:#fff}
-  .sh-act #report-btn:hover{background:#dfe8f2;color:var(--navy)}
-  .fbar{position:sticky;top:var(--headH,56px);z-index:1140;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.03)}
-  .fbar .sh-in{justify-content:flex-start;gap:6px 8px;min-height:40px;padding-top:5px;padding-bottom:5px}
-  .fb-lead{font-size:13px;font-weight:700;color:var(--ink);margin-right:2px}
-  .fb-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .chip{display:inline-flex;align-items:center;gap:2px;font-size:13px;line-height:1;padding:5px 4px 5px 9px;border:1px solid #a9aeb1;border-radius:2px;background:#fff;color:var(--ink)}
   .chip.base{padding-right:9px;background:var(--panel);border-color:var(--panel);color:var(--ink)}
   .chip.on{border-color:var(--act);background:var(--act-lt)}
@@ -335,25 +292,7 @@
   .chip button:hover{color:var(--act-dk)}
   .fb-clear{border:none;background:none;font:inherit;font-size:13px;color:var(--act);text-decoration:underline;cursor:pointer;padding:0 4px}
   .card .sub .skip{display:block;color:var(--act-dk);margin-top:2px}
-  @media(max-width:780px){.fbar .sh-in{flex-wrap:nowrap;min-height:38px}.fb-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}.fb-chips::-webkit-scrollbar{display:none}.chip,.fb-clear{white-space:nowrap;flex:none}}
-  .resetbtn{display:block;width:100%;margin:0 0 12px;padding:7px 10px;font:inherit;font-size:14px;font-weight:600;color:var(--act);background:#fff;border:1px solid var(--act);border-radius:2px;cursor:pointer}
-  .resetbtn:hover{background:var(--act-lt)}
-  .sh-act #share.ok{background:#e7f4ec;border-color:#e7f4ec;color:#1e5e3c}
-  @media(max-width:1100px){.sh-nav a{padding-left:8px;padding-right:8px}.sh-act{gap:6px;margin-left:4px}.sh-act button{padding:7px 9px}.sitehead .sh-in{gap:4px 10px}}
-  @media(max-width:960px){.sh-act .lbl{display:none}}
-  .sheet .wl{margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.55;color:var(--ink)}.sheet .wl li{margin-bottom:6px}
-  .sheet .wl .info{vertical-align:-2px}
-  .sheet .wl-note{color:var(--muted)!important}
-  .wl-go{display:flex;justify-content:flex-end;padding-top:12px}
-  #welcome .sheet{max-width:560px}
-  #welcome .sheet section p{font-size:14px}
-  .kpis{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 20px}
-  .kpi{border:none;border-left:1px solid var(--line);padding:12px 18px;background:#fff}
-  .kpi:first-child{border-left:none;padding-left:0}
-  .kpi .ic,.card h3 .ic{display:none}
-  .kpi .l{padding-right:0;font-size:13px}
-  .kpi .v,.kpi.neutral .v{color:var(--ink);font-size:30px;font-variant-numeric:tabular-nums}
-  .main{gap:18px}
+  .card h3 .ic{display:none}
   .ctrl{background:var(--panel);border:none;padding:14px}
   .ctrl h3{font-size:13.5px;font-weight:700}
   .ctrl .grp{margin-bottom:14px}
@@ -377,24 +316,11 @@
   .card{border:none;border-top:2px solid var(--ink);padding:12px 0 0;background:transparent}
   .card h3{font-size:15px}
   .worst-row:hover{background:var(--panel)}
-  .sitefoot{margin-top:40px;background:var(--panel);border-top:1px solid var(--line)}
-  .sf-cols{max-width:1360px;margin:0 auto;padding:24px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;font-size:13.5px;line-height:1.55;color:var(--ink)}
-  .sf-cols h2{font-size:15px;margin:0 0 6px}
-  .sf-cols p{margin:0}
-  .sf-bottom{background:var(--navy);color:#dfe5ec;font-size:12.5px}
-  .sf-bottom .sh-in{min-height:44px}
-  @media(max-width:780px){.sf-cols{grid-template-columns:1fr}.kpi{border-left:none;border-top:1px solid var(--line);padding-left:0}.sh-name span{display:none}.sh-nav a{padding:10px 10px 8px}}
   .rc-btn:hover{border-color:var(--act);color:var(--act-dk)}
   .rc-primary,.rc-primary:hover{background:var(--act);border-color:var(--act);color:#fff}
   .rc-primary:hover{background:var(--act-dk)}
   .rc-check input,.toggle input{accent-color:var(--act)}
   .ctrl select:focus,.rc-field select:focus,.rc-field input[type=text]:focus{border-color:var(--act)}
-  .sitehead{position:sticky;top:0;z-index:1150}
-  @media(min-width:681px){   /* sidebar and map share one fixed height; opening a section scrolls the sidebar, not the page */
-    .main{--panelH:clamp(500px, calc(100vh - 218px), 780px)}
-    #mapwrap{height:var(--panelH);min-height:0}
-    .ctrl{height:var(--panelH);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-  }
   .ctrl{flex-basis:236px;overflow-x:hidden}
   .seg label{flex:1 1 0;min-width:0;padding:5px 3px;overflow:hidden;text-overflow:ellipsis}
   .secd{border-top:1px solid #c9cdd1}.secd:first-child{border-top:none}
@@ -468,48 +394,56 @@
   @media(max-width:1100px){.below{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .below>.card{min-width:0}
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
-  @media(max-width:780px){.sh-name{order:1;font-size:16px}.sh-act{order:2;margin-left:auto}.sh-nav{order:3;width:100%;margin-left:0}.sh-act .lbl{display:none}.sh-act{gap:6px}.sh-act button{padding:6px 8px}.sh-name{font-size:15px}.sitehead .sh-in{padding-top:8px}}
-  @media(max-width:780px){.sh-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0}.sh-nav::-webkit-scrollbar{display:none}.sh-nav a{white-space:nowrap;padding-left:10px;padding-right:10px;font-size:14px}.sh-nav a:first-child{padding-left:0}}
-  @media print{.sitehead,.provenance,.fbar,.sitefoot{display:none!important}}
 </style>
+<link rel="icon" type="image/svg+xml" href="houston-mark.svg">
+<link rel="stylesheet" href="dashboard.css">
 </head>
-<body>
-<header class="sitehead">
-  <div class="sh-in">
-    <a class="sh-name" href="vision-zero.html">Houston Traffic Crash Dashboard</a>
-    <nav class="sh-nav" aria-label="Site">
-      <a href="vision-zero.html" aria-current="page">Dashboard</a>
-      <a href="#" onclick="openWelcome();return false">How to use</a>
-      <a href="#" onclick="document.getElementById('about').click();return false">Data &amp; methods</a>
-      <a href="#" onclick="document.getElementById('feedback-link').click();return false">Feedback</a>
+<body data-page="map">
+<header class="masthead">
+  <div class="topline">
+    <a class="identity" href="#map" data-page="map">
+      <img src="houston-mark.svg" width="52" height="52" alt="">
+      <span>Houston Traffic Crash Dashboard<small>Independent research &nbsp;/&nbsp; Pharis Fellowship, University of Houston</small></span>
+    </a>
+    <nav aria-label="Dashboard views" class="sections">
+      <a href="#map" data-page="map" aria-current="page">Map</a><a href="#rankings" data-page="rankings">Rankings</a><a href="#trends" data-page="trends">Trends</a><a href="#methods" data-page="methods">Data &amp; methods</a>
     </nav>
-    <div class="sh-act">
-      <button id="report-btn" class="topbtn" title="Create report" aria-label="Create a printable PDF report of the current view">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15a0 0 0 0 1 0 0H6a0 0 0 0 1 0 0V2z"/><path d="M14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg><span class="lbl">Create report</span></button>
-      <button id="share" class="sharebtn" title="Share view" aria-label="Copy a shareable link to the current view">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
-        <span class="lbl">Share view</span>
-      </button>
+    <button id="options" aria-label="Dashboard menu" aria-controls="actions" aria-expanded="false"><i data-icon="menu"></i></button>
+    <div id="actions">
+      <button id="share" aria-label="Share" disabled><i data-icon="share"></i><span class="lbl" aria-live="polite">Share</span></button>
+      <button id="report-btn" disabled><i data-icon="doc"></i>Create report</button>
+      <a class="mobile-only" href="#methods" data-page="methods">Data &amp; methods</a>
     </div>
   </div>
 </header>
-<div class="fbar" id="fbar" aria-live="polite"><div class="sh-in"><span class="fb-lead">Showing</span><span class="fb-chips" id="fb-chips"></span></div></div>
-<div class="wrap">
-  <h1 class="sr-only">Houston Traffic Crash Dashboard: traffic deaths and serious injuries on Houston streets, <span class="data-span">January 2016 to September 2026</span></h1>
-
-  <div class="kpis" id="kpis"></div>
-
-  <div class="main">
-    <div class="ctrl">
-      <button type="button" id="reset" class="resetbtn" style="display:none" aria-label="Reset all filters to the default view">Reset all filters</button>
-      <details class="secd" data-sec="where" open>
-        <summary class="sec">Where<span class="secn" id="secn-where"></span></summary>
-      <div class="grp">
-        <h3>Find a street</h3>
-        <input type="text" id="search" placeholder="e.g. Westheimer, Main St…" autocomplete="off" list="streetnames" aria-label="Find a street by name"/>
-        <datalist id="streetnames"></datalist>
-        <div class="note" id="searchnote"></div>
+<main class="wrap">
+  <div id="toolbar" inert>
+    <div class="tools">
+      <div id="lookup">
+        <i data-icon="search"></i>
+        <input type="search" id="search" placeholder="Search streets, intersections or areas" role="combobox" aria-label="Search streets, intersections or areas" autocomplete="off" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+        <button id="clear-query" aria-label="Clear location" hidden>×</button>
+        <div id="suggestions" role="listbox" aria-label="Locations" hidden></div>
+        <div id="searchnote" role="status"></div>
       </div>
+      <button class="tool date" id="dates" aria-haspopup="dialog"><i data-icon="date"></i><span id="date-label">Dates</span><i data-icon="chevron"></i></button>
+      <select class="tool" id="travel" aria-label="Travel mode">
+        <option value="all">All travel modes</option><option value="veh">Driving or riding</option><option value="ped">Walking</option><option value="bike">Biking</option>
+      </select>
+      <select class="tool" id="roads" aria-label="Road coverage">
+        <option value="streets">Surface streets only</option><option value="frontage">With frontage roads</option><option value="freeways">With freeways and frontage roads</option>
+      </select>
+      <button class="tool refine" id="refine" aria-haspopup="dialog"><i data-icon="filter"></i><span><span class="more-label">More </span>filters</span><i data-icon="chevron"></i></button>
+    </div>
+    <button id="compact-scope" aria-label="Edit date range and roads"></button>
+    <div id="fb-chips" class="selections" aria-live="polite"></div>
+    <div id="tool-status" role="status"></div>
+  </div>
+  <dialog id="filters" aria-labelledby="filter-title">
+    <div class="drawer-top"><h2 id="filter-title">Filters</h2><button aria-label="Close filters" data-done>×</button></div>
+        <div class="ctrl">
+      <details class="secd" data-sec="where" open>
+        <summary class="sec">Area<span class="secn" id="secn-where"></span></summary>
       <div class="grp" id="area-grp">
         <h3>Area <button class="info" onclick="toggleTip(this)" aria-label="About area filters">i</button></h3>
         <select id="areatype" aria-label="Kind of area">
@@ -529,8 +463,8 @@
         <select id="snsel" hidden aria-hidden="true" tabindex="-1"></select>
       </div>
       </details>
-      <details class="secd" data-sec="who" open>
-        <summary class="sec">Who<span class="secn" id="secn-who"></span></summary>
+      <details class="secd" data-sec="who">
+        <summary class="sec">People<span class="secn" id="secn-who"></span></summary>
       <div class="grp">
         <h3 id="mode-h">Travel mode</h3>
         <div class="lens" role="group" aria-labelledby="mode-h">
@@ -558,7 +492,7 @@
       </div>
       </details>
       <details class="secd" data-sec="when">
-        <summary class="sec">When<span class="secn" id="secn-when"></span></summary>
+        <summary class="sec">Dates and times<span class="secn" id="secn-when"></span></summary>
       <div class="grp">
         <h3 id="yr-h">Years</h3>
         <div class="yrrow" role="group" aria-labelledby="yr-h"><select id="yr-from" aria-label="From year"></select><span>to</span><select id="yr-to" aria-label="To year"></select></div>
@@ -650,26 +584,38 @@
       </details>
     </div>
 
-    <div id="mapwrap">
-      <div id="map"></div>
-      <div id="viewing"></div>
-      <div id="legend"></div>
-      <div id="info"></div>
-      <div id="loading"><div class="spinner"></div><div>Loading…</div></div>
-    </div>
-  </div>
 
-  <div class="below">
-    <div class="pair wide">
+    <div class="drawer-bottom"><button id="reset" aria-label="Reset all filters">Reset all</button><button data-done class="primary">Done</button></div>
+  </dialog>
+  <div class="view-nav" aria-label="Views"></div>
+  <section id="explorer" aria-label="Map and findings">
+    <div id="summary" aria-live="polite"><div class="eyebrow">Citywide overview</div><h1>Houston</h1><p>Loading the latest available records…</p></div>
+    <div id="geography">
+      <div id="mapwrap">
+        <div id="map" role="region" aria-label="Interactive Houston crash map"></div>
+        <button id="recenter" title="Fit map to selection" aria-label="Fit map to selection"><i data-icon="fit"></i></button>
+        <div id="loading" role="status"><div class="spinner"></div><div>Loading Houston crash data…</div></div>
+      </div>
+      <div class="keybar"><div id="legend"></div>
+        <label class="map-style">Map as<select id="display" aria-label="Map display"><option value="streets">Blocks &amp; intersections</option><option value="corridor">Whole streets</option><option value="points">Crash locations</option></select></label>
+      </div>
+    </div>
+    <div id="breakdown"></div>
+    <details id="road-info" hidden><summary>Street details</summary><div id="info"></div></details>
+  </section>
+  <section class="below" hidden>
+    <div class="wide section-heading"><div id="section-place" class="eyebrow"></div><h1 id="section-title"></h1><p id="section-description"></p></div>
+    <div class="wide rank-select"><button data-ranking="streets" aria-pressed="true">Between intersections</button><button data-ranking="intersections" aria-pressed="false">At intersections</button></div>
+        <div class="pair wide">
     <div class="card" data-card="worst">
-      <h3>Most dangerous streets <button class="info" onclick="toggleTip(this)" aria-label="About the street ranking">i</button></h3>
+      <h3>Streets between intersections <button class="info" onclick="toggleTip(this)" aria-label="About the street ranking">i</button></h3>
       <div class="sub" id="worst-sub"></div>
       <div class="tblwrap"><table class="wtbl" id="worst-tbl"></table></div>
       <div class="wfoot"><div class="pager"><button type="button" class="morebtn" id="worst-prev">Previous 5</button><span id="worst-range"></span><button type="button" class="morebtn" id="worst-next">Next 5</button></div></div>
       <div class="tip">Streets ranked by the number of people killed or seriously injured in the current view, counting crashes between intersections. Crashes at intersections are ranked in the intersections table. Click a street to select it on the map, with its intersections. Per mile divides by the street's length in the current area. Tags: <b>TxDOT</b> or <b>Part TxDOT</b> when the state owns all or some of the street; <b>HIN</b> or <b>Part HIN</b> when all or some of it is on the City's 2022 High Injury Network.</div>
     </div>
     <div class="card" data-card="ix">
-      <h3>Most dangerous intersections <button class="info" onclick="toggleTip(this)" aria-label="About the intersection ranking">i</button></h3>
+      <h3>Intersections <button class="info" onclick="toggleTip(this)" aria-label="About the intersection ranking">i</button></h3>
       <div class="sub" id="ix-sub"></div>
       <div class="tblwrap"><table class="wtbl" id="ix-tbl"></table></div>
       <div class="wfoot"><div class="pager"><button type="button" class="morebtn" id="ix-prev">Previous 5</button><span id="ix-range"></span><button type="button" class="morebtn" id="ix-next">Next 5</button></div></div>
@@ -678,7 +624,7 @@
     <div class="pair-foot" id="roadfacts"></div>
     </div>
     <div class="card wide" data-card="fwy" id="fwy-card" hidden>
-      <h3>Most dangerous freeway sections <button class="info" onclick="toggleTip(this)" aria-label="About the freeway ranking">i</button></h3>
+      <h3>Freeway sections <button class="info" onclick="toggleTip(this)" aria-label="About the freeway ranking">i</button></h3>
       <div class="sub" id="fwy-sub"></div>
       <div class="tblwrap"><table class="wtbl" id="fwy-tbl"></table></div>
       <div class="tip">Main lanes are ranked one section at a time (one direction, between ramps); ramps are ranked together by interchange or exit. Click a row to select it on the map. Per mile divides by the length of the section or ramps.</div>
@@ -732,67 +678,35 @@
       <div class="note" id="eqnote"></div>
       <div class="tip">People killed or seriously injured in crashes in neighborhoods (Census block groups) at each income level, per 100,000 people who live there, per year. Some people hurt do not live where the crash happened. Income is from the 2023 American Community Survey and covers the Harris County part of Houston.</div>
     </div>
-  </div>
-
-</div>
-<footer class="sitefoot">
-  <div class="sf-cols">
-    <div><h2>About this dashboard</h2><p>A public map of traffic crashes on Houston city streets that killed or seriously injured someone, for anyone working on traffic safety in Houston. <a href="#" id="about">Data &amp; methods</a></p></div>
-    <div><h2>Data</h2><p>Crash records from the Texas Department of Transportation (CRIS). Street network from OpenStreetMap; street design, boundaries and the High Injury Network from City of Houston GIS. <span id="data-asof"></span></p></div>
-    <div><h2>Feedback and source</h2><p><a href="#" id="feedback-link">Send feedback</a> to report a problem or suggest a change. The <a href="https://github.com/WrenVin/PharisFellowshipVisionZero" target="_blank" rel="noopener">source code and data</a> are public.</p></div>
-  </div>
-  <div class="sf-bottom"><div class="sh-in">Not an official City of Houston website. Figures are estimates from public crash reports and may differ from official City counts.</div></div>
-</footer>
-
-<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-  <div class="sheet">
-    <div class="shd"><h2 id="welcome-title">Welcome</h2><button class="x" id="welcome-x" aria-label="Close">×</button></div>
-    <div class="sbody">
-      <section>
-        <p>This dashboard maps traffic crashes on Houston city streets that killed or seriously injured someone, from <span class="data-span">January 2016 to September 2026</span>, using Texas Department of Transportation crash records.</p>
-      </section>
-      <section>
-        <h3>How to use it</h3>
-        <ol class="wl">
-          <li><b>Filter</b> with the panel on the left: an area, who was hurt, a time period, or the conditions. Open a section to see its filters.</li>
-          <li><b>Click a street</b> on the map to see its numbers. Every number and chart updates to match.</li>
-          <li><b>Scroll down</b> for the most dangerous streets and the charts. Clicking a bar in some charts filters by it.</li>
-          <li><b>Create report</b> makes a printable PDF of what you see. <b>Share view</b> copies a link to it.</li>
-          <li>The <span class="info" aria-hidden="true">i</span> buttons explain each number.</li>
-        </ol>
-      </section>
-      <section>
-        <p class="wl-note">This is a public data project, not an official City of Houston website. You can reopen this guide from <b>How to use</b> at the top of the page.</p>
-      </section>
-      <div class="wl-go"><button type="button" class="rc-btn rc-primary" id="welcome-go">Get started</button></div>
-    </div>
-  </div>
-</div>
-
-<div id="modal" role="dialog" aria-modal="true" aria-label="Data and methods">
-  <div class="sheet">
-    <div class="shd"><h2>Data &amp; methods</h2><button class="x" id="modal-x" aria-label="Close">×</button></div>
-    <div class="sbody">
-      <section>
-        <h3>What's shown</h3>
+  </section>
+  <article id="method-page" hidden>
+    <div class="method-copy">
+      <div class="eyebrow">Data &amp; methods</div><h1>How we count traffic injuries</h1>
+      <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
+      <h2>What do the street rankings measure?</h2>
+      <p>Streets are ranked by the number of people killed or seriously injured between intersections. Intersections have their own ranking so the same person appears only once across the two lists. A street profile includes the intersections along that street. Adding profiles together can count a shared intersection twice.</p>
+      <div class="example-head"><a href="vision-zero.html?street=Westheimer%20Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
+      <table class="example"><caption class="sr-only">Westheimer Road, October 2026 edition. All travel modes on surface streets.</caption><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead>
+      <tbody><tr><th>Between intersections</th><td>43</td><td>84</td><td>127</td></tr><tr><th>At intersections</th><td>63</td><td>283</td><td>346</td></tr><tr><th>Full street</th><td>106</td><td>367</td><td>473</td></tr></tbody></table>
+      <p class="example-note">Worked example from the October 2026 edition, all travel modes and surface streets only. Dashboard filters do not change this example.</p>
+      <h2>Can I use the rankings to compare risk per trip?</h2>
+      <p>No. A longer or busier street can have more injuries because more people travel on it. These counts show where people were hurt. Estimating risk per trip also requires knowing how many trips people made.</p>
+      <h2>Technical notes and sources</h2>
+            <details><summary>What's shown</summary>
         <p>Traffic deaths and serious injuries on <span class="lbl">surface streets in the City of Houston</span>, 2016 to 2025 and part of 2026, from TxDOT's public crash records (CRIS). The map covers the City's <span class="lbl">full-purpose area</span>. Limited-purpose annexation areas are not included.</p>
-      </section>
-      <section>
-        <h3>Which roads</h3>
+      </details>
+      <details><summary>Which roads</summary>
         <p><span class="lbl">Roads included</span> sets which roads every number covers: Streets (city streets, including state-owned arterials; the default), +Frontage (adds freeway frontage roads), or +Freeways (adds freeway and toll-road main lanes and ramps). Frontage roads are TxDOT-owned streets with driveways, bus stops and people walking; crashes police record on a frontage road are counted there. It <span class="lbl">keeps major streets whoever owns them</span>, including state roads such as S Main (US-90A), SH 6 and Westheimer (FM 1093). Austin's Vision Zero dashboard and the City's High Injury Network do the same.</p>
         <p>With <span class="lbl">+Freeways</span>, crashes on freeway and toll-road main lanes and ramps are added. They are added to every total and chart. On the map each freeway is split into sections between ramps, one per direction, and each ramp is its own piece; a crash is placed at the milepost on its crash report (TxDOT DFO on its highway) and on the section going its direction; without a milepost, on the section of its own highway within 250 ft, else the nearest one. Ramps between two freeways count together as one interchange; other ramps count together by exit. Toll roads are run by the county toll authority, so they count only under Road owner: All. Crashes in parking lots and on private property are never included.</p>
-      </section>
-      <section>
-        <h3>Road ownership</h3>
+      </details>
+      <details><summary>Road ownership</summary>
         <p>Each street and crash is labeled <span class="lbl">city-owned or TxDOT-owned</span>, using TxDOT's roadway inventory. A street counts as TxDOT-owned only where it runs <span class="lbl">along</span> a state road. A city street that crosses over a freeway stays city-owned.</p>
-      </section>
-      <section>
-        <h3>How crashes map to streets</h3>
+      </details>
+      <details><summary>How crashes map to streets</summary>
         <p>A crash inside an <span class="lbl">intersection</span> counts for that intersection. Each intersection covers the area where its streets cross, reaching <span class="lbl">75 ft</span> down each local street or collector and <span class="lbl">125 ft</span> down each arterial or frontage road, stopping halfway when the next intersection is closer. This follows the method Vision Zero Austin uses. The distances come from Houston crash reports: police stop recording crashes as intersection crashes about 50 to 75 ft from the crossing, and arterial crossings are wider. On the map, at city-wide zoom only the top fifth of intersections by count in the current view are drawn, so streets stay readable; zoomed out they are dots, and from zoom 15 each intersection is drawn as its area and each block as a band that stops at the intersections' edges.</p>
         <p>Every other crash is assigned to its <span class="lbl">nearest block within 200 ft</span> (median 4 ft). The street table counts these crashes between intersections; a whole street, when selected, also includes the intersections along it.</p>
-      </section>
-      <section>
-        <h3>Definitions</h3>
+      </details>
+      <details><summary>Definitions</summary>
         <p><span class="lbl">Killed or seriously injured</span> = the K and A levels on the KABCO injury scale. <span class="lbl">Counts are of people</span>: a crash that kills two people counts as two. Travel mode, age and sex describe each person, so "walking" means people who were walking. With <span class="lbl">All crashes</span> selected, counts are of crashes.</p>
         <p><span class="lbl">Years of life lost</span> = years before age 75, added up for everyone killed (the CDC method), using each person's age from the crash report.</p>
         <p><span class="lbl">Age and sex</span> = from the crash report for each person killed or seriously injured. As a filter, they keep crashes where at least one person in that group was killed or seriously injured.</p>
@@ -800,19 +714,16 @@
         <p><span class="lbl">Contributing factors</span> = factors the officer recorded for any driver or vehicle in the crash. Speeding includes unsafe speed, speeding over the limit and failing to control speed. Failed to yield covers all right-of-way violations by a driver. Alcohol or drugs includes had been drinking and under the influence. Distracted includes inattention and phone use.</p>
         <p><span class="lbl">Rate by neighborhood income</span> = people killed or seriously injured in crashes in the block groups at each income level, divided by the people who live in those block groups, per 100,000 residents per year. Population is from the 2023 American Community Survey. Block groups that cross the city line count only the share of residents inside it, by land area.</p>
         <p><span class="lbl">Neighborhood income</span> = median household income of the Census block group where the crash happened.</p>
-      </section>
-      <section>
-        <h3>Counts, not rates</h3>
+      </details>
+      <details><summary>Counts, not rates</summary>
         <p>Streets are ranked and shaded by the <span class="lbl">number</span> of people killed or seriously injured. The City's High Injury Network is built the same way. The counts are <span class="lbl">not</span> adjusted for traffic volume, because most local streets have no traffic counts. On busier streets that do have counts, the results are about the same after adjusting for traffic.</p>
-      </section>
-      <section>
-        <h3>Crash costs</h3>
+      </details>
+      <details><summary>Crash costs</summary>
         <p>Each person hurt in a crash is given the <span class="lbl">FHWA per-person cost</span> for their injury level (FHWA-SA-25-021, 2024 dollars). <span class="lbl">Economic cost</span> covers medical care, lost work, property damage, and emergency, legal and insurance costs. Victims, insurers, employers and government all pay part of it.</p>
         <p>The <span class="lbl">comprehensive</span> cost also puts a dollar value on lost quality and length of life. It overlaps with years of life lost, so the two should not be added together.</p>
         <p>A crash that hurts several people counts each person. Injuries with no recorded severity have no cost, and some crashes are never reported, so these figures are a <span class="lbl">minimum</span>. Costs are national averages.</p>
-      </section>
-      <section>
-        <h3>Data sources</h3>
+      </details>
+      <details><summary>Data sources</summary>
         <p>All data is public.</p>
         <p><span class="lbl">Crashes</span>: TxDOT Crash Records Information System (CRIS), public extracts, 2016&ndash;2025 plus partial 2026. <a href="https://www.txdot.gov/data-maps/crash-reports-records.html" target="_blank" rel="noopener">txdot.gov</a>, <a href="https://cris.txdot.gov/" target="_blank" rel="noopener">cris.txdot.gov</a></p>
         <p><span class="lbl">Street network &amp; sidewalks</span>: OpenStreetMap. <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">openstreetmap.org</a></p>
@@ -826,12 +737,26 @@
         <p><span class="lbl">Census tracts</span>: U.S. Census Bureau TIGERweb (2020 tracts). <a href="https://tigerweb.geo.census.gov/" target="_blank" rel="noopener">tigerweb.geo.census.gov</a></p>
         <p><span class="lbl">Visits</span>: this site counts page visits with GoatCounter, which uses no cookies and collects no personal information.</p>
         <p>Layer names, dates and methods are listed in the project <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/CODEBOOK.md" target="_blank" rel="noopener">CODEBOOK on GitHub</a>.</p>
-      </section>
+      </details>
     </div>
-  </div>
-</div>
+    <aside class="edition">
+      <div class="eyebrow" id="release">Data coverage</div><h2>Coverage</h2>
+      <dl><dt>First month</dt><dd id="start-month">January 2016</dd><dt>Last month</dt><dd id="end-month">September 2026</dd><dt>Geography</dt><dd>Houston city limits*</dd><dt>Default roads</dt><dd>Surface streets</dd></dl>
+      <p>* The analysis covers the City’s full-purpose area. The default view excludes frontage roads, freeways and ramps.</p>
+      <h2>About this research</h2><p>This independent Pharis Fellowship project at the University of Houston uses public records. This is not an official City of Houston website. Figures are estimates and may differ from official City counts.</p>
+      <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/CODEBOOK.md">Read the data dictionary</a>
+      <a href="https://github.com/WrenVin/PharisFellowshipVisionZero">View the source code</a>
+      <button id="cite" class="bordered"><i data-icon="share"></i>Copy citation for this edition</button>
+      <textarea id="citation" aria-label="Dashboard citation" hidden readonly rows="6"></textarea>
+    </aside>
+  </article>
+</main>
+<footer class="credits">
+  <strong id="data-asof">TxDOT crash records (CRIS)</strong>
+  <span>Independent analysis. Figures may differ from City of Houston counts.</span>
+  <div><a href="#methods" data-page="methods">Sources and methods</a><button id="feedback-link">Feedback</button></div>
+</footer>
 
-<!-- feedback overlay (embeds a Google Form; no backend needed on GitHub Pages) -->
 <div id="fbmodal" role="dialog" aria-modal="true" aria-label="Share feedback">
   <div class="sheet">
     <div class="shd"><h2>Share feedback</h2><button class="x" id="fb-x" aria-label="Close">×</button></div>
@@ -870,7 +795,8 @@
             </select></label>
           <label class="rc-field"><span>Area</span><select id="rc-area"></select></label>
         </div>
-        <label class="rc-check rc-overlay" id="rc-street-wrap" hidden><input type="checkbox" id="rc-street"> <span id="rc-street-lbl"></span></label>
+        <p id="rc-profile-note" hidden>Location reports include a profile in place of area rankings.</p>
+        <label class="rc-check rc-overlay" id="rc-street-wrap"  hidden><input type="checkbox" id="rc-street"> <span id="rc-street-lbl"></span></label>
       </section>
 
       <section class="rc-sec">
@@ -921,8 +847,8 @@
         <div class="rc-checks">
 <label class="rc-check"><input type="checkbox" id="rc-s-summary" checked> <span>Summary sentence</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-map" checked> <span>Map</span></label>
-          <label class="rc-check"><input type="checkbox" id="rc-s-worst" checked> <span>Most dangerous streets</span></label>
-          <label class="rc-check"><input type="checkbox" id="rc-s-ix" checked> <span>Most dangerous intersections</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-worst" checked> <span>Streets between intersections</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-ix" checked> <span>Intersections</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-trend" checked> <span>By year</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-mode" checked> <span>By travel mode</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-when" checked> <span>By day and time</span></label>
@@ -942,12 +868,13 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="dashboard-ui.js"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
 // warm sequential ramp (low -> high). The low end is a clear orange, not a pale
 // cream, so a 1-crash block is still easy to spot against the light basemap.
-const REDS=['#fdae61','#f98e52','#f16d43','#e0451f','#c0151a','#8a0b12'];
-const ZERO='#c9ccd1', HINCOLOR='#6a3d9a';
+const REDS=['#eea25f','#eb7341','#d7412c','#90172b'];
+const ZERO='#bbcbd1', HINCOLOR='#634484';
 const FIELD={all:{ksi:'n_severe',all:'n_crash'},ped:{ksi:'n_ped_severe',all:'n_ped'},
   bike:{ksi:'n_bike_severe',all:'n_bike'}};
 let mode='all', sev='ksi', year=null, month=null, district=null, sn=null, owner='all', view='streets', vz=null, geo=null, hinLayer=null, hinCasing=null, hinCore=null, ptLayer=null, blinkLayer=null, blinkTimer=null, selStreet=null, selSeg=null, selIds=new Set();
@@ -971,27 +898,6 @@ const fmt=n=>Number(n).toLocaleString();
 const _reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 // re-fire a CSS animation on a persistent element (its content changed but the node didn't)
 function reveal(el){ if(!el || _reduceMotion) return; el.style.animation='none'; void el.offsetWidth; el.style.animation=''; }
-// count the KPI numbers from their previous value to the new one when filters change
-let _kpiPrev={}, _kpiGen=0;
-function animateKPIs(){
-  const gen=++_kpiGen;
-  document.querySelectorAll('#kpis .kpi .v[data-num]').forEach(el=>{
-    const key=el.getAttribute('data-key'), to=+el.getAttribute('data-num');
-    const F = el.hasAttribute('data-money') ? fmtMoney : el.hasAttribute('data-pct1') ? (v=>(v<10?v.toFixed(1):Math.round(v))+'%') : el.hasAttribute('data-pct') ? (v=>Math.round(v)+'%') : fmt;   // money KPIs render as $ (e.g. $18.4B), shares as %
-    const prev=_kpiPrev[key]; _kpiPrev[key]=to;
-    if(_reduceMotion || prev==null || prev===to){ el.textContent=F(to); return; }   // first time / no change: just set
-    const from=prev, dur=600; let t0=null;
-    el.textContent=F(el.hasAttribute('data-pct1') ? from : Math.round(from));
-    requestAnimationFrame(function step(now){
-      if(gen!==_kpiGen) return;                 // a newer render superseded this tween
-      if(t0===null) t0=now;                     // clock starts once the browser is free to paint
-      let k=(now-t0)/dur; if(k>1)k=1;
-      const e=1-Math.pow(1-k,3);                // easeOutCubic
-      el.textContent=F(el.hasAttribute('data-pct1') ? from+(to-from)*e : Math.round(from+(to-from)*e));
-      if(k<1) requestAnimationFrame(step);
-    });
-  });
-}
 const inDist=d=>district===null || d===district;   // is this segment/crash in the active district?
 // Super Neighborhood filter (mutually exclusive with district; only one is ever
 // non-null). s is a Super Neighborhood POLYID; segments/crashes in no SN are excluded
@@ -1149,13 +1055,6 @@ function timeOk(p, skip){
 }
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const FATAL_C='#a3302a', SERIOUS_C='#df735c';   // stacked bars: killed / seriously injured (same as --fatal / --serious)
-const KICON={
-  killed:'<svg viewBox="0 0 24 24" fill="none" stroke="#e23b3b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8-4-16-3 8H2"/></svg>',
-  yll:'<svg viewBox="0 0 24 24" fill="none" stroke="#2f7fb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3.5L12 12 7 17.5V21M17 3v3.5L12 12l5 5.5V21"/></svg>',
-  ksi:'<svg viewBox="0 0 24 24" fill="none" stroke="#e0982a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg>',
-  conc:'<svg viewBox="0 0 24 24" fill="none" stroke="#3a9e78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="21" x2="5" y2="13"/><line x1="12" y1="21" x2="12" y2="4"/><line x1="19" y1="21" x2="19" y2="9"/></svg>',
-  cost:'<svg viewBox="0 0 24 24" fill="none" stroke="#2e7d4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1.5" x2="12" y2="22.5"/><path d="M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'};
-
 // shared mode test: ped/bike flags -> does this crash belong to the active lens?
 function modeMatch(ped, bike){
   return mode==='all' || (mode==='ped'&&ped) || (mode==='bike'&&bike) || (mode==='veh'&&!ped&&!bike);
@@ -1201,7 +1100,7 @@ function computeCounts(){
   } else {   // all crashes, no narrowing: use the fast per-segment crash counts
     geo.eachLayer(l=>{const p=l.feature.properties; if(segOk(p)) activeCounts[p.seg_id]=segCount(p);});
   }
-  const r=buildRamp(activeCounts); _breaks=r.breaks; _segCap=r.cap; _segMax=r.max;
+  const r=buildRamp(activeCounts); if(sev==="ksi") r.breaks=[1,3,5]; _breaks=r.breaks; _segCap=r.cap; _segMax=r.max;
   { const iv=[]; for(const k in activeCounts) if(seg2ix[k] && activeCounts[k]>0) iv.push(activeCounts[k]);   // zoomed out, only the top fifth of intersections show as dots
     iv.sort((a,b)=>a-b); _ixDotMin=iv.length ? Math.max(1, iv[Math.floor(0.8*(iv.length-1))]) : 1; }
   _shownCount=0; for(const k in activeCounts) _shownCount+=activeCounts[k];   // ~crashes shown, for the Blink button
@@ -1233,7 +1132,7 @@ function computeCorridorCounts(){
 // still read; closer in, every intersection with a count shows.
 function ixStyle(p){
   const big=map.getZoom()>=15;
-  if(selIds.has(p.seg_id)) return {color:'#1d4ed8', weight:big?2:5, opacity:.95, fillColor:'#1d4ed8', fillOpacity:.45};
+  if(selIds.has(p.seg_id)) return {color:'#055784', weight:big?2:5, opacity:.95, fillColor:'#055784', fillOpacity:.45};
   if(view==='corridor') return {opacity:0, fillOpacity:0, weight:0};   // counted in the whole-street totals
   const v=activeCounts[p.seg_id]||0;
   if(!(v>0)) return {color:ZERO, weight:big?.6:0, opacity:big?.35:0, fillColor:ZERO, fillOpacity:big?.12:0};
@@ -1271,16 +1170,17 @@ function syncTrim(){   // trimmed block lines when the intersection polygons sho
 function styleFor(f){
   const p=f.properties;
   if(!segOk(p)) return {opacity:0, fillOpacity:0, weight:0};  // hide other areas / owners, and freeways when off
+  if(selIds.size && !selIds.has(p.seg_id)) return {color:ZERO, weight:p._ix?0:1, opacity:p._ix?0:.38, fillOpacity:0};
   if(p._ix) return ixStyle(p);
   const corr = view==='corridor', band = _trimOn && !p._fwy;   // zoomed in: blocks as bands between intersections
   if(band && (p.trim_a+p.trim_b)>=995 && !selIds.has(p.seg_id)) return {opacity:0, weight:0};   // wholly inside an intersection
-  if(selIds.has(p.seg_id)) return band ? {color:'#1d4ed8', weight:bandPx(p), opacity:.5, lineCap:'butt'} : {color:'#1d4ed8', weight:5.5, opacity:.95, lineCap:'round'};  // selected street/segment
+  if(selIds.has(p.seg_id)) return band ? {color:'#055784', weight:bandPx(p), opacity:.5, lineCap:'butt'} : {color:'#055784', weight:5.5, opacity:.95, lineCap:'round'};  // selected street/segment
   const v = corr ? (corrTotal[seg2corr[p.seg_id]]||0) : (activeCounts[p.seg_id]||0);
   if(!(v>0)) return band ? {color:ZERO, weight:bandPx(p), opacity:.15, lineCap:'butt'} : {color:ZERO, weight:1, opacity:.3, lineCap:'round'};   // 0 crashes: recessive
   const br = corr ? _cbreaks : _breaks; let i=0; while(i<br.length && v>br[i]) i++;
   if(band) return {color:REDS[i], weight:bandPx(p), opacity:.8, lineCap:'butt'};
   // low buckets stay thin + a touch transparent (recede); high buckets are thick + solid (pop)
-  return {color:REDS[i], weight: 2.8+i*1.0, opacity: 0.85+i*0.03, lineCap:'round'};   // bolder + more opaque low end so 1-crash blocks read clearly
+  return {color:REDS[i], weight: 2.0+i*1.0, opacity: 0.85+i*0.03, lineCap:'round'};   // bolder + more opaque low end so 1-crash blocks read clearly
 }
 
 // the toll, computed from crash points so it filters by year AND district uniformly.
@@ -1315,10 +1215,14 @@ function concentration(){
 const renderer=L.canvas({tolerance:8});
 // whole zoom levels: Leaflet re-projects every street and intersection on each zoom change, so
 // continuous zoom (zoomSnap 0) made pinch zooming lag; see LOG 2026-10-31
-const map=L.map('map',{renderer,preferCanvas:true,zoomControl:false}).setView([29.74,-95.42],12);
-L.control.zoom({position:'bottomright'}).addTo(map);
-// citywide framing: fit the whole network, then zoom one level tighter so the city fills the map
-function fitCity(){ try{ map.invalidateSize(false); const b=geo.getBounds(); map.setView(b.getCenter(), map.getBoundsZoom(b)+1, {animate:false}); }catch(e){} }
+const map=L.map('map',{renderer,preferCanvas:true,zoomControl:false,zoomSnap:0.25,zoomAnimation:false}).setView([29.74,-95.42],12);
+L.control.zoom({position:'topright'}).addTo(map);
+L.control.scale({position:'bottomleft',metric:false,maxWidth:140}).addTo(map);
+function fitCity(){
+  if(!geo || !map.getContainer().clientWidth) return;
+  map.invalidateSize(false);
+  map.fitBounds(geo.getBounds(), {padding:[8,8],animate:false});
+}
 // Esri Light Gray Canvas (base + street-label reference layer): keyless and CORS-enabled,
 // so the printable report can still capture it. CARTO's free tiles now require an API key.
 const ESRI_GRAY='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_';
@@ -1437,15 +1341,10 @@ Promise.all([
   vz=summary; cityPts=points; pts=points;
   applyRoads('streets');
   if(yrLo===null){ yrLo=vz.years[0]; yrHi=vz.years[vz.years.length-1]; }   // full span by default (overridden by applyURL)
-  { const y=vz.years, lo=y[0], hi=y[y.length-2], last=y[y.length-1];  // "as of" line (set once)
-    const span=lo+'–'+hi+(last>hi?' plus partial '+last:'');
-    const gen=vz.generated?new Date(vz.generated+'T12:00:00'):null;   // compile date from the export itself (noon = timezone-safe), so it can't go stale
-    const when=(gen&&!isNaN(gen))?gen.toLocaleDateString('en-US',{month:'long',year:'numeric'}):'';
-    const el=document.getElementById('data-asof'); if(el) el.textContent='Data: TxDOT CRIS crashes, '+span+'.'+(when?' Compiled '+when+'.':''); }
   registerSegs(seg.features, false);
   if(dists && dists.features && dists.features.length) setupDistricts(dists);
   if(sns && sns.features && sns.features.length) setupSN(sns);
-  L.geoJSON(bnd,{interactive:false,style:{color:'#111',weight:2,fill:false,opacity:.6}}).addTo(map);
+  L.geoJSON(bnd,{interactive:false,style:{color:'#758e99',weight:1.3,fill:false,opacity:.8}}).addTo(map);
   // tag each HIN segment with the area its midpoint falls in, so the overlay can be
   // clipped to the selected district / super neighborhood (the geojson carries no tags)
   tagHIN(hin.features);
@@ -1489,15 +1388,18 @@ Promise.all([
   document.getElementById('loading').style.display='none';
   map.invalidateSize();
   if(window.ResizeObserver) new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById('mapwrap'));   // the map stretches with the sidebar
+  Dashboard.ready();
   const deferredSel=applyURL();   // set globals + UI from the URL; returns street/seg selection to run after render
   render();
   // shared link with freeways on: load them after the first render, then any selection
   // (a freeway section only exists once its file has loaded)
   if(wantFwy) loadFwy().then(()=>{ setRoads('freeways'); if(deferredSel) deferredSel(); }).catch(()=>{ if(deferredSel) deferredSel(); });
   else if(deferredSel) deferredSel();   // selectStreet/selectSeg need streetIndex + geo, and call render() themselves
-  if(wantArea) selectPoly(wantArea[0], wantArea[1]);   // shared link to a polygon area (TIRZ, ZIP, tract, ...)
+  if(wantArea) selectPoly(wantArea[0], wantArea[1]);
+  Dashboard.restore();
 }).catch(err=>{   // a data file failed to load: show a message instead of hanging on the spinner forever
   console.error('Dashboard data failed to load', err);
+  Dashboard.failed();
   const l=document.getElementById('loading');
   if(l){ l.classList.add('err');
     l.innerHTML='<div style="max-width:250px"><b>Could not load the dashboard data.</b><br>Check your connection and try again.<br><a href="#" id="reload-link">Reload</a></div>';
@@ -1513,33 +1415,8 @@ function buildStreetIndex(){   // rebuilt when freeway sections load, so it star
   // a whole street includes the intersections along it
   for(const l of ixl){ const p=l.feature.properties; ixIndex[p.name.toLowerCase()]=l;
     for(const s of ix2streets[p.seg_id]){ const k=s.toLowerCase(); if(!streetCase[k]) streetCase[k]=s; (streetIndex[k]=streetIndex[k]||[]).push(l); } }
-  const dl=document.getElementById('streetnames');
-  dl.innerHTML=[...names].sort().map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'"></option>').join('');
+  Dashboard.indexLocations();
 }
-function doSearch(q){
-  q=(q||'').trim().toLowerCase();
-  const note=document.getElementById('searchnote');
-  if(!q){ note.textContent=''; return; }
-  // prefer an exact street-name match, else the first name that contains the query
-  // two streets ("westheimer & fondren", "westheimer and fondren"): the intersection where they meet
-  const two=q.split(/\s*(?:&|\band\b|\bat\b|\/)\s*/).filter(Boolean);
-  if(two.length>=2){ let hit=ixIndex[q]||null;
-    if(!hit) for(const k in ixIndex){ const st=ix2streets[ixIndex[k].feature.properties.seg_id].map(x=>x.toLowerCase());
-      if(two.every(t=>st.some(x=>x.includes(t)))){ hit=ixIndex[k]; if(segOk(hit.feature.properties)) break; } }
-    if(hit){ if(!segOk(hit.feature.properties)){ note.textContent='That intersection has nothing in the current filter.'; return; }
-      selectSegById(hit.feature.properties.seg_id);
-      note.innerHTML='Intersection selected. <span style="color:#1d4ed8;cursor:pointer" onclick="clearSearch()">clear ✕</span>'; return; } }
-  let name=null;
-  if(streetIndex[q]) name=streetCase[q];
-  else { for(const nm in streetIndex){ if(nm.includes(q)){ name=streetCase[nm]; break; } } }
-  if(!name){ note.textContent='No street matches "'+q+'".'; return; }
-  const ids=selectStreet(name, true);
-  if(!ids.length){ note.textContent='"'+name+'" has nothing in the current filter.'; return; }
-  const nx=ids.filter(id=>seg2ix[id]).length, nb=ids.length-nx;
-  note.innerHTML=nb+' block'+(nb!==1?'s':'')+(nx?' and '+nx+' intersection'+(nx!==1?'s':''):'')+' selected. <span style="color:#1d4ed8;cursor:pointer" onclick="clearSearch()">clear ✕</span>';
-}
-function clearSearch(){ document.getElementById('search').value=''; document.getElementById('searchnote').textContent='';
-  clearSel(); }
 // select every in-filter segment of a street by name; returns the seg_ids selected.
 // fitView: pan/zoom to the street (true for search, false for a map click).
 // select a SINGLE segment (a map click): show just that segment's info, with a
@@ -1547,14 +1424,13 @@ function clearSearch(){ document.getElementById('search').value=''; document.get
 // for the search box / that action.
 // selecting cross-filters the whole dashboard; render() resolves selIds, redraws
 // every panel for the selection, and opens the road-makeup popup.
-function selectSeg(p){ selStreet=null; selSeg=p; render(); }
+function selectSeg(p){ Dashboard.openMap(); selStreet=null; selSeg=p; render(); }
 function selectStreet(name, fitView){
   selStreet=name; selSeg=null;
   const props=collectStreetProps();
   if(!props.length){ selStreet=null; selIds=new Set(); render(); return []; }
   selIds=new Set(props.map(p=>p.seg_id));
-  if(fitView){ const ll=[]; geo.eachLayer(l=>{ if(selIds.has(l.feature.properties.seg_id)) ll.push(l); });
-    if(ll.length){ try{ map.fitBounds(L.featureGroup(ll).getBounds().pad(0.2)); }catch(e){} } }
+  if(fitView) Dashboard.openMap();
   render();
   return [...selIds];
 }
@@ -1576,9 +1452,9 @@ function collectStreetProps(){
 function clearSel(){ selStreet=null; selSeg=null; selIds=new Set(); render(); }
 
 function faintStyle(f){ if(!segOk(f.properties)) return {opacity:0, fillOpacity:0, weight:0};
-  if(f.properties._ix){ const big=map.getZoom()>=15; return selIds.has(f.properties.seg_id) ? {color:'#1d4ed8', weight:big?2:5, opacity:.9, fillColor:'#1d4ed8', fillOpacity:.4}
+  if(f.properties._ix){ const big=map.getZoom()>=15; return selIds.has(f.properties.seg_id) ? {color:'#055784', weight:big?2:5, opacity:.9, fillColor:'#055784', fillOpacity:.4}
     : {color:ZERO, weight:big?.6:0, opacity:big?.3:0, fillColor:ZERO, fillOpacity:big?.1:0}; }
-  if(selIds.has(f.properties.seg_id)) return {color:'#1d4ed8', weight:5, opacity:.9};
+  if(selIds.has(f.properties.seg_id)) return {color:'#055784', weight:5, opacity:.9};
   return {color:ZERO, weight:1, opacity:.35}; }
 function restyle(){ _ixBig=map.getZoom()>=15; _ixAll=map.getZoom()>=IX_ALL_ZOOM; _bandGen++; syncTrim(); geo.setStyle(view==='points' ? faintStyle : styleFor); }
 function buildPoints(fwyOnly){   // fwyOnly: just the freeway crashes, drawn over the street shading
@@ -1660,7 +1536,8 @@ function syncURL(){
     if(selStreet.startsWith('__seg__')) q.push('seg='+encodeURIComponent(selStreet.slice(7)));
     else q.push('street='+encodeURIComponent(selStreet));
   }
-  const url=location.pathname+(q.length?'?'+q.join('&'):'');
+  for(const key of ['hin','schools','parks']) if(document.getElementById(key).checked) q.push(key+'=1');
+  const url=location.pathname+(q.length?'?'+q.join('&'):'')+location.hash;
   try{ history.replaceState(null,'',url); }catch(e){}
 }
 // read the URL on load: set globals + sync the UI controls, then return a
@@ -1669,6 +1546,7 @@ function syncURL(){
 function applyURL(){
   const p=new URLSearchParams(location.search);
   if(!p.toString()) return null;
+  Dashboard.restoreOverlays(p);
   const m=p.get('mode');
   if(m && ['all','veh','ped','bike'].includes(m)){
     mode=m;
@@ -1714,7 +1592,7 @@ function applyURL(){
       geo.eachLayer(l=>{ if(String(l.feature.properties.seg_id)===String(seg)) props=l.feature.properties; });
       if(props) selectSeg(props); };
   }
-  if(street!=null){ return ()=>selectStreet(street, true); }
+  if(street!=null){ return ()=>selectStreet(streetCase[street.toLowerCase()]||street, false); }
   return null;
 }
 function render(){
@@ -1736,7 +1614,10 @@ function render(){
   if(hinLayer && map.hasLayer(hinLayer)) refreshHinClip();   // keep the HIN overlay trimmed to the active area
   if(view==='points') buildPoints();
   else if(ptLayer && map.hasLayer(ptLayer)) map.removeLayer(ptLayer);
-  const _t=tally(); drawKPIs(_t); drawLegend(); drawViewing(); drawFilterBar(); updateBlinkBtn(); syncWhoWhenUI(); schedulePanels();
+  const _t=tally();
+  drawFilterBar(); updateBlinkBtn(); syncWhoWhenUI();
+  Dashboard.render(_t,selProps);
+  drawLegend(); schedulePanels();
   // map popup: road makeup for the active selection (crash data lives in the panels)
   if(selStreet!==null) openInfoStreet(selStreet, selProps);
   else if(selSeg!==null) openInfoSeg(selSeg);
@@ -1746,20 +1627,18 @@ function render(){
   syncURL();
 }
 // The panels below the map are drawn one per task after the map and KPIs, so the
-// browser can paint (and the numbers can count up) between them instead of freezing
+// browser can paint between them instead of freezing
 // for the whole update. A newer render cancels a half-finished pass; flushPanels()
 // finishes any pending pass at once (the printed report needs every panel current).
 const PANELS=[drawFreeways, drawWorstStreets, drawIntersections, drawTrend, drawMode, drawWhen, drawFactors, drawPeople, drawLight, drawEquity];
 let _panelGen=0, _panelsDirty=false;
 function schedulePanels(){
   const gen=++_panelGen; _panelsDirty=true; let i=0;
+  if(!Dashboard.needsPanels()) return;
   const next=()=>{ if(gen!==_panelGen) return; PANELS[i++](); if(i<PANELS.length) setTimeout(next,0); else _panelsDirty=false; };
   setTimeout(next,30);
 }
 function flushPanels(){ if(!_panelsDirty) return; _panelGen++; PANELS.forEach(f=>f()); _panelsDirty=false; }
-function drawViewing(){   // the map's own hint line; the active filters are in the Showing bar
-  document.getElementById('viewing').innerHTML='<span style="color:var(--muted)">Click a street or crash dot for details</span>';
-}
 // name of what the numbers cover: a selected street or block, else the area, else Houston
 function scopeName(){
   if(selStreet!==null) return selStreet.startsWith('__seg__') ? 'the selected block' : selStreet;
@@ -1778,13 +1657,11 @@ const _fbClear={
 };
 function drawFilterBar(){
   const el=document.getElementById('fb-chips'); if(!el) return;
-  const chips=[], chip=(label,key)=>chips.push(key
-    ? '<span class="chip on">'+esc(label)+'<button type="button" data-k="'+key+'" aria-label="Remove '+esc(label)+'" title="Remove">×</button></span>'
-    : '<span class="chip base">'+esc(label)+'</span>');
-  chip(sev==='all'?'All crashes':'People killed or seriously injured', sev==='all'?'sev':null);
-  if(selStreet!==null||selSeg!==null) chip(scopeName(),'street');
-  if(areaName()) chip(areaName(),'area'); else if(!selIds.size) chip('All of Houston');
-  if(mrActive()||selY.size||selM.size) chip(timeSpan(false),'dates'); else chip(fullSpan()||timeSpan(false));
+  const chips=[], chip=(label,key)=>chips.push('<span class="chip on">'+esc(label)+'<button type="button" data-k="'+key+'" aria-label="Remove '+esc(label)+'" title="Remove">×</button></span>');
+  if(sev==='all') chip('All crashes','sev');
+
+  if(areaName()) chip(areaName(),'area');
+  if(mrActive()||selY.size||selM.size) chip(timeSpan(false),'dates');
   if(selD.size){ const o=DOW_OPTS.find(x=>_sameSet(selD,x[2])); chip(o?o[1]:facetLabel('dow'),'dow'); }
   if(selH.size){ const o=HOUR_BANDS.find(x=>_sameSet(selH,x[2])); chip(o?o[1]:facetLabel('hour'),'hour'); }
   if(mode!=='all') chip(MODE_LAB[mode],'mode');
@@ -1794,15 +1671,13 @@ function drawFilterBar(){
   if(facSel) chip(FACTORS.find(f=>f[0]===facSel)[1],'fac');
   if(owner!=='all') chip(owner==='city'?'City-owned roads':'TxDOT-owned roads','owner');
   if(roads!=='streets') chip(roads==='frontage'?'Frontage roads included':'Freeways included','roads');
-  const any=chips.some(c=>c.indexOf('chip on')>=0);
+  const any=chips.length>0;
   el.innerHTML=chips.join('')+(any?'<button type="button" class="fb-clear" id="fb-clear">Reset all</button>':'');
 }
 document.getElementById('fb-chips').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.id==='fb-clear') resetAll(); else if(_fbClear[b.dataset.k]) _fbClear[b.dataset.k]();
 });
-function setHeadH(){ document.documentElement.style.setProperty('--headH', document.querySelector('.sitehead').offsetHeight+'px'); }
-setHeadH(); window.addEventListener('resize', setHeadH);
 // --- per-district filter ------------------------------------------------------
 function setupDistricts(dists){
   distFeats = dists.features;
@@ -1958,49 +1833,6 @@ function updateResetBtn(){
   rb.style.display = def ? 'none' : '';
 }
 
-const onThis=()=> (selStreet===null && selSeg && selSeg._ix) ? 'at this intersection' : 'on this '+(selStreet!==null?groupWord(selStreet,_selProps()):pieceWord(selSeg));
-function drawKPIs(t){
-  if(!t) t=tally();
-  let killed,ksi;
-  if(mode==='all'){killed=t.killed;ksi=t.ksi;}
-  else if(mode==='ped'){killed=t.ped_killed;ksi=t.ped_ksi;}
-  else if(mode==='bike'){killed=t.bike_killed;ksi=t.bike_ksi;}
-  else {killed=t.killed-t.ped_killed-t.bike_killed; ksi=t.ksi-t.ped_ksi-t.bike_ksi;}
-  const where = selIds.size>0 ? onThis() : (fwyOn ? 'on streets and freeways' : frontOn ? 'on streets and frontage roads' : 'on Houston streets');
-  const who=mode==='all'?where:mode==='ped'?'walking':mode==='bike'?'biking':'in vehicles';
-  const span = timeSpan(true);
-  const yll=Math.round(yllTotal()), serious=ksi-killed;
-  const yllTip='Years of life lost before age 75, a CDC measure, using the age of each person killed from the crash report.';
-  // 4th KPI: the share on the 10 worst streets (the table below), OR all crashes for a selected street/block
-  let kpi4;
-  if(selIds.size>0){
-    kpi4=kpi(KICON.ksi,'All crashes', fmt(t.crashes), onThis()+(year===null?'':', '+span), true, null, 'extra', t.crashes);
-  } else {
-    const con=concentration(), metric = sev==='all'?'crashes':'deaths and serious injuries';
-    const few = con.totK<20;   // a share of street miles means little with only a handful of crashes
-    const half = con.pctForHalf!=null && !few ? con.pctForHalf*100 : null;
-    const conTip = few ? 'This measure needs at least 20 '+metric+' in the view.'
-      : 'Streets are ranked from the most '+metric+' per mile to the fewest. The top '+(half<10?half.toFixed(1):Math.round(half))+'% of street miles had 50% of the '+metric+' in this view; most streets had none. For comparison, the City\'s High Injury Network covers about 6% of street miles; the worst 6% here had '+Math.round(con.hinKsi*100)+'%.';
-    kpi4 = half==null ? kpi(KICON.conc,'Concentrated','–','too few to measure',true,conTip)
-      : kpi(KICON.conc,'Concentrated', (half<10?half.toFixed(1):Math.round(half))+'%', 'of street miles had 50% of '+metric, true, conTip, 'conc', +half.toFixed(1), 'pct1');
-  }
-  const cost=costTotal();
-  const costTip='Medical care, lost work, property damage, and emergency and legal costs, using federal (FHWA) per-person costs by injury severity in 2024 dollars. The comprehensive cost also counts lost quality of life. Both are likely undercounts because not every crash is reported.';
-  const costCard=kpi(KICON.cost,'Economic cost, '+span, fmtMoney(cost.econ), 'comprehensive cost: '+fmtMoney(cost.comp), false, costTip, 'cost', cost.econ, true);
-  document.getElementById('kpis').innerHTML=
-    kpi(KICON.killed,'People killed, '+span, fmt(killed), who, false, null, 'killed', killed)
-   +kpi(KICON.yll,'Years of life lost', fmt(yll), who, false, yllTip, 'yll', yll)
-   +kpi(KICON.ksi,'Seriously injured', fmt(serious), 'people '+who, false, null, 'serious', serious)
-   +kpi4
-   +costCard;
-  animateKPIs();
-}
-function kpi(ic,l,v,s,neutral,tip,key,num,money){
-  const info = tip ? ' <button class="info" onclick="toggleTip(this)" aria-label="How this is calculated">i</button>' : '';
-  const tipDiv = tip ? '<div class="tip ktip">'+tip+'</div>' : '';
-  const vattr = (num!=null) ? ' data-key="'+key+'" data-num="'+num+'"'+(money==='pct1'?' data-pct1="1"':money==='pct'?' data-pct="1"':money?' data-money="1"':'') : '';   // numeric KPIs count up on filter change (money ones format as $)
-  return '<div class="kpi'+(neutral?' neutral':'')+'"><div class="ic">'+ic+'</div><div class="l">'+l+info+'</div><div class="v"'+vattr+'>'+v+'</div><div class="s">'+s+'</div>'+tipDiv+'</div>';
-}
 // info tips open in one floating box beside the button, so the page layout never shifts
 let _tipBtn=null;
 function closeTip(){ const b=document.getElementById('tipbox'); if(b) b.classList.remove('show'); if(_tipBtn) _tipBtn.setAttribute('aria-expanded','false'); _tipBtn=null; }
@@ -2010,6 +1842,7 @@ function toggleTip(btn){
   closeTip();
   let tb=document.getElementById('tipbox');
   if(!tb){ tb=document.createElement('div'); tb.id='tipbox'; tb.setAttribute('role','dialog'); document.body.appendChild(tb); }
+  (btn.closest('dialog')||document.body).appendChild(tb);
   tb.innerHTML='<button class="tx" aria-label="Close">×</button>'+t.innerHTML;
   tb.querySelector('.tx').onclick=closeTip;
   tb.classList.add('show'); _tipBtn=btn; btn.setAttribute('aria-expanded','true');
@@ -2017,7 +1850,7 @@ function toggleTip(btn){
   let left = r.right+10+w <= vw-8 ? r.right+10 : (r.left-10-w >= 8 ? r.left-10-w : Math.max(8, Math.min(vw-w-8, r.left-w/2)));
   let top = (left===r.right+10 || left===r.left-10-w) ? r.top-8 : r.bottom+8;   // beside the button, or below it on narrow screens
   top=Math.max(72, Math.min(top, window.innerHeight-h-8));
-  tb.style.left=(left+scrollX)+'px'; tb.style.top=(top+scrollY)+'px';
+  tb.style.position='fixed'; tb.style.left=(left)+'px'; tb.style.top=(top)+'px';
 }
 document.addEventListener('click',e=>{ if(_tipBtn && !e.target.closest('#tipbox') && !e.target.closest('.info')) closeTip(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTip(); });
@@ -2036,36 +1869,7 @@ function costTotal(){ let e=0,c=0; const K=PERSON_COST.K,A=PERSON_COST.A,B=PERSO
   return {econ:e, comp:c}; }
 function fmtMoney(v){ if(v>=1e9) return '$'+(v/1e9).toFixed(1)+'B'; if(v>=1e6) return '$'+(v/1e6).toFixed(1)+'M'; if(v>=1e3) return '$'+Math.round(v/1e3)+'k'; return '$'+Math.round(v); }
 
-function drawLegend(){
-  const el=document.getElementById('legend');
-  const metric=sev==='all'?'Crashes':'Killed or seriously injured';
-  const pre=mode==='all'?'':mode==='ped'?', walking':mode==='bike'?', biking':', driving';
-  const yr=year===null?'':', '+(month!==null?MONTHS[month-1].slice(0,3)+' '+year:year);
-  let h='<div style="font-weight:600;margin-bottom:3px">'+metric+pre+yr+'</div>';
-  if(view==='points'){
-    if(sev==='all'){
-      h+='<div class="key"><span class="dot" style="background:#b30000;border-radius:50%;width:9px;height:9px"></span>Killed or seriously injured</div>'
-        +'<div class="key"><span class="dot" style="background:#fb8a5c;border-radius:50%;width:7px;height:7px"></span>Other crash</div>';
-    }
-    h+='<div style="color:var(--muted);margin-top:4px">Each dot is one crash location.</div>';
-  } else {
-    const corr=view==='corridor';
-    const cap=corr?_corrCap:_segCap, max=corr?_corrMax:_segMax;
-    const right = max>cap ? Math.round(cap)+'+' : Math.round(max);   // scale tops out at p97
-    const capt=corr?'Whole streets shaded by their total, intersections included':(ixLayers.length?'Each block and intersection shaded by its count':'Streets shaded by count on each block');
-    h+='<div style="color:var(--muted);font-size:11px;margin-bottom:4px">'+capt+'</div>'
-      +'<div class="grad" style="background:linear-gradient(90deg,'+ZERO+' 0 12%,'+REDS.join(',')+')"></div>'
-      +'<div class="ends"><span>0</span><span>'+right+'</span></div>';
-    if(!corr && ixLayers.length){ const z=map.getZoom(), big=z>=15, few=_ixDotMin>1 && z<IX_ALL_ZOOM;
-      const sw='<span class="dot" style="background:'+REDS[3]+';'+(big?'width:9px;height:9px':'border-radius:50%;width:8px;height:8px')+'"></span>';
-      h+='<div class="key" style="color:var(--muted)">'+sw+(few?'Intersections with '+_ixDotMin+'+ (zoom in for all)':big?'Intersection':'Intersection (zoom in for its area)')+'</div>'; }
-    if(fwyOn) h+='<div class="key" style="color:var(--muted)">Freeways: sections between ramps, one per direction</div>';
-  }
-  if(map.hasLayer(hinLayer)) h+='<div class="key"><span class="dot" style="background:'+HINCOLOR+';width:18px;height:4px"></span>City’s High Injury Network</div>';
-  if(schoolsLayer && map.hasLayer(schoolsLayer)) h+='<div class="key"><span class="dot" style="background:'+SCHOOL_C+';border-radius:50%;width:9px;height:9px"></span>School</div>';
-  if(parksLayer && map.hasLayer(parksLayer)) h+='<div class="key"><span class="dot" style="background:'+PARK_C+';opacity:.5;width:12px;height:9px"></span>Park</div>';
-  el.innerHTML=h;
-}
+function drawLegend(){ Dashboard.legend(); }
 
 // stacked bars morph in place: one persistent div per category, so widths slide
 // from their old values to the new ones (CSS width transition) instead of the bar
@@ -2314,7 +2118,7 @@ function drawWorstStreets(){
   if(seg2name===null){ seg2name={}; geo.eachLayer(l=>{ const p=l.feature.properties; if(!p._ix && p.name && p.name.trim()) seg2name[p.seg_id]=p.name; }); }
   const rows=rankStreets();
   const all=sev==='all';
-  document.getElementById('worst-sub').textContent=(all?'Ranked by crashes':'Ranked by people killed or seriously injured')+' in '+(areaName()||'Houston')+', '+timeSpan(false)+'. Click a street to select it.';
+  document.getElementById('worst-sub').textContent=(all?'Ranked by crashes':'Ranked by people killed or seriously injured')+' in '+(areaName()||'Houston')+', '+timeSpan(false)+'. Counts exclude intersections. Select a street for the full profile.';
   const tbl=document.getElementById('worst-tbl');
   // back to the first page whenever a filter changes (but not when a street is selected from the table)
   const sig=viewSig();
@@ -2336,7 +2140,7 @@ function drawWorstStreets(){
   }
   // ownership and High Injury Network shares for the whole view
   let n=0, tx=0, toll=0, hin=0;
-  for(const p of pts){ if(!timeOk(p)||!inLens(p)) continue; const w=wts(p), v=w[0]+w[1]; if(!v) continue; n+=v; if(p[RT]===2) toll+=v; else if(p[13]===1) tx+=v; if(p[12]===1) hin+=v; }
+  for(const p of pts){ if(!timeOk(p)||!modeOkP(p)||!inArea(p)||!ownerOkP(p)) continue; const w=wts(p), v=w[0]+w[1]; if(!v) continue; n+=v; if(p[RT]===2) toll+=v; else if(p[13]===1) tx+=v; if(p[12]===1) hin+=v; }
   document.getElementById('roadfacts').textContent= n ? ('In this view, '+Math.round(100*tx/n)+'% were on TxDOT-owned roads'+(toll?', '+Math.round(100*toll/n)+'% on toll roads,':'')+' and '+Math.round(100*hin/n)+'% on the City’s High Injury Network.') : '';
 }
 // --- most dangerous intersections (table) ---
@@ -2359,7 +2163,7 @@ function ixRankNow(id){
 function drawIntersections(){
   const tbl=document.getElementById('ix-tbl'); if(!tbl) return;
   const rows=rankIntersections(), all=sev==='all';
-  document.getElementById('ix-sub').textContent=(all?'Ranked by crashes':'Ranked by people killed or seriously injured')+' in '+(areaName()||'Houston')+', '+timeSpan(false)+'. Click an intersection to select it.';
+  document.getElementById('ix-sub').textContent=(all?'Ranked by crashes':'Ranked by people killed or seriously injured')+' in '+(areaName()||'Houston')+', '+timeSpan(false)+'. Select an intersection to view it on the map.';
   const sig=viewSig(); if(sig!==_ixSig){ _ixSig=sig; _ixPage=0; }
   const pages=Math.max(1,Math.ceil(rows.length/_ixSize)); if(_ixPage>=pages) _ixPage=pages-1;
   const first=_ixPage*_ixSize;
@@ -2600,12 +2404,12 @@ function openInfoIx(p){
   const row=(k,v)=>'<div class="kv"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
   const st=ix2streets[p.seg_id].filter(n=>streetIndex[n.toLowerCase()]);
   const b=ixRankNow(p.seg_id);
-  I.innerHTML='<button class="x" onclick="clearSel()">×</button>'
+  I.innerHTML='<button class="x" aria-label="Clear selection" onclick="clearSel()">×</button>'
     +'<div class="hd"><div class="n">'+esc(p.name)+'</div><div class="c">Intersection, '+(p.on_txdot?'on a TxDOT (state) road':'City of Houston')+'</div></div>'
     +'<div class="g"><h4>This intersection</h4>'+row('Largest street', p.top_class||'n/a')+row('High Injury Network', p.on_hin?'Yes':'No')+'</div>'
     +(b ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' intersections with '+(sev==='all'?'crashes':'people killed or seriously injured')+' in this view</div>' : '')
-    +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this intersection is in the panels below.</div>'
-    +st.map((n,i)=>'<div class="g" style="padding-top:'+(i?0:2)+'px"><a href="#" class="view-ix-street" data-i="'+i+'" style="font-size:12.5px">View all of '+esc(n)+' →</a></div>').join('');
+    +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this intersection is available in Trends.</div>'
+    +st.map((n,i)=>'<div class="g" style="padding-top:'+(i?0:2)+'px"><a href="#" class="view-ix-street" data-i="'+i+'" style="font-size:12.5px">View all of '+esc(n)+'</a></div>').join('');
   I.querySelectorAll('.view-ix-street').forEach(a=>a.onclick=e=>{ e.preventDefault(); selectStreet(st[+a.dataset.i], true); });
   const wasHidden=I.style.display!=='block'; I.style.display='block'; if(wasHidden) reveal(I);
 }
@@ -2617,9 +2421,9 @@ function openInfoSeg(p){
   const hasName = !!(p.name && p.name.trim());
   // wired via JS below, not an inline onclick, so a name with quotes/apostrophes can't break it
   const whole = hasName
-    ? '<div class="g" style="padding-top:2px"><a href="#" id="view-whole-street" style="font-size:12.5px">View '+(p._fwy?(p.road_class==='Ramp'?(/interchange/.test(p.name)?'the whole interchange':'all ramps at this exit'):'this whole direction'):'this whole street')+' →</a></div>'
+    ? '<div class="g" style="padding-top:2px"><a href="#" id="view-whole-street" style="font-size:12.5px">View '+(p._fwy?(p.road_class==='Ramp'?(/interchange/.test(p.name)?'the whole interchange':'all ramps at this exit'):'this whole direction'):'this whole street')+'</a></div>'
     : '';
-  I.innerHTML='<button class="x" onclick="clearSel()">×</button>'
+  I.innerHTML='<button class="x" aria-label="Clear selection" onclick="clearSel()">×</button>'
     +'<div class="hd"><div class="n">'+esc(p.label||p.name||'(unnamed street)')+'</div><div class="c">'+p.road_class
       +', '+(p.on_txdot?'TxDOT (state)':'City of Houston')+'</div></div>'
     +(p._fwy ? ('<div class="g"><h4>This '+pieceWord(p)+'</h4>'+row('Length',(p.length_ft/5280).toFixed(2)+' mi')
@@ -2633,7 +2437,7 @@ function openInfoSeg(p){
     +(()=>{ const b=p._fwy ? null : streetRankNow(p.name); return b
       ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' '+(fwyOn?'roads':'streets')+' with '+(sev==='all'?'crashes':'people killed or seriously injured')+' between intersections in this view</div>'
       : ''; })()
-    +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this '+pieceWord(p)+' is in the panels below.'+(p._fwy?'':' Crashes at the intersections at either end count for those intersections.')+'</div>'
+    +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this '+pieceWord(p)+' is available in Trends.'+(p._fwy?'':' Crashes at the intersections at either end count for those intersections.')+'</div>'
     +whole;
   if(hasName){ const vw=document.getElementById('view-whole-street');
     if(vw) vw.onclick=e=>{ e.preventDefault(); selectStreet(p.name, true); }; }
@@ -2642,11 +2446,6 @@ function openInfoSeg(p){
 function openInfoStreet(name, allProps){
   const I=document.getElementById('info');
   const props=allProps.filter(p=>!p._ix), nIx=allProps.length-props.length;   // blocks; the street's intersections are counted apart
-  // people (or crashes) in this view on the street, split into at intersections and between them
-  let atX=0, mid=0;
-  if(nIx){ for(const p of pts){ const sg=p[SEG]; if(sg==null||!selIds.has(sg)||!inArea(p)||!ownerOkP(p)||!timeOk(p)) continue;
-      let v; if(sev==='all'){ if(!modeMatch(p[4],p[5])) continue; v=1; } else { const w=ppl(p); v=w[0]+w[1]; }
-      if(!v) continue; if(seg2ix[sg]) atX+=v; else mid+=v; } }
   // range "min–max" (or single value if uniform) for design fields that don't add up
   const range=(f,suf)=>{ const vs=props.map(p=>p[f]).filter(v=>v!=null);
     if(!vs.length) return 'n/a';
@@ -2664,10 +2463,9 @@ function openInfoStreet(name, allProps){
   const owner = txN===0?'City of Houston' : txN===nBlocks?'TxDOT (state)' : 'City + TxDOT';
   const row=(k,v)=>'<div class="kv"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
   const title=name.startsWith('__seg__')?'(unnamed street)':name;
-  I.innerHTML='<button class="x" onclick="clearSel()">×</button>'
+  I.innerHTML='<button class="x" aria-label="Clear selection" onclick="clearSel()">×</button>'
     +'<div class="hd"><div class="n">'+esc(title)+'</div><div class="c">'+cls+', '+owner
       +', '+nBlocks+' '+(props[0]&&props[0]._fwy?(cls==='Ramp'?'ramp piece':'section'):'block')+(nBlocks!==1?'s':'')+(nIx?' and '+fmt(nIx)+' intersection'+(nIx!==1?'s':''):'')+', '+miles.toFixed(2)+' mi</div></div>'
-    +(nIx && atX+mid ? '<div class="g" style="font-size:12px">'+fmt(atX+mid)+' '+(sev==='all'?'crashes':'people killed or seriously injured')+' in this view: <b>'+fmt(atX)+'</b> at intersections, <b>'+fmt(mid)+'</b> between them.</div>' : '')
     +(props[0]&&props[0]._fwy ? '' : ('<div class="g"><h4>Road makeup</h4>'
       +row('Lanes',range('lanes_final'))
       +row('Roadway width',range('roadway_width_ft',' ft'))
@@ -2677,14 +2475,10 @@ function openInfoStreet(name, allProps){
     +(()=>{ const b=streetRankNow(name); return b
       ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' '+(fwyOn?'roads':'streets')+' with '+(sev==='all'?'crashes':'people killed or seriously injured')+(props[0]&&props[0]._fwy?'':' between intersections')+' in this view</div>'
       : ''; })()
-    +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this '+groupWord(name,props)+(nIx?', including its intersections,':'')+' is in the panels below.</div>';
+    +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this '+groupWord(name,props)+(nIx?', including its intersections,':'')+' is available in Trends.</div>';
   const wasHidden=I.style.display!=='block'; I.style.display='block'; if(wasHidden) reveal(I);
 }
 
-(()=>{ const sb=document.getElementById('search');
-  sb.addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(sb.value); });
-  sb.addEventListener('change',()=>doSearch(sb.value));   // datalist pick
-})();
 document.querySelectorAll('.pill').forEach(p=>{
   const pick=()=>{ document.querySelectorAll('.pill').forEach(x=>{ const on=x===p; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
     mode=p.dataset.mode; render(); };
@@ -2696,7 +2490,7 @@ document.querySelectorAll('input[name=view]').forEach(r=>r.onchange=()=>{view=do
 document.querySelectorAll('input[name=owner]').forEach(r=>r.onchange=()=>{owner=document.querySelector('input[name=owner]:checked').value; render();});
 document.getElementById('hin').onchange=e=>{
   if(e.target.checked){ refreshHinClip(); hinLayer.addTo(map); } else if(map.hasLayer(hinLayer)){ map.removeLayer(hinLayer); }
-  drawLegend(); updateResetBtn();   // HIN is part of the view, so it counts toward "off-default"
+  drawLegend(); updateResetBtn(); syncURL();   // HIN is part of the view, so it counts toward "off-default"
 };
 document.getElementById('roadsel').onchange=e=>setRoads(e.target.value);
 // ---- Schools / Parks overlays (loaded on first use) ---------------------------
@@ -2725,12 +2519,12 @@ function setOverlay(kind, on){
     return;
   }
   if(have){ if(on) have.addTo(map); else if(map.hasLayer(have)) map.removeLayer(have); }
-  drawLegend(); updateResetBtn();
+  drawLegend(); updateResetBtn(); syncURL();
 }
 document.getElementById('schools').onchange=e=>setOverlay('schools', e.target.checked);
 document.getElementById('parks').onchange=e=>setOverlay('parks', e.target.checked);
 document.getElementById('reset').onclick=resetAll;
-document.getElementById('blink').onclick=doBlink;
+document.getElementById('blink').onclick=()=>{ document.getElementById('filters').close(); Dashboard.openMap(); doBlink(); };
 // range-reset links (used by the chart sub text)
 function resetYearRange(){ selY.clear(); selM.clear(); _commitSel(); }
 function resetHourRange(){ selH.clear(); _commitSel(); }
@@ -2802,13 +2596,13 @@ document.getElementById('share').onclick=async()=>{
   try{ await navigator.clipboard.writeText(url); }
   catch(e){   // older browsers / non-secure context: fall back to a hidden textarea
     try{ const ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }
     catch(_){ ok=false; }
   }
   if(_shareTimer) clearTimeout(_shareTimer);
   if(ok){ btn.classList.add('ok'); lbl.textContent='Link copied'; }
-  else { lbl.textContent='Press Ctrl+C to copy'; }
-  _shareTimer=setTimeout(()=>{ btn.classList.remove('ok'); lbl.textContent='Share view'; }, 2000);
+  else { window.prompt('Copy this dashboard link',url); }
+  _shareTimer=setTimeout(()=>{ btn.classList.remove('ok'); lbl.textContent='Share'; }, 2000);
 };
 // ---- printable report (council-ready PDF via the browser's Save as PDF) -------
 // Snapshot the current map by compositing the basemap tiles + the vector overlay
@@ -2849,7 +2643,7 @@ function settleMap(){
 // human-readable description of the active view
 function viewDesc(){
   const region = areaName()||'City of Houston';
-  const when = timeSpan(false);
+  const when = !mrActive()&&!selY.size&&!selM.size&&fullSpan() ? fullSpan() : timeSpan(false);
   const modeTxt = mode==='ped'?'people walking' : mode==='bike'?'people biking' : mode==='veh'?'people in vehicles' : null;
   const sel = selStreet!==null ? (selStreet.startsWith('__seg__')?'a selected block':selStreet) : (selSeg!==null ? (selSeg.name||'a selected block') : null);
   const extras=[];
@@ -2873,13 +2667,13 @@ async function generateReport(cfg){
   cfg=cfg||{}; const S=Object.assign({},RSECT_DEFAULT,cfg.sections||{});
   const R=document.getElementById('report'); if(!R) return;
   const d=viewDesc();
-  const t=tally(), yll=Math.round(yllTotal()), serious=Math.max(0,t.ksi-t.killed), cost=costTotal();
+  const t=Dashboard.selectedTally(tally()), yll=Math.round(yllTotal()), serious=Math.max(0,t.ksi-t.killed), cost=costTotal();
   const con = selIds.size>0 ? null : concentration();
   const conPct = (con && con.totK>=20 && con.pctForHalf!=null) ? (con.pctForHalf*100<10?(con.pctForHalf*100).toFixed(1):Math.round(con.pctForHalf*100))+'%' : null;
   const metric = sev==='all' ? 'crashes' : 'people killed or seriously injured';
   const chips=[]; if(d.sel) chips.push(d.sel); chips.push(d.region); chips.push(d.when);
   if(d.modeTxt) chips.push(d.modeTxt); d.extras.forEach(e=>chips.push(e));
-  const subtitle=chips.join('&nbsp;&nbsp;|&nbsp;&nbsp;');
+  const subtitle=chips.map(esc).join('&nbsp;&nbsp;|&nbsp;&nbsp;');
   const where = d.sel?('on '+d.sel) : (areaName()!==null)?('on '+d.region+' streets') : 'on City of Houston streets';
   // synthesis: ONE qualitative takeaway, no restated numbers (gated by S.summary)
   let synthHTML='';
@@ -2889,15 +2683,15 @@ async function generateReport(cfg){
       const ys_=yearStacks(), sum=arr=>arr.reduce((a,y)=>a+(ys_.f[y]||0)+(ys_.s[y]||0),0);
       const b=sum(base)/base.length, r=sum(recent)/recent.length; if(!b) return null;
       const ch=(r-b)/b; return ch>0.05?'rising':ch<-0.05?'falling':'roughly flat'; })();
-    const conPhrase = conPct ? ('50% of the '+metric+' in this view happened on '+conPct+' of its street miles') : (selIds.size ? 'This view covers a single street' : 'This view has too few crashes to measure how concentrated they are');
-    const trPhrase = trDir ? (', and the yearly trend is '+trDir+' against the 2016–2018 baseline') : '';
-    synthHTML='<p class="r-synth">'+conPhrase+trPhrase+'.</p>';
+    const conPhrase = conPct ? ('Half of the '+(sev==='all'?'crashes':'deaths and serious injuries')+' in this view occurred on '+conPct+' of street miles') : (selIds.size ? 'This view covers a single street' : 'This view has too few crashes to measure how concentrated they are');
+    const trPhrase = trDir ? ('. The recent annual average is '+(trDir==='rising'?'above':trDir==='falling'?'below':'close to')+' the 2016–2018 average') : '';
+    synthHTML='<p class="r-synth">'+(selIds.size ? Dashboard.reportSummary() : conPhrase+trPhrase+'.')+'</p>';
   }
   // stats (ALWAYS)
   const stat=(v,l)=>'<div class="r-stat"><div class="r-statv">'+v+'</div><div class="r-statl">'+l+'</div></div>';
   const statsHTML = stat(fmt(t.killed),'People killed')+stat(fmt(serious),'Seriously injured')+stat(fmt(yll),'Years of life lost')
     +stat(fmtMoney(cost.econ),'Economic cost')
-    +(selIds.size>0 ? stat(fmt(t.crashes),'All crashes') : stat(conPct||'–','of street miles had 50% of all '+(sev==='all'?'crashes':'deaths and serious injuries')));
+    +(selIds.size>0 ? stat(fmt(Dashboard.reportCrashes()),'Matching crashes') : stat(conPct||'–','of street miles had 50% of all '+(sev==='all'?'crashes':'deaths and serious injuries')));
   // map (gated)
   let mapHTML='';
   if(S.map){
@@ -2906,9 +2700,9 @@ async function generateReport(cfg){
     mw.style.cssText=keepStyle+';flex:none;width:960px;height:474px;min-height:0'; map.invalidateSize(false);
     await settleMap();   // zoom to the active area + let tiles load before capturing
     const mapURL=captureMap();
-    mw.setAttribute('style',keepStyle); map.invalidateSize(false);
-    const grad = view==='points' ? '' : '<span style="display:inline-block;width:96px;height:9px;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,'+ZERO+' 0 14%,'+REDS.join(',')+')"></span>';
-    const capLeft = view==='points' ? 'Each dot is one crash location.'
+    mw.setAttribute('style',keepStyle); Dashboard.fit();
+    const grad = selIds.size || view==='points' ? '' : '<span style="display:inline-block;width:96px;height:9px;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,'+ZERO+' 0 14%,'+REDS.join(',')+')"></span>';
+    const capLeft = selIds.size && view!=='points' ? 'Selected location shown in blue.' : view==='points' ? 'Each dot is one crash location.'
       : view==='corridor' ? ('Whole streets shaded by '+metric+', intersections included (darker = more).')
       : ('Blocks and intersections shaded by '+metric+' (darker = more).');
     mapHTML = mapURL ? ('<div class="r-map"><img src="'+mapURL+'" alt="Map of '+metric+' '+where+'"><div class="r-mapcap"><span>'+capLeft+'</span><span>'+grad+'&nbsp;&nbsp;'+d.region+', '+d.when+'</span></div></div>') : '';
@@ -2934,7 +2728,7 @@ async function generateReport(cfg){
   if(S.eq)      chartsHTML += chart('Per 100,000 residents per year, by neighborhood income', _ih('eqbars'), '', note('eqnote'));
   // worst-streets table (gated)
   let worstHTML='';
-  if(S.worst){
+  if(S.worst && !selIds.size){
     const keepPage=_worstPage; _worstPage=0; _worstSize=10; _tblFull=true; drawWorstStreets(); _tblFull=false;   // the report prints the top 10
     const t_=document.getElementById('worst-tbl'), hd=t_.querySelector('thead');
     const rws=[...t_.querySelectorAll('tbody tr')].slice(0,10).map(tr=>'<tr>'+[...tr.children].map(td=>'<td>'+td.textContent+'</td>').join('')+'</tr>').join('');
@@ -2942,15 +2736,16 @@ async function generateReport(cfg){
     _worstPage=keepPage; _worstSize=5; drawWorstStreets();
   }
   let ixHTML='';
-  if(S.ix && ixLayers.length){
+  if(S.ix && ixLayers.length && !selIds.size){
     const keepPage=_ixPage; _ixPage=0; _ixSize=8; _tblFull=true; drawIntersections(); _tblFull=false;   // top 8: page 2 also holds every chart
     const t_=document.getElementById('ix-tbl'), hd=t_.querySelector('thead');
     const rws=[...t_.querySelectorAll('tbody tr')].slice(0,8).map(tr=>'<tr>'+[...tr.children].map(td=>'<td>'+td.textContent+'</td>').join('')+'</tr>').join('');
-    ixHTML = (hd && rws) ? ('<h2 class="r-sec">Most dangerous intersections</h2><table class="r-worst"><thead>'+hd.innerHTML+'</thead><tbody>'+rws+'</tbody></table>') : '';
+    ixHTML = (hd && rws) ? ('<h2 class="r-sec">Intersections</h2><table class="r-worst"><thead>'+hd.innerHTML+'</thead><tbody>'+rws+'</tbody></table>') : '';
     _ixPage=keepPage; _ixSize=5; drawIntersections();
   }
   const rTitle = (cfg.title||'Traffic deaths and serious injuries').replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  if(selIds.size) worstHTML=Dashboard.reportDetails();
   const p1 =
     '<div class="r-hd"><div><div class="r-eyebrow">Houston Traffic Crash Dashboard</div>'
       +'<h1 class="r-title">'+rTitle+'</h1>'
@@ -2958,7 +2753,7 @@ async function generateReport(cfg){
       +'<div class="r-date">Prepared '+today+'<br>wrenvin.github.io/PharisFellowshipVisionZero</div></div>'
     +'<div class="r-stats">'+statsHTML+'</div>'
     +synthHTML+mapHTML
-    +(worstHTML?('<h2 class="r-sec">Most dangerous streets</h2>'+worstHTML):'');
+    +(worstHTML?('<h2 class="r-sec">'+(selIds.size?'Selected location':'Streets between intersections')+'</h2>'+worstHTML):'');
   const about='<div class="r-foot"><b>About this report.</b> Traffic deaths and serious injuries on surface streets in the City of Houston, '+vz.years[0]+' to '+vz.years[vz.years.length-2]+' and part of '+vz.years[vz.years.length-1]+', from TxDOT crash records (CRIS).'+(fwyOn?' Includes crashes on freeway and toll-road main lanes and ramps, shaded by section. Street rankings cover streets and frontage roads only.':frontOn?' Includes freeway frontage roads; freeway main lanes and ramps are not included.':' Freeway frontage roads, main lanes and ramps are not included.')+' Crashes inside an intersection&rsquo;s area (75 feet down each local street or collector, 125 feet down each arterial or frontage road, on the Vision Zero Austin method) count for the intersection; street rankings count crashes between intersections. Streets and intersections are ranked by count, not adjusted for traffic volume. Economic cost uses FHWA per-person costs by injury level (FHWA-SA-25-021, 2024 dollars); the comprehensive cost ('+fmtMoney(cost.comp)+' for this view) also values lost quality of life and overlaps with years of life lost. Costs are a minimum because some crashes are never reported. Contributing factors and lighting are as recorded by police. Income rates use 2023 American Community Survey population. The purple overlay, if shown, is the City&rsquo;s 2022 High Injury Network. Sources: TxDOT CRIS and Roadway Inventory, OpenStreetMap, City of Houston GIS, U.S. Census, FHWA. Methods: the project CODEBOOK on GitHub. <b>Public data project, not an official City of Houston website;</b> figures may differ from official City counts.</div>';
   const p2=ixHTML+(chartsHTML ? ('<h2 class="r-sec">Breakdowns'+(sev==='all'?' (all crashes)':'')+'</h2><div class="r-charts">'+chartsHTML+'</div>') : '');
   R.innerHTML = '<div class="r-page r-p1">'+p1+(p2?'':about)+'</div>'
@@ -3002,7 +2797,7 @@ function openReportModal(){
   _syncSel(_rcEl('rc-dow'), DOW_OPTS, selD); _syncSel(_rcEl('rc-hr'), HOUR_BANDS, selH);
   _rcEl('rc-sev').value=sev; _rcEl('rc-mode').value=mode; _rcEl('rc-age').value=ageSel; _rcEl('rc-sex').value=sexSel;
   _rcEl('rc-light').value=lightSel; _rcEl('rc-fac').value=facSel; _rcEl('rc-owner').value=owner; _rcEl('rc-fwy').value=roads;
-  { const nm = selStreet!==null ? (selStreet.startsWith('__seg__')?'the selected block':selStreet) : selSeg!==null ? (selSeg.name||'the selected block')+' (one block)' : null;
+  { const nm = selIds.size ? scopeName() : null;
     _rcEl('rc-street-wrap').hidden=!nm; _rcEl('rc-street').checked=!!nm; if(nm) _rcEl('rc-street-lbl').textContent='Only '+nm+' (selected on the map)'; }
   _rcEl('rc-areatype').value = activeAreaType();
   _rcAreaFill=fillAreaSelect(_rcEl('rc-area'), activeAreaType(), activeAreaId());
@@ -3019,6 +2814,13 @@ function openReportModal(){
   _rcDateNote();
   _rcEl('rc-hin').checked=!!(_rcEl('hin')||{}).checked;
   RSECT_KEYS.forEach(k=>{ const c=_rcEl('rc-s-'+k); if(c) c.checked=true; });
+  const updateSections=()=>{
+    const selected=_rcEl('rc-street').checked;
+    for(const key of ['worst','ix']) _rcEl('rc-s-'+key).closest('label').hidden=selected;
+    _rcEl('rc-profile-note').hidden=!selected;
+  };
+  _rcEl('rc-street').onchange=updateSections;
+  updateSections();
   ov.classList.add('show'); ov.setAttribute('aria-hidden','false');
   _rcLastFocus=document.activeElement;
   const first=_rcEl('rc-title'); if(first) first.focus();
@@ -3073,6 +2875,7 @@ async function _rcGenerate(){
   const cfg={ title:(_rcEl('rc-title').value||'').trim()||'Traffic deaths and serious injuries',
     sections:Object.fromEntries(RSECT_KEYS.map(k=>[k, !!(_rcEl('rc-s-'+k)||{}).checked])) };
   closeReportModal();   // remove the overlay before printing so it is not in the PDF
+  Dashboard.openMap();
   await generateReport(cfg);
 }
 (()=>{ const ov=_rcEl('rcfg'); if(!ov) return;
@@ -3083,18 +2886,6 @@ async function _rcGenerate(){
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && ov.classList.contains('show')) closeReportModal(); });
 })();
 document.getElementById('report-btn').onclick=openReportModal;
-// welcome guide: shown once per browser (a flag in this browser's local storage; no cookies,
-// nothing leaves the browser) and any time from "How to use" in the header
-const WELCOME_KEY='hsd-welcomed-v1';
-function openWelcome(){ const w=document.getElementById('welcome'); w.classList.add('show'); document.getElementById('welcome-go').focus(); }
-function closeWelcome(){ document.getElementById('welcome').classList.remove('show'); try{ localStorage.setItem(WELCOME_KEY,'1'); }catch(e){} }
-(()=>{ const w=document.getElementById('welcome');
-  document.getElementById('welcome-x').onclick=closeWelcome; document.getElementById('welcome-go').onclick=closeWelcome;
-  w.addEventListener('click',e=>{ if(e.target===w) closeWelcome(); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && w.classList.contains('show')) closeWelcome(); });
-  let seen=false; try{ seen=localStorage.getItem(WELCOME_KEY)==='1'; }catch(e){ seen=true; }   // storage blocked: don't show it on every visit
-  if(!seen) openWelcome();
-})();
 window.addEventListener('beforeprint', ()=>{ const R=document.getElementById('report'); if(R && !R.dataset.built) R.innerHTML='<div class="r-foot">Use the Create report button to build a printable report.</div>'; });
 window.addEventListener('afterprint', ()=>{ const R=document.getElementById('report'); R.innerHTML=''; R.removeAttribute('data-built'); });
 // keyboard activation for clickable panel rows and table rows (Enter/Space)
@@ -3105,14 +2896,6 @@ document.getElementById('worst-prev').onclick=()=>{ if(_worstPage>0){ _worstPage
 document.getElementById('worst-next').onclick=()=>{ _worstPage++; drawWorstStreets(); };
 document.getElementById('ix-prev').onclick=()=>{ if(_ixPage>0){ _ixPage--; drawIntersections(); } };
 document.getElementById('ix-next').onclick=()=>{ _ixPage++; drawIntersections(); };
-(()=>{ const m=document.getElementById('modal');
-  const open=e=>{e.preventDefault(); m.classList.add('show');};
-  const close=()=>m.classList.remove('show');
-  document.getElementById('about').onclick=open;
-  document.getElementById('modal-x').onclick=close;
-  m.addEventListener('click',e=>{ if(e.target===m) close(); });   // click backdrop to dismiss
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
-})();
 // "Send feedback" modal: embeds a Google Form, so no backend is needed on GitHub Pages.
 // TO ACTIVATE: paste your Google Form link into FEEDBACK_FORM_URL below (either the
 // "Send > link" URL or the .../viewform address). Until it is set, the modal shows a
@@ -3132,6 +2915,8 @@ document.getElementById('ix-next').onclick=()=>{ _ixPage++; drawIntersections();
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
 })();
+
+Dashboard.init();
 </script>
 <!-- visit counter: GoatCounter (no cookies, no personal data; does not count localhost) -->
 <script data-goatcounter="https://wrenvin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
