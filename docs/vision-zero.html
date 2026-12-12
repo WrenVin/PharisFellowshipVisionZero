@@ -33,7 +33,8 @@
     --sans:'Public Sans',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;color-scheme:light}
   body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   .barhit{fill:transparent;transition:fill .1s}
-  .barhit:hover{fill:rgba(122,20,25,.16);stroke:var(--accent);stroke-width:1.5;rx:2}
+  .barhit:hover,.barhit:focus-visible{fill:#005a8810;stroke:var(--act);stroke-width:1.5;rx:2;outline:none}
+  .chartsvg polyline{pointer-events:none}
   /* dual-handle range slider under the year / hour / day-of-week charts */
   .rng{margin-top:8px}
   .rng .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:1px}
@@ -55,10 +56,6 @@
   .leaflet-popup-content-wrapper{border-radius:2px!important;box-shadow:none!important;border:1px solid var(--line)}
   .leaflet-popup-tip{box-shadow:none!important}
   .tag{font-size:13px;color:var(--muted);margin-top:3px}
-  .lens{display:flex;gap:6px;flex-wrap:wrap}
-  .pill{font-size:12.5px;padding:5px 11px;border-radius:2px;border:1px solid var(--line);
-    background:#fff;color:var(--muted);cursor:pointer;user-select:none}
-  .pill.on{background:#fbe9ea;color:#7a1419;border-color:var(--accent)}
   /* visible keyboard focus for all interactive controls */
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
   .info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;
@@ -290,7 +287,6 @@
   .chip.on{border-color:var(--act);background:var(--act-lt)}
   .chip button{border:none;background:none;font-size:15px;line-height:1;padding:0 4px;margin-left:2px;cursor:pointer;color:var(--act)}
   .chip button:hover{color:var(--act-dk)}
-  .fb-clear{border:none;background:none;font:inherit;font-size:13px;color:var(--act);text-decoration:underline;cursor:pointer;padding:0 4px}
   .card .sub .skip{display:block;color:var(--act-dk);margin-top:2px}
   .card h3 .ic{display:none}
   .ctrl{background:var(--panel);border:none;padding:14px}
@@ -298,8 +294,6 @@
   .ctrl .grp{margin-bottom:14px}
   .ctrl select,.ctrl input[type=text]{border-color:#71767a}
   .ctrl input[type=text]:focus{border-color:var(--act)}
-  .pill{color:var(--ink);border-color:#a9aeb1}
-  .pill.on{background:var(--act);color:#fff;border-color:var(--act)}
   .seg{border-color:#a9aeb1;background:#fff}
   .seg label{color:var(--ink)}
   .seg label+label{border-left:1px solid #a9aeb1}
@@ -332,7 +326,6 @@
   .secd>summary:hover{color:var(--act)}
   .secd[open]{padding-bottom:4px}
   .secn{font-size:12px;font-weight:700;color:#fff;background:var(--act);padding:1px 7px;border-radius:9px}.secn:empty{display:none}
-  .yrrow{display:flex;align-items:center;gap:6px}.yrrow select{flex:1;min-width:0}.yrrow span{font-size:13px;color:var(--muted)}
   .below{grid-template-columns:repeat(3,minmax(0,1fr))}
   .below .wide{grid-column:1/-1}.below .span2{grid-column:span 2}
   .hb{display:grid;grid-template-columns:minmax(110px,46%) 1fr auto;align-items:center;gap:8px;padding:3px 4px;margin:0 -4px;font-size:13px}
@@ -405,48 +398,74 @@
       <img src="houston-mark.svg" width="52" height="52" alt="">
       <span>Houston Traffic Crash Dashboard<small>Independent research &nbsp;/&nbsp; Pharis Fellowship, University of Houston</small></span>
     </a>
-    <nav aria-label="Dashboard views" class="sections">
-      <a href="#map" data-page="map" aria-current="page">Map</a><a href="#rankings" data-page="rankings">Rankings</a><a href="#trends" data-page="trends">Trends</a><a href="#methods" data-page="methods">Data &amp; methods</a>
-    </nav>
     <button id="options" aria-label="Dashboard menu" aria-controls="actions" aria-expanded="false"><i data-icon="menu"></i></button>
     <div id="actions">
+      <a class="method-link" href="#methods" data-page="methods"><i data-icon="book"></i>Data &amp; methods</a>
       <button id="share" aria-label="Share" disabled><i data-icon="share"></i><span class="lbl" aria-live="polite">Share</span></button>
       <button id="report-btn" disabled><i data-icon="doc"></i>Create report</button>
-      <a class="mobile-only" href="#methods" data-page="methods">Data &amp; methods</a>
     </div>
   </div>
 </header>
 <main class="wrap">
-  <div id="toolbar" inert>
-    <div class="tools">
-      <div id="lookup">
-        <i data-icon="search"></i>
-        <input type="search" id="search" placeholder="Search streets, intersections or areas" role="combobox" aria-label="Search streets, intersections or areas" autocomplete="off" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
-        <button id="clear-query" aria-label="Clear location" hidden>×</button>
-        <div id="suggestions" role="listbox" aria-label="Locations" hidden></div>
-        <div id="searchnote" role="status"></div>
+  <div id="toolbar">
+    <div id="fields" class="tools" role="group" aria-label="Shared filters" inert>
+      <div class="field location-field">
+        <label for="search">Location</label>
+        <div id="lookup">
+          <i data-icon="search"></i>
+          <input type="search" id="search" placeholder="Search streets, intersections or areas" role="combobox" aria-label="Search streets, intersections or areas" autocomplete="off" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+          <button id="clear-query" aria-label="Clear location" hidden>×</button>
+          <div id="suggestions" role="listbox" aria-label="Locations" hidden></div>
+          <div id="searchnote" role="status"></div>
+        </div>
       </div>
-      <button class="tool date" id="dates" aria-haspopup="dialog"><i data-icon="date"></i><span id="date-label">Dates</span><i data-icon="chevron"></i></button>
-      <select class="tool" id="travel" aria-label="Travel mode">
-        <option value="all">All travel modes</option><option value="veh">Driving or riding</option><option value="ped">Walking</option><option value="bike">Biking</option>
-      </select>
-      <select class="tool" id="roads" aria-label="Road coverage">
-        <option value="streets">Surface streets only</option><option value="frontage">With frontage roads</option><option value="freeways">With freeways and frontage roads</option>
-      </select>
-      <button class="tool refine" id="refine" aria-haspopup="dialog"><i data-icon="filter"></i><span><span class="more-label">More </span>filters</span><i data-icon="chevron"></i></button>
+      <div class="field date-field">
+        <span id="date-title">Date range</span>
+        <button class="tool date" id="dates" aria-labelledby="date-title date-label" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-pop"><i data-icon="date"></i><span id="date-label">All dates</span><i data-icon="chevron"></i></button>
+        <div id="date-pop" role="dialog" aria-labelledby="picker-title" hidden>
+          <div class="picker-heading"><h2 id="picker-title">Date range</h2><button id="date-close" aria-label="Close date range"><i data-icon="close"></i></button></div>
+          <div id="periods" role="group" aria-label="Common date ranges"></div>
+          <div class="date-parts">
+            <span>From</span><select aria-label="From month" id="start-mo"></select><select aria-label="From year" id="start-yr"></select>
+            <span>To</span><select aria-label="To month" id="end-mo"></select><select aria-label="To year" id="end-yr"></select>
+          </div>
+          <p id="range-note" aria-live="polite"></p>
+          <div class="picker-footer"><button id="date-cancel">Cancel</button><button id="date-apply">Apply dates</button></div>
+        </div>
+      </div>
+      <div class="field mode-field">
+        <label for="travel">Travel mode</label>
+        <select class="tool" id="travel">
+          <option value="all">All travel modes</option><option value="veh">Driving or riding</option><option value="ped">Walking</option><option value="bike">Biking</option>
+        </select>
+      </div>
+      <div class="field road-field">
+        <label for="roads">Road coverage</label>
+        <select class="tool" id="roads">
+          <option value="streets">Surface streets only</option><option value="frontage">With frontage roads</option><option value="freeways">All roads and freeways</option>
+        </select>
+      </div>
+      <button class="tool refine" id="refine" aria-haspopup="dialog" aria-controls="filters"><i data-icon="filter"></i><span><span class="more-label">More </span>filters</span></button>
     </div>
-    <button id="compact-scope" aria-label="Edit date range and roads"></button>
     <div id="fb-chips" class="selections" aria-live="polite"></div>
     <div id="tool-status" role="status"></div>
+    <div class="view-bar">
+      <nav aria-label="Dashboard views" class="sections">
+        <a href="#map" data-page="map" aria-current="page"><i data-icon="map"></i>Map</a>
+        <a href="#rankings" data-page="rankings"><i data-icon="rankings"></i>Rankings</a>
+        <a href="#trends" data-page="trends"><i data-icon="trends"></i>Trends</a>
+      </nav>
+      <div class="shared"><span><i data-icon="link"></i>Filters apply across views</span><button id="reset-views" hidden>Reset all</button></div>
+    </div>
   </div>
   <dialog id="filters" aria-labelledby="filter-title">
-    <div class="drawer-top"><h2 id="filter-title">Filters</h2><button aria-label="Close filters" data-done>×</button></div>
+    <div class="drawer-top"><h2 id="filter-title">More filters</h2><button aria-label="Close filters" data-done>×</button></div>
         <div class="ctrl">
-      <details class="secd" data-sec="where" open>
+      <details class="secd" data-sec="where">
         <summary class="sec">Area<span class="secn" id="secn-where"></span></summary>
       <div class="grp" id="area-grp">
-        <h3>Area <button class="info" onclick="toggleTip(this)" aria-label="About area filters">i</button></h3>
-        <select id="areatype" aria-label="Kind of area">
+        <h3><label for="areatype">Area type</label> <button class="info" onclick="toggleTip(this)" aria-label="About area filters">i</button></h3>
+        <select id="areatype">
           <option value="">Whole city</option>
           <option value="district">Council district</option>
           <option value="sn">Super neighborhood</option>
@@ -456,7 +475,7 @@
           <option value="zip">ZIP code</option>
           <option value="tract">Census tract</option>
         </select>
-        <select id="areasel" aria-label="Area" class="area-sub" disabled><option value="">Pick a kind above</option></select>
+        <select id="areasel" aria-label="Area" class="area-sub" disabled><option value="">Choose an area type</option></select>
         <div class="note" id="area-note" aria-live="polite"></div>
         <div class="tip">Narrow the dashboard to one council district, super neighborhood, management district, TIRZ, HPD patrol division, ZIP code, or Census tract. Only areas at least 95% inside the city limits are listed. School districts and county precincts cross the city line, so they are not included.</div>
         <select id="district" hidden aria-hidden="true" tabindex="-1"></select>
@@ -465,15 +484,6 @@
       </details>
       <details class="secd" data-sec="who">
         <summary class="sec">People<span class="secn" id="secn-who"></span></summary>
-      <div class="grp">
-        <h3 id="mode-h">Travel mode</h3>
-        <div class="lens" role="group" aria-labelledby="mode-h">
-          <span class="pill on" data-mode="all" role="button" tabindex="0" aria-pressed="true">Everyone</span>
-          <span class="pill" data-mode="veh" role="button" tabindex="0" aria-pressed="false">Driving</span>
-          <span class="pill" data-mode="ped" role="button" tabindex="0" aria-pressed="false">Walking</span>
-          <span class="pill" data-mode="bike" role="button" tabindex="0" aria-pressed="false">Biking</span>
-        </div>
-      </div>
       <div class="grp">
         <h3><label for="agesel">Age of person hurt</label> <button class="info" onclick="toggleTip(this)" aria-label="About age and sex">i</button></h3>
         <select id="agesel">
@@ -492,13 +502,9 @@
       </div>
       </details>
       <details class="secd" data-sec="when">
-        <summary class="sec">Dates and times<span class="secn" id="secn-when"></span></summary>
+        <summary class="sec">Day and time<span class="secn" id="secn-when"></span></summary>
       <div class="grp">
-        <h3 id="yr-h">Years</h3>
-        <div class="yrrow" role="group" aria-labelledby="yr-h"><select id="yr-from" aria-label="From year"></select><span>to</span><select id="yr-to" aria-label="To year"></select></div>
-      </div>
-      <div class="grp">
-        <h3><label for="mosel">Month</label></h3>
+        <h3><label for="mosel">Month of year</label></h3>
         <select id="mosel"></select>
       </div>
       <div class="grp">
@@ -540,7 +546,7 @@
         </span>
         <div class="tip">Road ownership comes from TxDOT's roadway inventory. The City needs TxDOT's approval to change a state-owned road. Toll roads appear only under All, and only when freeways are included.</div>
       </div>
-      <div class="grp">
+      <div class="grp drawer-coverage">
         <h3><label for="roadsel">Roads included</label> <button class="info" onclick="toggleTip(this)" aria-label="About which roads are included">i</button></h3>
         <select id="roadsel">
           <option value="streets" selected>Streets only</option>
@@ -587,7 +593,6 @@
 
     <div class="drawer-bottom"><button id="reset" aria-label="Reset all filters">Reset all</button><button data-done class="primary">Done</button></div>
   </dialog>
-  <div class="view-nav" aria-label="Views"></div>
   <section id="explorer" aria-label="Map and findings">
     <div id="summary" aria-live="polite"><div class="eyebrow">Citywide overview</div><h1>Houston</h1><p>Loading the latest available records…</p></div>
     <div id="geography">
@@ -603,8 +608,12 @@
     <div id="breakdown"></div>
     <details id="road-info" hidden><summary>Street details</summary><div id="info"></div></details>
   </section>
+  <div id="panel-loading" role="status" hidden>
+    <div class="spinner"></div><span>Loading Houston crash data…</span>
+    <button type="button" hidden>Try again</button>
+  </div>
   <section class="below" hidden>
-    <div class="wide section-heading"><div id="section-place" class="eyebrow"></div><h1 id="section-title"></h1><p id="section-description"></p></div>
+    <div class="wide section-heading"><h1 id="section-title"></h1><p id="section-description"></p></div>
     <div class="wide rank-select"><button data-ranking="streets" aria-pressed="true">Between intersections</button><button data-ranking="intersections" aria-pressed="false">At intersections</button></div>
         <div class="pair wide">
     <div class="card" data-card="worst">
@@ -681,6 +690,7 @@
   </section>
   <article id="method-page" hidden>
     <div class="method-copy">
+      <a id="return-view" href="#map" data-page="map"><i data-icon="back"></i><span>Back to map</span></a>
       <div class="eyebrow">Data &amp; methods</div><h1>How we count traffic injuries</h1>
       <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
       <h2>What do the street rankings measure?</h2>
@@ -882,7 +892,7 @@ let mode='all', sev='ksi', year=null, month=null, district=null, sn=null, owner=
 // temporal range filters (year/hour/day-of-week). yrLo..yrHi default to the full span (set once data loads);
 // hour 0..23, day-of-week 0..6 (Mon=0 .. Sun=6). year is DERIVED from the year range below.
 let yrLo=null, yrHi=null, hrLo=0, hrHi=23, dowLo=0, dowHi=6;
-let ymLo=null, ymHi=null;   // report's continuous month-granularity range (year*12 + (month-1)); when set it overrides the year/month facets
+let ymLo=null, ymHi=null;   // exact month bounds used instead of calendar years
 // Temporal facets (Option A): each is a Set of selected buckets, empty = all. These are the
 // source of truth for filtering; the legacy year/month/yrLo/yrHi/hr/dow vars above are DERIVED
 // from them by syncDerived() so the existing labels, KPIs, and report keep working unchanged.
@@ -1005,7 +1015,19 @@ const selOk=p=>selIds.size===0 || selIds.has(p[SEG]);
 const yrNarrow=()=> selY.size>0;
 const hrNarrow=()=> selH.size>0;
 const dowNarrow=()=> selD.size>0;
-const mrActive=()=> ymLo!=null;   // report's continuous month-range override
+const mrActive=()=> ymLo!=null;
+// Use the same inclusive date bounds for the dashboard and report builder.
+function lastDataMonth(){
+  return DATA_END ? +DATA_END.slice(0,4)*12 + +DATA_END.slice(5,7)-1 : vz.years.at(-1)*12+11;
+}
+function setDateRange(lo,hi){
+  const end=lastDataMonth(), yLo=Math.floor(lo/12), yHi=Math.floor(hi/12);
+  selY.clear(); ymLo=ymHi=null;
+  if(lo<=vz.years[0]*12 && hi>=end) return;
+  if(lo===yLo*12 && (hi===yHi*12+11 || hi>=end)){
+    for(let y=yLo;y<=yHi;y++) selY.add(y);
+  }else { ymLo=lo; ymHi=hi; }
+}
 function ymStr(ym, short){ const y=Math.floor(ym/12), m=ym%12; return (short?MONTHS[m].slice(0,3):MONTHS[m])+' '+y; }
 // Mon=0..Sun=6 weekday for a "YYYY-MM-DD" date string.
 const dowOf=ds=> (new Date(ds+'T00:00:00').getDay()+6)%7;
@@ -1016,7 +1038,10 @@ function rangeStr(arr, fmt){ if(!arr.length) return ''; if(arr.length===1) retur
   return arr.length<=3 ? arr.map(fmt).join(', ') : arr.length+' selected'; }
 // year+month label for the active selection (or the report month-range, or the full span)
 function timeSpan(short){
-  if(mrActive()) return ymLo===ymHi ? ymStr(ymLo,short) : (ymStr(ymLo,short)+'–'+ymStr(ymHi,short));
+  if(mrActive()){
+    const range=ymLo===ymHi ? ymStr(ymLo,short) : ymStr(ymLo,short)+'–'+ymStr(ymHi,short);
+    return selM.size ? facetLabel('month')+' only, '+range : range;
+  }
   const yl=facetLabel('year'), ml=facetLabel('month');   // arc-aware (handles wrap), null when the axis is "all"
   const yStr = yl!==null ? yl : (vz.years[0]+'–'+vz.years[vz.years.length-1]);   // all-years totals include the partial current year
   if(ml!==null) return yl!==null ? (ml+' '+yStr) : ml;
@@ -1044,7 +1069,7 @@ function timeOk(p, skip){
     if(mrActive()){ const d=p[7]; if(!d) return false; const ym=p[6]*12+(+d.slice(5,7)-1); if(ym<ymLo || ym>ymHi) return false; }
     else if(selY.size && !selY.has(p[6])) return false;
   }
-  if(!sk('month') && !mrActive() && selM.size){ const m=p[7]?+p[7].slice(5,7):0; if(!selM.has(m)) return false; }
+  if(!sk('month') && selM.size){ const m=p[7]?+p[7].slice(5,7):0; if(!selM.has(m)) return false; }
   if(!sk('hour') && selH.size){ if(p[8]==null || !selH.has(p[8])) return false; }
   if(!sk('dow') && selD.size){ if(!p[7] || !selD.has(dowOf(p[7]))) return false; }
   if(!sk('light') && lightSel && (lightSel===9 ? !DARK.includes(p[LT]) : p[LT]!==lightSel)) return false;
@@ -1335,15 +1360,28 @@ function setRoads(v){
 }
 function setFwy(on){ setRoads(on ? 'freeways' : 'streets'); }   // older callers
 
+// Retry a transient failure once without restarting the other downloads.
+async function loadRecordFile(file,retry=true){
+  let response;
+  try{
+    response=await fetch(file,{cache:'no-cache'});
+    if(!response.ok) throw new Error(file+' returned '+response.status);
+    return await response.json();
+  }catch(error){
+    if(!retry || (response && response.status<500 && response.status!==408 && !(error instanceof TypeError))) throw error;
+    await new Promise(resolve=>setTimeout(resolve,450));
+    return loadRecordFile(file,false);
+  }
+}
 Promise.all([
-  fetch('vz_summary.json',{cache:'no-cache'}).then(r=>r.json()),
-  fetch('boundary.geojson',{cache:'no-cache'}).then(r=>r.json()),
-  fetch('segments.packed.json',{cache:'no-cache'}).then(r=>r.json()).then(unpackSegments),
-  fetch('hin.geojson',{cache:'no-cache'}).then(r=>r.json()),
-  fetch('crashes.packed.json',{cache:'no-cache'}).then(r=>r.json()).then(unpackCrashes),
-  fetch('intersections.packed.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(k=>k?unpackSegments(k):null).catch(()=>null),
-  fetch('districts.geojson',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),  // optional (city build only)
-  fetch('superneighborhoods.geojson',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)  // optional (city build only)
+  loadRecordFile('vz_summary.json'),
+  loadRecordFile('boundary.geojson'),
+  loadRecordFile('segments.packed.json').then(unpackSegments),
+  loadRecordFile('hin.geojson'),
+  loadRecordFile('crashes.packed.json').then(unpackCrashes),
+  loadRecordFile('intersections.packed.json').then(unpackSegments).catch(()=>null),
+  loadRecordFile('districts.geojson').catch(()=>null),
+  loadRecordFile('superneighborhoods.geojson').catch(()=>null)
 ]).then(([summary,bnd,seg,hin,points,ixs,dists,sns])=>{
   vz=summary; cityPts=points; pts=points;
   applyRoads('streets');
@@ -1372,7 +1410,7 @@ Promise.all([
   buildStreetIndex();
   { const last=cityPts.reduce((m,p)=>p[7]&&p[7]>m?p[7]:m,''), d=new Date(last+'T12:00:00');   // last complete month of data
     if(last){ d.setDate(d.getDate()+1); d.setDate(0); DATA_END=d.toISOString().slice(0,10); } }   // day after the last date, back to the end of the prior month
-  setupWhenUI();   // fill the Years / Month / Day / Time selects (year bounds are known now)
+  setupWhenUI();
   { const sp=fullSpan(); if(sp) document.querySelectorAll('.data-span').forEach(e=>e.textContent=sp); }   // date range from the data, never typed
   fetch('blockgroups.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(b=>{ if(b){ BG=b.rows; drawEquity(); } }).catch(()=>{});
   document.getElementById('loading').style.display='none';
@@ -1414,8 +1452,9 @@ function buildStreetIndex(){   // rebuilt when freeway sections load, so it star
 // for the search box / that action.
 // selecting cross-filters the whole dashboard; render() resolves selIds, redraws
 // every panel for the selection, and opens the road-makeup popup.
-function selectSeg(p,fitView=false){
-  Dashboard.openMap(); selStreet=null; selSeg=p; render(!fitView);
+function selectSeg(p,fitView=false,showMap=true){
+  if(showMap) Dashboard.openMap();
+  selStreet=null; selSeg=p; render(!fitView);
 }
 function selectStreet(name, fitView){
   selStreet=name; selSeg=null;
@@ -1489,9 +1528,9 @@ function syncURL(){
   if(mode!=='all') q.push('mode='+mode);
   if(sev!=='ksi') q.push('sev='+sev);
   const encSet=S=>[...S].sort((a,b)=>a-b).join('.');   // facet selection -> dot-separated list
-  if(mrActive()) q.push('ym='+ymLo+'-'+ymHi);   // report's continuous month-range (year*12 + month-1)
+  if(mrActive()) q.push('ym='+ymLo+'-'+ymHi);   // month bounds (year*12 + month-1)
   else if(selY.size) q.push('y='+encSet(selY));
-  if(!mrActive() && selM.size) q.push('mo='+encSet(selM));
+  if(selM.size) q.push('mo='+encSet(selM));
   if(selH.size) q.push('hr='+encSet(selH));
   if(selD.size) q.push('dw='+encSet(selD));
   if(lightSel) q.push('lt='+lightSel);
@@ -1523,7 +1562,6 @@ function applyURL(){
   const m=p.get('mode');
   if(m && ['all','veh','ped','bike'].includes(m)){
     mode=m;
-    document.querySelectorAll('.pill').forEach(x=>{ const on=x.dataset.mode===m; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
   }
   const setRadio=(name,val)=>{ const el=document.querySelector('input[name='+name+'][value="'+val+'"]'); if(el) el.checked=true; };
   const sv=p.get('sev'); if(sv==='all'||sv==='ksi'){ sev=sv; setRadio('sev',sv); }
@@ -1546,8 +1584,8 @@ function applyURL(){
   { const v=+p.get('lt'); lightSel=[1,2,3,4,9].includes(v)?v:0; }
   ageSel=ip('age',5); sexSel=ip('sex',2);
   { const v=+p.get('cf'); facSel=[1,2,4,8,16].includes(v)?v:0; }
-  const ym=p.get('ym');   // report's continuous month-range overrides the facets
-  if(ym && /^\d+-\d+$/.test(ym)){ let [a,b]=ym.split('-').map(Number); if(a>b)[a,b]=[b,a]; ymLo=a; ymHi=b; selY=new Set(); selM=new Set(); }
+  const ym=p.get('ym');   // continuous month range replaces the year filter
+  if(ym && /^\d+-\d+$/.test(ym)){ let [a,b]=ym.split('-').map(Number); if(a>b)[a,b]=[b,a]; if(a<=lastDataMonth() && b>=vz.years[0]*12) setDateRange(Math.max(a,vz.years[0]*12),Math.min(b,lastDataMonth())); }
   syncDerived();
   const d=p.get('district');
   if(d && distFeats.length && distFeats.some(f=>f.properties.DISTRICT===d)){
@@ -1628,9 +1666,9 @@ const scopeIn=()=> (selIds.size?' on ':' in ')+scopeName()+', '+timeSpan(false);
 function fullSpan(){ if(!DATA_END) return null; return 'January '+vz.years[0]+' to '+MONTHS[+DATA_END.slice(5,7)-1]+' '+DATA_END.slice(0,4); }
 // one chip per active filter, each with an x that clears just that filter
 const _fbClear={
-  area:()=>selectArea('',''), street:()=>clearSel(),
-  dates:()=>{ selY.clear(); selM.clear(); ymLo=ymHi=null; render(); }, dow:()=>{ selD.clear(); render(); }, hour:()=>{ selH.clear(); render(); },
-  mode:()=>setMode('all'), age:()=>pickAge(ageSel), sex:()=>pickSex(sexSel), light:()=>{ lightSel=0; render(); }, fac:()=>pickFac(facSel),
+  area:()=>selectArea('',''),
+  month:()=>{ selM.clear(); render(); }, dow:()=>{ selD.clear(); render(); }, hour:()=>{ selH.clear(); render(); },
+  age:()=>pickAge(ageSel), sex:()=>pickSex(sexSel), light:()=>{ lightSel=0; render(); }, fac:()=>pickFac(facSel),
   owner:()=>{ owner='all'; const r=document.querySelector('input[name=owner][value=all]'); if(r) r.checked=true; render(); },
   roads:()=>setRoads('streets'), sev:()=>{ sev='ksi'; const r=document.querySelector('input[name=sev][value=ksi]'); if(r) r.checked=true; render(); }
 };
@@ -1639,23 +1677,21 @@ function drawFilterBar(){
   const chips=[], chip=(label,key)=>chips.push('<span class="chip on">'+esc(label)+'<button type="button" data-k="'+key+'" aria-label="Remove '+esc(label)+'" title="Remove">×</button></span>');
   if(sev==='all') chip('All crashes','sev');
 
-  if(areaName()) chip(areaName(),'area');
-  if(mrActive()||selY.size||selM.size) chip(timeSpan(false),'dates');
+  if(areaName() && selIds.size) chip(areaName(),'area');
+  if(selM.size) chip(facetLabel('month')||'All months','month');
   if(selD.size){ const o=DOW_OPTS.find(x=>_sameSet(selD,x[2])); chip(o?o[1]:facetLabel('dow'),'dow'); }
   if(selH.size){ const o=HOUR_BANDS.find(x=>_sameSet(selH,x[2])); chip(o?o[1]:facetLabel('hour'),'hour'); }
-  if(mode!=='all') chip(MODE_LAB[mode],'mode');
   if(ageSel) chip('Age '+AGE_LAB[ageSel].toLowerCase(),'age');
   if(sexSel) chip(SEX_LAB[sexSel],'sex');
   if(lightSel) chip(lightName(lightSel),'light');
   if(facSel) chip(FACTORS.find(f=>f[0]===facSel)[1],'fac');
   if(owner!=='all') chip(owner==='city'?'City-owned roads':'TxDOT-owned roads','owner');
   if(roads!=='streets') chip(roads==='frontage'?'Frontage roads included':'Freeways included','roads');
-  const any=chips.length>0;
-  el.innerHTML=chips.join('')+(any?'<button type="button" class="fb-clear" id="fb-clear">Reset all</button>':'');
+  el.innerHTML=chips.join('');
 }
 document.getElementById('fb-chips').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  if(b.id==='fb-clear') resetAll(); else if(_fbClear[b.dataset.k]) _fbClear[b.dataset.k]();
+  const key=e.target.closest('button')?.dataset.k;
+  if(key && _fbClear[key]) _fbClear[key]();
 });
 // --- per-district filter ------------------------------------------------------
 function setupDistricts(dists){
@@ -1752,7 +1788,7 @@ function areaOptions(type){
 const AREA_PICK={district:'Choose a district', sn:'Choose a super neighborhood'};
 function fillAreaSelect(sel, type, value){   // fill an area <select> for `type`, then select `value`
   sel.dataset.type=type;
-  if(!type){ sel.innerHTML='<option value="">Pick a kind above</option>'; sel.disabled=true; return Promise.resolve(); }
+  if(!type){ sel.innerHTML='<option value="">Choose an area type</option>'; sel.disabled=true; return Promise.resolve(); }
   sel.disabled=true; sel.innerHTML='<option value="">Loading…</option>';
   return areaOptions(type).then(opts=>{
     if(sel.dataset.type!==type) return;   // a newer choice superseded this fill
@@ -1791,7 +1827,6 @@ function resetAll(){
   selY.clear(); selM.clear(); selD.clear(); selH.clear(); syncDerived();   // all time facets back to full
   lightSel=ageSel=sexSel=facSel=0; _worstPage=0; _ixPage=0;
   selStreet=null; selSeg=null; selIds=new Set();
-  document.querySelectorAll('.pill').forEach(x=>{ const on=x.dataset.mode==='all'; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
   const setR=(name,val)=>{ const el=document.querySelector('input[name='+name+'][value="'+val+'"]'); if(el) el.checked=true; };
   setR('sev','ksi'); setR('view','streets'); setR('owner','all');
   const hin=document.getElementById('hin'); if(hin && hin.checked){ hin.checked=false; if(map.hasLayer(hinLayer)) map.removeLayer(hinLayer); }
@@ -1807,9 +1842,10 @@ function updateResetBtn(){
   const rb=document.getElementById('reset'); if(!rb) return;
   const hinOn=!!(document.getElementById('hin')||{}).checked || !!(document.getElementById('schools')||{}).checked || !!(document.getElementById('parks')||{}).checked;
   const def = mode==='all' && sev==='ksi' && view==='streets' && owner==='all'
-    && !yrNarrow() && month===null && !hrNarrow() && !dowNarrow() && !lightSel && !ageSel && !sexSel && !facSel
+    && !yrNarrow() && !mrActive() && !selM.size && !hrNarrow() && !dowNarrow() && !lightSel && !ageSel && !sexSel && !facSel
     && district===null && sn===null && !poly && selIds.size===0 && !hinOn && roads==='streets';
   rb.style.display = def ? 'none' : '';
+  document.getElementById('reset-views').hidden=def;
 }
 
 // info tips open in one floating box beside the button, so the page layout never shifts
@@ -1896,7 +1932,7 @@ const legKS=()=> sev==='all'
   ? '<span><span class="dot" style="background:'+FATAL_C+'"></span>Killed or seriously injured</span><span><span class="dot" style="background:'+SERIOUS_C+'"></span>Other crashes</span>'
   : '<span><span class="dot" style="background:'+FATAL_C+'"></span>Killed</span><span><span class="dot" style="background:'+SERIOUS_C+'"></span>Seriously injured</span>';
 // sidebar setters used by the chart shortcuts
-function setMode(m){ mode=m; document.querySelectorAll('.pill').forEach(x=>{ const on=x.dataset.mode===m; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); render(); }
+function setMode(m){ mode=m; render(); }
 function pickMode(m){ setMode(mode===m?'all':m); }
 function pickLight(v){ lightSel = lightSel===v ? 0 : v; render(); }
 function pickAge(v){ ageSel = ageSel===v ? 0 : v; render(); }
@@ -1913,7 +1949,7 @@ function drawMode(){
       const m=TRAVEL_KEY[c>>6]; n[m]++; if((c>>5)&1) k[m]++; } }
   const tot=n.veh+n.ped+n.bike, keys=['veh','ped','bike'];
   document.getElementById('mode-sub').innerHTML=esc((sev==='all'?'All crashes':'Killed or seriously injured')+scopeIn())
-    +(mode!=='all'?'<span class="skip">All travel modes are shown so '+MODE_LAB[mode].toLowerCase()+' can be compared; the rest of the page shows '+MODE_LAB[mode].toLowerCase()+' only.</span>':'');
+    +(mode!=='all'?'<span class="skip">All modes shown for comparison. The selected mode is highlighted.</span>':'');
   const el=document.getElementById('donut');
   if(!tot){ el._donut=false; el.innerHTML='<div class="note">Nothing to show for this view.</div>'; document.getElementById('modedeaths').textContent=''; return; }
   const R0=56, SW=22, C=2*Math.PI*R0, shown=mode==='all'?tot:n[mode]||0;
@@ -2021,7 +2057,8 @@ let BG=null, DATA_END='';   // block groups [lat, lon, pop, inc_tier, district, 
 function monthsInView(){   // months of data covered by the year/month filters (2026 is partial)
   if(!DATA_END) return 0; const endYM=+DATA_END.slice(0,4)*12+(+DATA_END.slice(5,7)-1), y0=vz.years[0];
   let n=0; for(let ym=y0*12; ym<=endYM; ym++){ const y=Math.floor(ym/12), m=ym%12+1;
-    if(mrActive()){ if(ym<ymLo||ym>ymHi) continue; } else { if(selY.size&&!selY.has(y)) continue; if(selM.size&&!selM.has(m)) continue; }
+    if(mrActive() ? ym<ymLo||ym>ymHi : selY.size&&!selY.has(y)) continue;
+    if(selM.size&&!selM.has(m)) continue;
     n++; } return n; }
 function drawEquity(){
   const el=document.getElementById('eqbars'), note=document.getElementById('eqnote');
@@ -2092,15 +2129,15 @@ function drawFreeways(){
     return '<tr'+(on?' class="on"':'')+' tabindex="0" role="button" onclick="'+click+'"><td>'+(i+1)+'</td><td><span class="sname">'+esc(lab)+'</span></td><td>'+fmt(r.f)+'</td><td>'+fmt(r.s)+'</td><td><b>'+fmt(r.t)+'</b></td><td>'+(mi?mi.toFixed(2):'–')+'</td><td>'+(mi>=0.05?(r.t/mi).toFixed(1):'–')+'</td></tr>'; }).join('');
   document.getElementById('fwy-tbl').innerHTML = rows.length ? head+'<tbody>'+body+'</tbody>' : '<tbody><tr><td style="text-align:left;color:var(--muted)">No freeway crashes in this view.</td></tr></tbody>';
 }
-function selectSegById(id){
+function selectSegById(id,showMap=true){
   const layer=traffic.byId.get(id);
-  if(layer)selectSeg(layer.feature.properties,true);
+  if(layer)selectSeg(layer.feature.properties,true,showMap);
 }
 function drawWorstStreets(){
   if(seg2name===null){ seg2name={}; geo.eachLayer(l=>{ const p=l.feature.properties; if(!p._ix && p.name && p.name.trim()) seg2name[p.seg_id]=p.name; }); }
   const rows=rankStreets();
   const all=sev==='all';
-  document.getElementById('worst-sub').textContent=(all?'Ranked by crashes':'Ranked by people killed or seriously injured')+' in '+(areaName()||'Houston')+', '+timeSpan(false)+'. Counts exclude intersections. Select a street for the full profile.';
+  document.getElementById('worst-sub').textContent='Counts exclude intersections. Select a street to see its full profile.';
   const tbl=document.getElementById('worst-tbl');
   // back to the first page whenever a filter changes (but not when a street is selected from the table)
   const sig=viewSig();
@@ -2145,7 +2182,7 @@ function ixRankNow(id){
 function drawIntersections(){
   const tbl=document.getElementById('ix-tbl'); if(!tbl) return;
   const rows=rankIntersections(), all=sev==='all';
-  document.getElementById('ix-sub').textContent=(all?'Ranked by crashes':'Ranked by people killed or seriously injured')+' in '+(areaName()||'Houston')+', '+timeSpan(false)+'. Select an intersection to view it on the map.';
+  document.getElementById('ix-sub').textContent='Counts include all approaches. Select an intersection to see it on the map.';
   const sig=viewSig(); if(sig!==_ixSig){ _ixSig=sig; _ixPage=0; }
   const pages=Math.max(1,Math.ceil(rows.length/_ixSize)); if(_ixPage>=pages) _ixPage=pages-1;
   const first=_ixPage*_ixSize;
@@ -2161,7 +2198,7 @@ function drawIntersections(){
 // year-to-date comparison for the latest (partial) year
 function drawYTD(){
   const el=document.getElementById('ytd-note'); if(!el) return;
-  if(!DATA_END){ el.textContent=''; return; }
+  if(!DATA_END || selM.size || selY.size || mrActive()){ el.textContent=''; return; }
   const ly=+DATA_END.slice(0,4), lm=+DATA_END.slice(5,7); if(lm>=12){ el.textContent=''; return; }
   let a=0, b=0;
   for(const p of pts){ if(!p[7]||(p[6]!==ly&&p[6]!==ly-1)) continue; if(+p[7].slice(5,7)>lm) continue;
@@ -2207,7 +2244,7 @@ const RPFX={year:'yr', month:'mo', hour:'hr', dow:'dw'};       // slider element
 const RCHART={year:'trend', month:'month', hour:'tod', dow:'dow'};  // chart container id per dim
 function _setFor(dim){ return AX[dim].set(); }
 function _valAt(dim,i){ return AX[dim].val(i); }
-function _commitSel(){ ymLo=ymHi=null; syncDerived(); render(); }   // any facet change clears the report's month-range override
+function _commitSel(dim){ if(dim==='year') ymLo=ymHi=null; render(); }
 // the selected buckets as a contiguous arc {from,to,all} in index space (for the slider + labels).
 // cyclical wrap is encoded as from>to (e.g. hour 18..6 = evening through morning).
 function arcOf(dim){ const ax=AX[dim], S=ax.set(), n=ax.n();
@@ -2223,8 +2260,8 @@ function setArc(dim,from,to){ const ax=AX[dim], n=ax.n(), S=ax.set(); S.clear();
   else if(from<=to){ for(let i=from;i<=to;i++)idxs.push(i); }
   else { for(let i=from;i<n;i++)idxs.push(i); for(let i=0;i<=to;i++)idxs.push(i); }
   if(idxs.length<n) idxs.forEach(i=>S.add(ax.val(i))); }
-function chartCollapse(dim,i){ const S=AX[dim].set(), v=AX[dim].val(i); if(S.size===1&&S.has(v)) S.clear(); else { S.clear(); S.add(v); } _commitSel(); }
-function clearDim(dim){ AX[dim].set().clear(); _commitSel(); }
+function chartCollapse(dim,i){ const S=AX[dim].set(), v=AX[dim].val(i); if(S.size===1&&S.has(v)) S.clear(); else { S.clear(); S.add(v); } _commitSel(dim); }
+function clearDim(dim){ AX[dim].set().clear(); _commitSel(dim); }
 function facetLabel(dim){ const ax=AX[dim], arc=arcOf(dim); if(arc.all) return null;
   return arc.from===arc.to ? ax.fmt(ax.val(arc.from)) : (ax.fmt(ax.val(arc.from))+'–'+ax.fmt(ax.val(arc.to))); }
 // position a panel's slider handles + fill(s) from its facet Set (one band, or two for a wrap)
@@ -2264,7 +2301,13 @@ function drawBarChart(container, labels, fatal, serious, opt){
     rfa.setAttribute('y',fa>0?yFa:(se>0?ySe:T+ph)); rfa.setAttribute('height',fa>0?hFa:0); rfa.setAttribute('opacity',op);
     const xl=st.xlab[i]; xl.setAttribute('x',x+bw/2); xl.setAttribute('y',H-9); xl.textContent=labels[i]||'';
     if(opt.dim||opt.clickKeys){ const hit=st.hit[i]; hit.setAttribute('x',x-1); hit.setAttribute('y',T); hit.setAttribute('width',bw+2); hit.setAttribute('height',ph);
-      if(opt.dim){ const dd=opt.dim, ii=i; hit.onclick=()=>chartCollapse(dd, ii); }   // click a bar -> collapse the range to that one bucket
+      if(opt.dim){
+        const value=AX[opt.dim].val(i), selected=AX[opt.dim].set();
+        hit.setAttribute('role','button');hit.setAttribute('tabindex','0');
+        hit.setAttribute('aria-label',value+', '+fmt(tot[i])+' '+opt.unit);
+        hit.setAttribute('aria-pressed',selected.size===1 && selected.has(value));
+        hit.onclick=()=>chartCollapse(opt.dim,i);
+      }
       else if(opt.clickKeys) hit.setAttribute('onclick',opt.clickKeys[i]);
       hit.firstChild.textContent=tot[i]+' '+(opt.unit||'killed or seriously injured'); }
   }
@@ -2279,9 +2322,17 @@ function facetSub(dim, hint){ const lab=facetLabel(dim); if(lab===null) return h
   return '<b>'+lab+'</b>&nbsp;&nbsp;<span style="color:var(--act);cursor:pointer;text-decoration:underline" onclick="clearDim(\''+dim+'\')">clear</span>'; }
 function drawTrend(){
   const k=yearStacks(); const labels=[],fatal=[],serious=[],fadeIdx=new Set(),fullSet=new Set();
+  const last=lastDataMonth(), partial=last%12===11?null:Math.floor(last/12);
+  const hasRange=mrActive() || selY.size>0;
+  const inRange=yr=>{
+    if(selY.size && !selY.has(yr)) return false;
+    const low=Math.max(yr*12,ymLo??0), high=Math.min(yr*12+11,ymHi??last);
+    return low<=high && (!selM.size || [...selM].some(m=>yr*12+m-1>=low && yr*12+m-1<=high));
+  };
   vz.years.forEach((yr,i)=>{ labels.push('’'+String(yr).slice(2)); fatal.push(k.f[yr]||0); serious.push(k.s[yr]||0);
-    if(yr===2026 || (selY.size && !selY.has(yr))) fadeIdx.add(i);   // fade partial 2026 + unselected years
-    if(yr!==2026) fullSet.add(i); });                               // full years drive the trend line/headline
+    if(hasRange ? !inRange(yr) : yr===partial) fadeIdx.add(i);
+    if(yr!==partial) fullSet.add(i);
+  });
   const tot=labels.map((_,i)=>(fatal[i]||0)+(serious[i]||0));
   const full=[]; fullSet.forEach(i=>full.push([i,tot[i]])); full.sort((a,b)=>a[0]-b[0]);
   let line=null, headline='';
@@ -2289,25 +2340,25 @@ function drawTrend(){
       sxx=full.reduce((a,p)=>a+p[0]*p[0],0), sxy=full.reduce((a,p)=>a+p[0]*p[1],0),
       den=N*sxx-sx*sx, m=den?(N*sxy-sx*sy)/den:0, b=(sy-m*sx)/N;
     line=labels.map((_,i)=> fullSet.has(i)?m*i+b:null); }
-  if(full.length>=4){ const yr=j=>vz.years[full[j][0]], k2=Math.min(3,Math.floor(full.length/2));
+  if(!hasRange && !selM.size && full.length>=4){ const yr=j=>vz.years[full[j][0]], k2=Math.min(3,Math.floor(full.length/2));
     const first=full.slice(0,k2), last=full.slice(-k2), avg=a=>a.reduce((s,p)=>s+p[1],0)/a.length;
     const a0=avg(first), a1=avg(last);
     if(a0>0){ const pct=Math.round((a1-a0)/a0*100), base=yr(0)+(k2>1?(' to '+yr(k2-1)):'');
       const up=pct>0, col=up?'#b4232a':(pct<0?'#2e7d52':'var(--muted)');
       headline='<b style="color:'+col+'">The last '+k2+' full years are '+(up?'up '+pct+'%':pct<0?'down '+Math.abs(pct)+'%':'about the same')+' compared with '+base+'</b>'; } }
   const tEl=document.getElementById('trend');   // draw at the card's real width so text stays at its true size
-  drawBarChart(tEl,labels,fatal,serious,{fadeIdx,line,w:_trendW||Math.max(300,Math.round(tEl.clientWidth||340)),h:_trendW?118:170,unit:(sev==='all'?'crashes':'killed or seriously injured')});
+  drawBarChart(tEl,labels,fatal,serious,{dim:'year',fadeIdx,line:hasRange?[]:line,w:_trendW||Math.max(300,Math.round(tEl.clientWidth||340)),h:_trendW?118:170,unit:(sev==='all'?'crashes':'killed or seriously injured')});
   drawYTD();
   document.getElementById('trend-title').textContent=(sev==='all'?'All crashes':'Killed or seriously injured')+', by year';
-  document.getElementById('trend-sub').innerHTML=esc((sev==='all'?'All crashes':'Killed or seriously injured')+scopeIn().replace(/, [^,]*$/,'')+', all years')
-    +((selY.size||mrActive()||selM.size)?'<span class="skip">Every year is shown; years outside '+esc(timeSpan(false))+' are faded.</span>':'');
+  const scope=selM.size ? 'Showing '+facetLabel('month')+' for each year.' : 'Each bar shows the annual total.';
+  document.getElementById('trend-sub').textContent=scope+(hasRange?' Years outside your selection are faded.':' Select a year to filter all views.');
   document.getElementById('trend-leg').innerHTML=stackLegend();
   const parts=[]; if(headline) parts.push(headline);
-  if(vz.years.includes(2026)) parts.push('<span style="color:var(--muted)">2026 partial</span>');
+  if(partial) parts.push('Data for '+partial+' runs through '+MONTHS[last%12]+'.');
   document.getElementById('trend-note').innerHTML=parts.join('. ');
 }
 const DOW_LAB=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-function selectYear(y){ if(selY.size===1 && selY.has(y)) selY.clear(); else { selY.clear(); selY.add(y); } _commitSel(); }
+function selectYear(y){ if(selY.size===1 && selY.has(y)) selY.clear(); else { selY.clear(); selY.add(y); } _commitSel('year'); }
 function selectMonth(m){ if(selM.size===1 && selM.has(m)) selM.clear(); else { selM.clear(); selM.add(m); } _commitSel(); }
 const hourLabel=h=> h==null?null : (h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM');
 // nearest street segment to a crash, found geometrically at click time (crash
@@ -2461,12 +2512,6 @@ function openInfoStreet(name, allProps){
   const wasHidden=I.style.display!=='block'; I.style.display='block'; if(wasHidden) reveal(I);
 }
 
-document.querySelectorAll('.pill').forEach(p=>{
-  const pick=()=>{ document.querySelectorAll('.pill').forEach(x=>{ const on=x===p; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
-    mode=p.dataset.mode; render(); };
-  p.onclick=pick;
-  p.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } };   // keyboard operable
-});
 document.querySelectorAll('input[name=sev]').forEach(r=>r.onchange=()=>{sev=document.querySelector('input[name=sev]:checked').value; render();});
 document.querySelectorAll('input[name=view]').forEach(r=>r.onchange=()=>{view=document.querySelector('input[name=view]:checked').value; render();});
 document.querySelectorAll('input[name=owner]').forEach(r=>r.onchange=()=>{owner=document.querySelector('input[name=owner]:checked').value; render();});
@@ -2508,7 +2553,7 @@ document.getElementById('parks').onchange=e=>setOverlay('parks', e.target.checke
 document.getElementById('reset').onclick=resetAll;
 document.getElementById('blink').onclick=()=>{ document.getElementById('filters').close(); Dashboard.openMap(); doBlink(); };
 // range-reset links (used by the chart sub text)
-function resetYearRange(){ selY.clear(); selM.clear(); _commitSel(); }
+function resetYearRange(){ selY.clear(); _commitSel('year'); }
 function resetHourRange(){ selH.clear(); _commitSel(); }
 function resetDowRange(){ selD.clear(); _commitSel(); }
 // ---- sidebar When / Who controls -------------------------------------------
@@ -2522,15 +2567,10 @@ const DOW_OPTS=[['','All days',[]],['wk','Weekdays',[0,1,2,3,4]],['we','Weekends
 const _sameSet=(S,a)=> S.size===a.length && a.every(v=>S.has(v));
 function _opts(sel, list){ sel.innerHTML=list.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join(''); }
 function setupWhenUI(){
-  const yrs=vz.years, yf=document.getElementById('yr-from'), yt=document.getElementById('yr-to');
-  _opts(yf, yrs.map(y=>[y,y])); _opts(yt, yrs.map(y=>[y,y]));
   _opts(document.getElementById('mosel'), [['','All months']].concat(MONTHS.map((m,i)=>[i+1,m])));
   _opts(document.getElementById('dowsel'), DOW_OPTS);
   _opts(document.getElementById('hrsel'), HOUR_BANDS);
-  const yrChange=()=>{ let a=+yf.value, b=+yt.value; if(a>b){ const t=a; a=b; b=t; }
-    ymLo=ymHi=null; selY.clear(); if(!(a===yrs[0] && b===yrs[yrs.length-1])) for(let y=a;y<=b;y++) selY.add(y); render(); };
-  yf.onchange=yrChange; yt.onchange=yrChange;
-  document.getElementById('mosel').onchange=e=>{ ymLo=ymHi=null; selM.clear(); if(e.target.value) selM.add(+e.target.value); render(); };
+  document.getElementById('mosel').onchange=e=>{ selM.clear(); if(e.target.value) selM.add(+e.target.value); render(); };
   document.getElementById('dowsel').onchange=e=>{ selD.clear(); const o=DOW_OPTS.find(x=>x[0]===e.target.value); if(o) o[2].forEach(v=>selD.add(v)); render(); };
   document.getElementById('hrsel').onchange=e=>{ selH.clear(); const o=HOUR_BANDS.find(x=>x[0]===e.target.value); if(o) o[2].forEach(v=>selH.add(v)); render(); };
   document.getElementById('lightsel').onchange=e=>{ lightSel=+e.target.value; render(); };
@@ -2546,10 +2586,6 @@ function _syncSel(sel, list, S){   // pick the option matching Set S, adding a "
 }
 let _secPrev={};
 function syncWhoWhenUI(){
-  const yrs=vz.years, yf=document.getElementById('yr-from'), yt=document.getElementById('yr-to'); if(!yf||!yf.options.length) return;
-  if(mrActive()){ yf.value=Math.floor(ymLo/12); yt.value=Math.floor(ymHi/12); }
-  else if(selY.size){ const a=[...selY].sort((x,y)=>x-y); yf.value=a[0]; yt.value=a[a.length-1]; }
-  else { yf.value=yrs[0]; yt.value=yrs[yrs.length-1]; }
   const ms=document.getElementById('mosel'); ms.value= selM.size===1 ? [...selM][0] : '';
   _syncSel(document.getElementById('dowsel'), DOW_OPTS, selD);
   _syncSel(document.getElementById('hrsel'), HOUR_BANDS, selH);
@@ -2557,9 +2593,9 @@ function syncWhoWhenUI(){
   document.getElementById('facsel').value=facSel;
   // count active filters per section; open a section when one of its filters turns on
   const hinOn=['hin','schools','parks'].some(k=>(document.getElementById(k)||{}).checked);
-  const act={where:(district!==null||sn!==null||!!poly)+(selStreet!==null||selSeg!==null), who:(mode!=='all')+!!ageSel+!!sexSel,
-    when:(selY.size>0||mrActive())+(selM.size>0)+(selD.size>0)+(selH.size>0), circumstances:!!lightSel+!!facSel,
-    roads:(owner!=='all')+(roads!=='streets'), map:(sev!=='ksi')+(view!=='streets')+hinOn};
+  const act={where:district!==null||sn!==null||!!poly, who:!!ageSel+!!sexSel,
+    when:(selM.size>0)+(selD.size>0)+(selH.size>0), circumstances:!!lightSel+!!facSel,
+    roads:(owner!=='all')+(roads!=='streets' && matchMedia('(max-width:1080px)').matches), map:(sev!=='ksi')+(view!=='streets')+hinOn};
   for(const k in act){ const n=+act[k], el=document.getElementById('secn-'+k); if(!el) continue;
     el.textContent=n?n+' on':''; const d=el.closest('details'); if(n>(_secPrev[k]||0) && d && !d.open) d.open=true; _secPrev[k]=n; }
   const sx=document.querySelector('input[name=sexf][value="'+sexSel+'"]'); if(sx) sx.checked=true;
@@ -2765,8 +2801,9 @@ function _rcDateNote(){
   const fy=+_rcEl('rc-from-yr').value, fm=+_rcEl('rc-from-mo').value, ty=+_rcEl('rc-to-yr').value, tm=+_rcEl('rc-to-mo').value;
   const lo=fy*12+fm-1, hi=ty*12+tm-1, end=DATA_END?(+DATA_END.slice(0,4)*12+(+DATA_END.slice(5,7))-1):hi;
   let n='';
-  if(lo>hi) n='The start is after the end; the dates will be swapped.';
+  if(lo>hi) n='The report will put these months in chronological order.';
   else if(hi>end) n='Data runs through '+MONTHS[end%12]+' '+Math.floor(end/12)+'.';
+  if(selM.size) n+=(n?' ':'')+'Month of year filter applies to this report ('+facetLabel('month')+').';
   _rcEl('rc-date-note').textContent=n;
 }
 function openReportModal(){
@@ -2823,8 +2860,7 @@ async function _rcGenerate(){
   const vw=_rcEl('rc-view').value; if(['corridor','streets','points'].includes(vw)){ view=vw; radio('view',vw); }
   sev=_rcEl('rc-sev').value==='all'?'all':'ksi'; radio('sev',sev);
   owner=['all','city','txdot'].includes(_rcEl('rc-owner').value)?_rcEl('rc-owner').value:'all'; radio('owner',owner);
-  { const m=_rcEl('rc-mode').value; mode=['all','veh','ped','bike'].includes(m)?m:'all';
-    document.querySelectorAll('.pill').forEach(x=>{ const on=x.dataset.mode===mode; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); }
+  { const m=_rcEl('rc-mode').value; mode=['all','veh','ped','bike'].includes(m)?m:'all'; }
   ageSel=+_rcEl('rc-age').value||0; sexSel=+_rcEl('rc-sex').value||0; lightSel=+_rcEl('rc-light').value||0; facSel=+_rcEl('rc-fac').value||0;
   { const o=DOW_OPTS.find(x=>x[0]===_rcEl('rc-dow').value); if(o){ selD.clear(); o[2].forEach(v=>selD.add(v)); } }   // Custom keeps the current days
   { const o=HOUR_BANDS.find(x=>x[0]===_rcEl('rc-hr').value); if(o){ selH.clear(); o[2].forEach(v=>selH.add(v)); } }
@@ -2836,12 +2872,7 @@ async function _rcGenerate(){
   const fm=+_rcEl('rc-from-mo').value, fy=+_rcEl('rc-from-yr').value, tm=+_rcEl('rc-to-mo').value, ty=+_rcEl('rc-to-yr').value;
   if(!isNaN(fy) && !isNaN(ty)){
     let lo=fy*12+(fm-1), hi=ty*12+(tm-1); if(lo>hi){ const t=lo; lo=hi; hi=t; }
-    const endYM=DATA_END?(+DATA_END.slice(0,4)*12+(+DATA_END.slice(5,7))-1):hi, y0=vz.years[0]*12;
-    const yLo=Math.floor(lo/12), yHi=Math.floor(hi/12);
-    selM.clear(); selY.clear(); ymLo=ymHi=null;
-    if(lo<=y0 && hi>=endYM){ /* everything: no date filter */ }
-    else if(lo===yLo*12 && (hi===yHi*12+11 || hi>=endYM)) for(let y=yLo;y<=yHi;y++) selY.add(y);
-    else { ymLo=lo; ymHi=hi; }
+    setDateRange(lo,hi);
     syncDerived();
   }
   // High Injury Network overlay: match the sidebar checkbox + layer
@@ -2873,7 +2904,11 @@ window.addEventListener('beforeprint', ()=>{ const R=document.getElementById('re
 window.addEventListener('afterprint', ()=>{ const R=document.getElementById('report'); R.innerHTML=''; R.removeAttribute('data-built'); });
 // keyboard activation for clickable panel rows and table rows (Enter/Space)
 document.querySelector('.below').addEventListener('keydown',e=>{
-  const row=e.target.closest('[role=button]'); if(row && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); row.click(); }
+  const row=e.target.closest('[role=button]'); if(row && (e.key==='Enter'||e.key===' ')){
+    e.preventDefault();
+    if(row.matches('.barhit')) row.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    else row.click();
+  }
 });
 document.getElementById('worst-prev').onclick=()=>{ if(_worstPage>0){ _worstPage--; drawWorstStreets(); } };
 document.getElementById('worst-next').onclick=()=>{ _worstPage++; drawWorstStreets(); };

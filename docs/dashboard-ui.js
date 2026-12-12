@@ -4,6 +4,13 @@ const Dashboard = (() => {
   const $ = id => document.getElementById(id);
   const all = selector => Array.from(document.querySelectorAll(selector));
   const icons = {
+    map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>',
+    rankings:'<path d="M4 5h16M4 12h11M4 19h6"/>',
+    trends:'<path d="m3 17 6-7 4 4 8-9m-6 0h6v6"/>',
+    book:'<path d="M12 6C9 4 6 4 2 4v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v14"/>',
+    close:'<path d="m6 6 12 12M6 18 18 6"/>',
+    back:'<path d="M20 12H4m7-7-7 7 7 7"/>',
+    link:'<path d="m10 8 3-3a4.3 4.3 0 0 1 6 6l-3 3M8 10l-3 3a4.3 4.3 0 0 0 6 6l3-3m-6 0 8-8"/>',
     search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
     date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 15h3"/>',
     chevron:'<path d="m6 9 6 6 6-6"/>',
@@ -17,16 +24,34 @@ const Dashboard = (() => {
   const firstPage=location.hash.slice(1);
   const routes=['map','rankings','trends','methods'];
   const needsPanels=()=>page==='trends'||page==='rankings';
-  const shortDate=()=>mrActive()||selY.size||selM.size ? timeSpan(true) :
-    (fullSpan()||timeSpan(false)).replace(/[A-Z][a-z]+/g,w=>w.slice(0,3));
+  function dateBounds(){
+    const first=vz.years[0]*12, last=lastDataMonth();
+    if(mrActive()) return [Math.max(first,ymLo),Math.min(last,ymHi)];
+    if(selY.size) return [Math.min(...selY)*12, Math.min(last,Math.max(...selY)*12+11)];
+    return [first,last];
+  }
+  function shortDate(){
+    const [lo,hi]=dateBounds();
+    if(selY.size && Math.max(...selY)-Math.min(...selY)+1!==selY.size) return selY.size+' years selected';
+    if(lo===hi) return ymStr(lo,true);
+    if(lo%12===0 && hi%12===11) return Math.floor(lo/12)===Math.floor(hi/12) ? String(lo/12) : lo/12+'–'+Math.floor(hi/12);
+    return ymStr(lo,true)+' – '+ymStr(hi,true);
+  }
   const metric=()=>sev==='all'?'crashes':'people killed or seriously injured';
-  const labelMode=()=>mode==='all'?'All travel modes':MODE_LAB[mode];
   const locationKey=()=>[district,sn,poly?.key,selStreet,selSeg?.seg_id,roads].join('|');
   const money=n=>fmtMoney(n).replace(/B$/,' billion').replace(/M$/,' million');
   const pct=(n,d)=>d?Math.round(100*n/d):0;
   const count=(n,one,many=one+'s')=>fmt(n)+' '+(n===1?one:many);
   function route(next,write=true){
     if(!routes.includes(next)) next='map';
+    if(next==='methods' && page!=='methods'){
+      const back=$('return-view');
+      back.href='#'+page;back.dataset.page=page;
+      back.querySelector('span').textContent='Back to '+page;
+    }
+    hideDates();
+    dismiss();
+    if(readyForInput) syncSearch();
     page=next;
     document.body.dataset.page=next;
     $('actions').classList.remove('is-open');
@@ -34,7 +59,8 @@ const Dashboard = (() => {
     $('toolbar').hidden=next==='methods';
     $('explorer').hidden=next!=='map';
     $('method-page').hidden=next!=='methods';
-    document.querySelector('.below').hidden=!needsPanels();
+    $('panel-loading').hidden=!needsPanels() || readyForInput;
+    document.querySelector('.below').hidden=!needsPanels() || !readyForInput;
     all('a[data-page]').forEach(a=>{
       if(a.dataset.page===page) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
@@ -67,11 +93,11 @@ const Dashboard = (() => {
   }
   function sectionHeading(){
     const rankings=page==='rankings', place=rankings?areaName()||'Houston':scopeName();
-    $('section-place').textContent=[place,shortDate(),labelMode(),$('roads').selectedOptions[0].text].join('   ·   ');
-    $('section-title').textContent=rankings?place+' street rankings':'Trends and patterns';
+    $('section-title').textContent=rankings?'Rankings in '+place:'Trends for '+place;
+    const what=sev==='all'?'reported crashes':'people killed or seriously injured';
     $('section-description').textContent=rankings
-      ?(sev==='all'?'Reported crashes':'People killed or seriously injured')+'. Counts are not adjusted for traffic volume.'+(selIds.size?' Rankings cover the surrounding area. The map retains your selection.':'')
-      :(sev==='all'?'Reported crashes':'Deaths and serious injuries')+' in this view. Select a category to filter the dashboard.';
+      ?'Ranked by '+what+', without adjustment for traffic volume.'+(selIds.size?' Rankings compare the full area. Your location stays selected on Map and Trends.':'')
+      :'Select a year or category to update the map, rankings and charts.';
   }
   // For a mode-specific selection, the headline and the report both use the same people.
   function selectedTally(t){
@@ -179,12 +205,11 @@ const Dashboard = (() => {
     if($('hin-shortcut')) $('hin-shortcut').onchange=()=>$('hin').click();
     $('travel').value=mode;$('roads').value=roads;$('display').value=view;
     $('date-label').textContent=shortDate();
-    $('compact-scope').textContent=shortDate()+'   ·   '+$('roads').selectedOptions[0].text;
-    if(changed||document.activeElement!==$('search')){
-      $('search').value=selected?scopeName():areaName()||'';
-      $('searchnote').textContent='';
-      $('clear-query').hidden=!$('search').value;
-    }
+    $('lookup').classList.toggle('filtered',selected || !!areaName());
+    $('dates').classList.toggle('filtered',mrActive() || !!selY.size);
+    $('travel').classList.toggle('filtered',mode!=='all');
+    $('roads').classList.toggle('filtered',roads!=='streets');
+    if(changed || document.activeElement!==$('search')) syncSearch();
     if(selected&&selStreet){
       $('road-info').querySelector('.other-costs').innerHTML=costs(d);
     }else $('road-info').querySelector('.other-costs').replaceChildren();
@@ -267,6 +292,12 @@ const Dashboard = (() => {
     $('suggestions').hidden=true;$('search').setAttribute('aria-expanded','false');
     $('search').removeAttribute('aria-activedescendant');cursor=-1;
   }
+  function syncSearch(){
+    const q=$('search');
+    q.value=selIds.size?scopeName():areaName()||'';
+    $('searchnote').textContent='';
+    $('clear-query').hidden=!q.value;
+  }
   function suggest(){
     const raw=$('search').value, q=normalize(raw).replace(/^council district /,'district ');
     $('clear-query').hidden=!raw && !selIds.size && !areaName();
@@ -283,12 +314,12 @@ const Dashboard = (() => {
   }
   function choose(index){
     const hit=choices[index];if(!hit)return;
-    dismiss();$('search').blur();openMap();
+    dismiss();$('search').blur();
     if(hit.type==='Street'){
-      if(!selectStreet(hit.value,true).length) $('searchnote').textContent='Outside the active filters. Reset filters to search citywide.';
+      if(!selectStreet(hit.value,page!=='trends').length) $('searchnote').textContent='Outside the active filters. Reset filters to search citywide.';
     }else if(hit.type==='Intersection'){
       if(!segIdOk(hit.value)) $('searchnote').textContent='Outside the active filters. Reset filters to search citywide.';
-      else selectSegById(hit.value);
+      else selectSegById(hit.value,page!=='trends');
     }else{
       selStreet=null;selSeg=null;selIds=new Set();
       selectArea(hit.type==='Council district'?'district':'sn',hit.value);
@@ -298,8 +329,11 @@ const Dashboard = (() => {
     const q=$('search');
     q.addEventListener('input',suggest);
     q.addEventListener('focus',()=>q.select());
+    q.addEventListener('blur',()=>{
+      if(!q.value && $('suggestions').hidden) syncSearch();
+    });
     q.onkeydown=e=>{
-      if(e.key==='Escape'){dismiss();q.blur();return;}
+      if(e.key==='Escape'){e.preventDefault();dismiss();syncSearch();q.blur();return;}
       if(e.key==='Enter'){e.preventDefault();if($('suggestions').hidden)suggest();choose(cursor<0?0:cursor);return;}
       if(!['ArrowUp','ArrowDown'].includes(e.key))return;
       e.preventDefault();if($('suggestions').hidden)suggest();if(!choices.length)return;
@@ -314,15 +348,77 @@ const Dashboard = (() => {
       dismiss();q.value='';$('searchnote').textContent='';
       if(selIds.size)clearSel();else if(areaName())selectArea('','');else $('clear-query').hidden=true;
     };
-    document.addEventListener('focusin',e=>{if(!e.target.closest('#lookup'))dismiss();});
+    document.addEventListener('focusin',e=>{if(!e.target.closest('#lookup') && (!$('suggestions').hidden || $('searchnote').textContent)){dismiss();syncSearch();}});
   }
-  function drawer(when){
-    const dlg=$('filters');
-    dlg.showModal();
-    if(when){
-      const group=dlg.querySelector('[data-sec=when]');group.open=true;
-      $('yr-from').focus();group.scrollIntoView({block:'start'});
-    }else dlg.querySelector('.ctrl').scrollTop=0;
+  function hideDates(restoreFocus=false){
+    if($('date-pop').hidden) return;
+    $('date-pop').hidden=true;
+    $('dates').setAttribute('aria-expanded','false');
+    if(restoreFocus) $('dates').focus({preventScroll:true});
+  }
+  function setupDates(){
+    const trigger=$('dates'), pop=$('date-pop'), presets=$('periods');
+    const first=vz.years[0]*12, last=lastDataMonth(), latestYear=Math.floor(last/12);
+    const endpoints=['start','end'];
+    for(const id of endpoints){
+      MONTHS.forEach((m,i)=>$(id+'-mo').add(new Option(m,i)));
+      vz.years.forEach(y=>$(id+'-yr').add(new Option(y,y)));
+    }
+    const value=id=> +$(id+'-yr').value*12 + +$(id+'-mo').value;
+    function update(){
+      for(const id of endpoints){
+        const mo=$(id+'-mo'), yr=+$(id+'-yr').value;
+        const limit=yr===latestYear ? last%12 : 11;
+        for(const opt of mo.options) opt.disabled=+opt.value>limit;
+        if(+mo.value>limit) mo.value=limit;
+      }
+      const lo=value('start'),hi=value('end'), invalid=lo>hi;
+      $('date-apply').disabled=invalid;
+      const note=$('range-note');
+      note.classList.toggle('invalid',invalid);
+      note.textContent=invalid?'Choose an end month on or after the start month.':
+        'Available from '+ymStr(first,true)+' to '+ymStr(last,true)+'.';
+      for(const b of presets.children) b.setAttribute('aria-pressed',+b.dataset.from===lo && +b.dataset.to===hi);
+    }
+    function draft(range){
+      endpoints.forEach((id,i)=>{
+        $(id+'-yr').value=Math.floor(range[i]/12);
+        $(id+'-mo').value=range[i]%12;
+      });
+      update();
+    }
+    const ranges=[
+      ['All dates',first,last],
+      ['Last 12 months',Math.max(first,last-11),last],
+      [String(latestYear-1),(latestYear-1)*12,latestYear*12-1],
+      [last%12===11?String(latestYear):'Jan–'+MONTHS[last%12].slice(0,3)+' '+latestYear,latestYear*12,last]
+    ];
+    for(const [label,lo,hi] of ranges){
+      if(lo<first) continue;
+      const b=document.createElement('button');
+      b.textContent=label;b.dataset.from=lo;b.dataset.to=hi;
+      b.onclick=()=>draft([lo,hi]);presets.append(b);
+    }
+    trigger.onclick=()=>{
+      if(!pop.hidden){hideDates(true);return;}
+      draft(dateBounds());
+      pop.hidden=false;
+      trigger.setAttribute('aria-expanded','true');
+      (presets.querySelector('[aria-pressed=true]')||$('start-mo')).focus({preventScroll:true});
+    };
+    pop.onchange=update;
+    $('date-close').onclick=$('date-cancel').onclick=()=>hideDates(true);
+    $('date-apply').onclick=()=>{
+      if(value('start')>value('end')) return;
+      setDateRange(value('start'),value('end'));
+      hideDates(true);window.render();
+    };
+    const outside=e=>{if(!e.target.closest('.date-field')) hideDates();};
+    document.addEventListener('pointerdown',outside);
+    document.addEventListener('focusin',outside);
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && !pop.hidden){e.preventDefault();hideDates(true);}
+    });
   }
   function init(){
     all('[data-icon]').forEach(el=>{
@@ -330,19 +426,21 @@ const Dashboard = (() => {
       el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">'+icons[el.dataset.icon]+'</svg>';
     });
     $('road-info').insertAdjacentHTML('beforeend','<div class="other-costs"></div>');
-    const mobileNav=document.querySelector('.view-nav');
-    all('.sections a:not([data-page=methods])').forEach(a=>mobileNav.append(a.cloneNode(true)));
     $('options').onclick=()=>$('options').setAttribute('aria-expanded',$('actions').classList.toggle('is-open'));
     document.addEventListener('click',e=>{
       const a=e.target.closest('a[data-page]');
       if(a && !(e.ctrlKey||e.metaKey||e.shiftKey)){e.preventDefault();route(a.dataset.page);}
-      if(!e.target.closest('#lookup'))dismiss();
+      if(!e.target.closest('#lookup') && (!$('suggestions').hidden || $('searchnote').textContent)){dismiss();syncSearch();}
       if(!e.target.closest('#options')){$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}
     });
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}});
     window.addEventListener('popstate',()=>route(location.hash.slice(1),false));
-    $('refine').onclick=()=>drawer(false);
-    $('dates').onclick=$('compact-scope').onclick=()=>drawer(true);
+    $('refine').onclick=()=>{
+      syncWhoWhenUI();
+      $('filters').showModal();
+      $('filters').querySelector('.ctrl').scrollTop=0;
+    };
+    $('reset-views').onclick=resetAll;
     all('[data-done]').forEach(b=>b.onclick=()=>$('filters').close());
     $('filters').addEventListener('click',e=>{if(e.target===$('filters') && e.clientX<$('filters').getBoundingClientRect().left)$('filters').close();});
     $('filters').onclose=()=>{closeTip();if(page==='map')map.invalidateSize(false);};
@@ -369,16 +467,17 @@ const Dashboard = (() => {
     searchInit();
     map.on('moveend',placeLabels);
 
-    const widthQuery=matchMedia('(max-width: 1190px)');
+    const widthQuery=matchMedia('(max-width: 1280px)');
     const adapt=()=>{$('search').placeholder=widthQuery.matches?'Find a street or area':'Search streets, intersections or areas';};
     adapt();widthQuery.addEventListener('change',adapt);
     let timer;
     window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(readyForInput&&page==='map')fit();},200);});
-    if(firstPage==='methods')route('methods',false);
+    if(routes.includes(firstPage)) route(firstPage,false);
   }
   function ready(){
     readyForInput=true;
-    $('toolbar').inert=false;
+    setupDates();
+    $('fields').inert=false;
     $('share').disabled=$('report-btn').disabled=false;
     if(vz.generated){
       edition=new Date(vz.generated+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
@@ -393,6 +492,16 @@ const Dashboard = (() => {
     route(location.hash.slice(1),false);
   }
   function failed(){
+    readyForInput=false;
+    $('fields').inert=true;
+    $('share').disabled=$('report-btn').disabled=true;
+    $('panel-loading').querySelector('.spinner').hidden=true;
+    $('panel-loading').querySelector('span').textContent='Houston crash data could not be loaded.';
+    const retry=$('panel-loading').querySelector('button');
+    retry.hidden=false;retry.onclick=()=>location.reload();
+    $('panel-loading').hidden=!needsPanels();
+    document.querySelector('.below').hidden=true;
+    $('loading').style.display='';
     $('summary').innerHTML='<h1>Houston</h1><p>Data unavailable. Reload to try again.</p>';
   }
   function restoreOverlays(params){
