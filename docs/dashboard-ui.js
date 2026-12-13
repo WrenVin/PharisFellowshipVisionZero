@@ -174,13 +174,13 @@ const Dashboard = (() => {
       '<div class="numbers">'+stat(d.total,sev==='all'?'Reported crashes':'Killed or seriously injured')+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>';
   }
   function breakdown(d){
-    const split=selStreet&&d.total>0&&!selStreet.startsWith('__seg__');
+    const split=selectedSurfaceStreet()&&d.total>0;
     const deaths=d.deaths.filter((_,i)=>mode==='all'||['ped','veh','bike'][i]===mode);
     const max=Math.max(1,...deaths.map(row=>row[1]));
     const bars=deaths.map(([s,n])=>'<div class="death-row"><span>'+s+'</span><div><i style="width:'+n/max*100+'%"></i></div><b>'+fmt(n)+'</b></div>').join('');
     const left=split?'<h2>'+(sev==='all'?'Where crashes occurred':'Where people were killed or seriously injured')+'</h2>'+
       '<div class="stacked"><i style="width:'+d.at/d.total*100+'%"></i></div><div class="split"><span><b>'+fmt(d.at)+'</b> at intersections</span><span><b>'+fmt(d.mid)+'</b> between intersections</span></div>'+
-      '<p>The street ranking counts only '+fmt(d.mid)+' between intersections. Including intersections brings the total to '+fmt(d.total)+'.</p>':
+      '<p>Street totals include all approaches at each intersection. Shared crossings count toward each street.</p>':
       '<h2>Impact at this location</h2>'+costs(d);
     const note=d.killed && mode==='all'?'People walking accounted for '+pct(d.ped_killed,d.killed)+'% of deaths in this view.':d.killed?'Deaths for the selected travel mode.':'No deaths recorded in this view.';
     return '<div>'+left+'</div><div><h2>Deaths by travel mode</h2>'+bars+'<p>'+note+'</p></div>';

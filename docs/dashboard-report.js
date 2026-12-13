@@ -176,7 +176,7 @@ const CrashReport=(()=>{
         });
         y+=23;
       }
-      para(L,712,'Ranked by '+d.metric+', without adjustment for traffic volume. Street totals exclude intersections. HIN indicates the city’s 2022 High Injury Network. Freeway sections are directional, with ramps grouped by exit or interchange.',8.6,11,wide);
+      para(L,712,'Ranked by '+d.metric+', without adjustment for traffic volume. Street totals include intersections. Shared crossings count toward each street. HIN indicates the city’s 2022 High Injury Network. Ramps are grouped by exit or interchange.',8.6,11,wide);
     }
     if(d.times||d.cards.length){
       start('Trends');heading('Patterns in the selected records');

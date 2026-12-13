@@ -582,10 +582,10 @@
       <div class="eyebrow">Data &amp; methods</div><h1>How we count traffic injuries</h1>
       <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
       <h2>What do the street rankings measure?</h2>
-      <p>Streets are ranked by the number of people killed or seriously injured between intersections. Intersections have their own ranking so the same person appears only once across the two lists. A street profile includes the intersections along that street. Adding profiles together can count a shared intersection twice.</p>
+      <p>Street rankings and profiles count people killed or seriously injured along the entire street, including all approaches at its intersections. With All crashes selected, they count crashes instead. A crash at Westheimer Road and Hayes Road appears in both street totals and in the separate intersection ranking. Citywide and area totals count each person or crash once, so adding street totals will overcount.</p>
       <div class="example-head"><a href="vision-zero.html?street=Westheimer%20Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
       <table class="example"><caption class="sr-only">Westheimer Road, October 2026 edition. All travel modes on surface streets.</caption><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead>
-      <tbody><tr><th>Between intersections</th><td>43</td><td>84</td><td>127</td></tr><tr><th>At intersections</th><td>63</td><td>283</td><td>346</td></tr><tr><th>Full street</th><td>106</td><td>367</td><td>473</td></tr></tbody></table>
+      <tbody><tr><th>Between intersections</th><td>43</td><td>84</td><td>127</td></tr><tr><th>At intersections</th><td>63</td><td>283</td><td>346</td></tr><tr><th>Full street (ranked)</th><td>106</td><td>367</td><td>473</td></tr></tbody></table>
       <p class="example-note">Worked example from the October 2026 edition, all travel modes and surface streets only. Dashboard filters do not change this example.</p>
       <h2>Can I use the rankings to compare risk per trip?</h2>
       <p>No. A longer or busier street can have more injuries because more people travel on it. These counts show where people were hurt. Estimating risk per trip also requires knowing how many trips people made.</p>
@@ -602,7 +602,7 @@
       </details>
       <details><summary>How crashes map to streets</summary>
         <p>A crash inside an <span class="lbl">intersection</span> counts for that intersection. Each intersection covers the area where its streets cross, reaching <span class="lbl">75 ft</span> down each local street or collector and <span class="lbl">125 ft</span> down each arterial or frontage road, stopping halfway when the next intersection is closer. This follows the method Vision Zero Austin uses. The distances come from Houston crash reports: police stop recording crashes as intersection crashes about 50 to 75 ft from the crossing, and arterial crossings are wider. On the map, at city-wide zoom only the top fifth of intersections by count in the current view are drawn, so streets stay readable; zoomed out they are dots, and from zoom 15 each intersection is drawn as its area and each block as a band that stops at the intersections' edges.</p>
-        <p>Every other crash is assigned to its <span class="lbl">nearest block within 200 ft</span> (median 4 ft). The street table counts these crashes between intersections; a whole street, when selected, also includes the intersections along it.</p>
+        <p>Every other crash is assigned to its <span class="lbl">nearest block within 200 ft</span> (median 4 ft). Street totals combine these blocks with the intersections along the street.</p>
       </details>
       <details><summary>Definitions</summary>
         <p><span class="lbl">Killed or seriously injured</span> = the K and A levels on the KABCO injury scale. <span class="lbl">Counts are of people</span>: a crash that kills two people counts as two. Travel mode, age and sex describe each person, so "walking" means people who were walking. With <span class="lbl">All crashes</span> selected, counts are of crashes.</p>
@@ -692,7 +692,7 @@
         <div class="rc-checks">
           <label class="rc-check"><input type="checkbox" id="rc-s-summary" checked> <span>Key findings</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-map" checked> <span>Crash map</span></label>
-          <label class="rc-check"><input type="checkbox" id="rc-s-worst" checked> <span>Streets between intersections</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-worst" checked> <span>Streets including intersections</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-ix" checked> <span>Intersections</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-freeways" checked> <span>Freeway sections</span></label>
           <label class="rc-check"><input type="checkbox" id="rc-s-trend" checked> <span>Yearly or monthly totals</span></label>
@@ -857,7 +857,6 @@ const ownerOkP=p=> p[RT]===2 ? owner==='all' : ownerOk(p[13]);
 const segOk=p=> inAreaProp(p) && (!p._fwy || fwyOn) && (frontOn || p.road_class!=='Frontage road') && (p.road_class==='Toll road' ? owner==='all' : ownerOk(p.on_txdot));
 const segIdOk=sg=> inAreaSeg(sg) && (!seg2fwy[sg] || fwyOn) && (frontOn || !seg2front[sg]) && (seg2toll[sg] ? owner==='all' : ownerOk(seg2tx[sg]));
 let seg2fwy={}, seg2toll={}, seg2front={};
-const seg2name=Object.create(null);
 // intersections (polygons, intersections.packed.json): crashes inside one belong to it, not to a block
 let seg2ix={}, ix2streets={}, ix2corr={}, ixProps={}, ixLayers=[], ixIndex={}, streetCase={}, _ixDotMin=1;
 const IX_ALL_ZOOM=13;   // below this, only the top fifth of intersections are shaded
@@ -1204,7 +1203,6 @@ function registerSegs(features, fwy){
     seg2mid[p.seg_id]=_lineMid(f.geometry); seg2dist[p.seg_id]=p.district; seg2tx[p.seg_id]=!!p.on_txdot; seg2sn[p.seg_id]=(p.sn==null?null:+p.sn);
     if(fwy){ seg2fwy[p.seg_id]=true; if(p.road_class==='Toll road') seg2toll[p.seg_id]=true; }
     if(p.road_class==='Frontage road') seg2front[p.seg_id]=true;
-    if(!fwy && !p._ix && p.name && p.name.trim()) seg2name[p.seg_id]=p.name;
     // corridor key: a whole street, split where ownership changes (Westheimer city vs TxDOT).
     // unnamed segments are their own corridor (no name to group on).
     seg2corr[p.seg_id]=(!p._ix && p.name && p.name.trim()) ? p.name+'|'+(p.on_txdot?1:0) : '\u0000'+p.seg_id;
@@ -1384,15 +1382,15 @@ function selectStreet(name, fitView){
   return [...selIds];
 }
 // the in-filter properties for the current selStreet (handles the __seg__ fallback)
-function collectStreetProps(){
-  if(selStreet===null) return [];
+function collectStreetProps(name=selStreet){
+  if(name===null) return [];
   const out=[];
-  if(selStreet.startsWith('__seg__')){
-    const id=selStreet.slice(7);
+  if(name.startsWith('__seg__')){
+    const id=name.slice(7);
     geo.eachLayer(l=>{ const p=l.feature.properties;
       if(String(p.seg_id)===id && segOk(p)) out.push(p); });
   } else {
-    const layers=streetIndex[selStreet.toLowerCase()]||[];
+    const layers=streetIndex[name.toLowerCase()]||[];
     for(const l of layers){ const p=l.feature.properties;
       if(segOk(p)) out.push(p); }
   }
@@ -1996,7 +1994,8 @@ function streetLengths(){   // street name -> {ft, tx, hin} over segments in the
   const key=(district||'')+'|'+(sn||'')+'|'+(poly?poly.key:'')+'|'+owner+'|'+roads;
   if(_lenCache.key===key) return _lenCache.v; const o={};
   geo.eachLayer(l=>{ const p=l.feature.properties; if(p._ix||p._fwy||!p.name||!p.name.trim()||!segOk(p)) return;
-    const r=o[p.name]||(o[p.name]={ft:0,tx:0,hin:0}), ft=p.length_ft||0; r.ft+=ft; if(p.on_txdot) r.tx+=ft; if(p.on_hin) r.hin+=ft; });
+    const name=streetCase[p.name.toLowerCase()]||p.name;
+    const r=o[name]||(o[name]={ft:0,tx:0,hin:0}), ft=p.length_ft||0; r.ft+=ft; if(p.on_txdot) r.tx+=ft; if(p.on_hin) r.hin+=ft; });
   _lenCache={key, v:o}; return o;
 }
 // Compare a selected street with its peers, then rank its own intersections.
@@ -2009,12 +2008,30 @@ const viewSig=()=>[mode,sev,owner,district,sn,poly?poly.key:'',[...selY],[...sel
 // streets ranked within the current filters (not the street selection); shared by the table and the popups
 function rankStreets(){
   const sig=viewSig(); if(_rankCache.sig===sig) return _rankCache.rows;
-  const agg={};
-  for(const p of (sev==='ksi'?injuryRows:pts)){ const sg=p[SEG]; if(sg==null) continue; const nm=seg2name[sg]; if(!nm) continue;
-    if(!segIdOk(sg)||!modeOkP(p)||!timeOk(p)) continue;   // follows Roads included (freeways too when on)
-    const w=wts(p); if(!w[0]&&!w[1]) continue; const r=agg[nm]||(agg[nm]={f:0,s:0}); r.f+=w[0]; r.s+=w[1]; }
-  const L=streetLengths();
-  const rows=Object.keys(agg).map(nm=>({nm, f:agg[nm].f, s:agg[nm].s, t:agg[nm].f+agg[nm].s, L:L[nm]})).sort((a,b)=>b.t-a.t||b.f-a.f);
+  // Count records once per segment, then use the same segment membership as
+  // the profile. Shared crossings contribute once to each street, never to
+  // an aggregate used for the citywide or area-wide totals.
+  const bySegment=new Map();
+  for(const p of (sev==='ksi'?injuryRows:pts)){
+    const id=p[SEG];
+    if(id==null || !modeOkP(p) || !inArea(p) || !ownerOkP(p) || !timeOk(p))continue;
+    const [f,s]=wts(p);
+    if(!f&&!s)continue;
+    let counts=bySegment.get(id);
+    if(!counts){counts={f:0,s:0};bySegment.set(id,counts);}
+    counts.f+=f;counts.s+=s;
+  }
+  const rows=[];
+  for(const [nm,L] of Object.entries(streetLengths())){
+    let f=0,s=0;
+    const ids=new Set(collectStreetProps(nm).map(p=>p.seg_id));
+    for(const id of ids){
+      const counts=bySegment.get(id);
+      if(counts){f+=counts.f;s+=counts.s;}
+    }
+    if(f+s)rows.push({nm,f,s,t:f+s,L});
+  }
+  rows.sort((a,b)=>b.t-a.t||b.f-a.f||a.nm.localeCompare(b.nm));
   _rankCache={sig, rows}; return rows;
 }
 function streetRankNow(name){
@@ -2044,7 +2061,7 @@ function rankIntersections(){   // within the current filters (not the selection
   const sig=viewSig(); if(_ixRank.sig===sig) return _ixRank.rows;
   const agg={};
   for(const p of (sev==='ksi'?injuryRows:pts)){ const sg=p[SEG]; if(sg==null || !seg2ix[sg]) continue;
-    if(!segIdOk(sg)||!modeOkP(p)||!timeOk(p)) continue;
+    if(!segIdOk(sg)||!modeOkP(p)||!inArea(p)||!ownerOkP(p)||!timeOk(p)) continue;
     const w=wts(p); if(!w[0]&&!w[1]) continue; const r=agg[sg]||(agg[sg]={f:0,s:0}); r.f+=w[0]; r.s+=w[1]; }
   const rows=Object.keys(agg).map(id=>({id, f:agg[id].f, s:agg[id].s, t:agg[id].f+agg[id].s, p:ixProps[id]})).sort((a,b)=>b.t-a.t||b.f-a.f);
   _ixRank={sig, rows}; return rows;
@@ -2207,7 +2224,7 @@ function openInfoSeg(p){
       +row('Sidewalks',sw)
       +row('Traffic volume',(p.adt!=null?fmt(p.adt)+' veh/day':'n/a'))+'</div>'))
     +(()=>{ const b=p._fwy ? null : streetRankNow(p.name); return b
-      ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' '+(fwyOn?'roads':'streets')+' with '+(sev==='all'?'crashes':'people killed or seriously injured')+' between intersections in this view</div>'
+      ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' streets with '+(sev==='all'?'crashes':'people killed or seriously injured')+' in this view, including intersections</div>'
       : ''; })()
     +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this '+pieceWord(p)+' is available in Trends.'+(p._fwy?'':' Crashes at the intersections at either end count for those intersections.')+'</div>'
     +whole;
@@ -2245,7 +2262,7 @@ function openInfoStreet(name, allProps){
       +row('Sidewalks',sw)
       +row('Traffic volume',range('adt',' veh/day'))+'</div>'))
     +(()=>{ const b=streetRankNow(name); return b
-      ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' '+(fwyOn?'roads':'streets')+' with '+(sev==='all'?'crashes':'people killed or seriously injured')+(props[0]&&props[0]._fwy?'':' between intersections')+' in this view</div>'
+      ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' streets with '+(sev==='all'?'crashes':'people killed or seriously injured')+' in this view, including intersections</div>'
       : ''; })()
     +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this '+groupWord(name,props)+(nIx?', including its intersections,':'')+' is available in Trends.</div>';
   const wasHidden=I.style.display!=='block'; I.style.display='block'; if(wasHidden) reveal(I);
@@ -2469,7 +2486,7 @@ function reportData(cfg){
   const lists=[];
   if(!selIds.size && (S.worst||S.ix||fwyOn&&S.freeways)){
     const ranked=Rankings.model();
-    if(S.worst)lists.push(['Streets between intersections',ranked.streets.slice(0,10)]);
+    if(S.worst)lists.push(['Streets including intersections',ranked.streets.slice(0,10)]);
     if(S.ix)lists.push(['Intersections',ranked.intersections.slice(0,8)]);
     if(fwyOn&&S.freeways)lists.push(['Freeway sections and ramps',ranked.freeways.slice(0,5)]);
   }
