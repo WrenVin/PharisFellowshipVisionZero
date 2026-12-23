@@ -254,7 +254,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=20261222">
+<link rel="stylesheet" href="dashboard.css?v=coverage1">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -584,6 +584,35 @@
       <a id="return-view" href="#map" data-page="map"><i data-icon="back"></i><span>Back to map</span></a>
       <div class="eyebrow">Data &amp; methods</div><h1>How we count traffic injuries</h1>
       <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
+      <section class="coverage-check" aria-labelledby="coverage-title">
+        <div class="eyebrow">Location matching · October 2026 edition</div>
+        <h2 id="coverage-title">Which injuries can be mapped to a road?</h2>
+        <p>Of the 11,688 people killed or seriously injured on Houston surface streets, <strong>11,447</strong> were in crashes matched to a block or intersection. The remaining <strong>241</strong> count in the city total and appear in the crash point view. They have no assigned street for ranking.</p>
+        <div class="location-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <ul class="location-key">
+          <li><b>7,973</b> At intersections</li>
+          <li><b>3,474</b> On blocks</li>
+          <li><b>241</b> Unassigned</li>
+        </ul>
+        <p class="example-note">January 2016 through September 2026 · All travel modes · These reference figures stay fixed when you filter.</p>
+        <details>
+          <summary>See all road types and audit results</summary>
+          <table class="example coverage-table">
+            <caption>People killed or seriously injured by road type</caption>
+            <thead><tr><th scope="col">Road type</th><th scope="col">Matched</th><th scope="col">Unassigned</th><th scope="col">Total</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Surface streets</th><td>11,447</td><td>241</td><td>11,688</td></tr>
+              <tr><th scope="row">Frontage roads</th><td>1,762</td><td>129</td><td>1,891</td></tr>
+              <tr><th scope="row">Freeways</th><td>3,951</td><td>57</td><td>4,008</td></tr>
+              <tr><th scope="row">Toll roads</th><td>414</td><td>50</td><td>464</td></tr>
+              <tr><th scope="row">All roads</th><td>17,573</td><td>477</td><td>18,050</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Boundaries.</strong> A crash point and the midpoint of its assigned road can fall on opposite sides of a district boundary. Across all road types, 49,792 crash records have different district labels for the point and the location. Area totals use the point. Rankings also require the mapped location to qualify.</p>
+          <p><strong>Precision.</strong> Published coordinates are rounded. Among 325,824 crashes assigned to intersections, 734 points fall outside the published outline. Only one lies more than five feet outside. These checks flag differences for review and do not reassign crashes.</p>
+          <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/tests/SPATIAL.md">Read the full spatial audit</a>
+        </details>
+      </section>
       <h2>What do the street rankings measure?</h2>
       <p>Street rankings and profiles count people killed or seriously injured along the entire street, including all approaches at its intersections. With All crashes selected, they count crashes instead. A crash at Westheimer Road and Hayes Road appears in both street totals and in the separate intersection ranking. Citywide and area totals count each person or crash once, so adding street totals will overcount.</p>
       <div class="example-head"><a href="vision-zero.html?street=Westheimer%20Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
@@ -601,12 +630,12 @@
         <p>With <span class="lbl">+Freeways</span>, crashes on freeway and toll-road main lanes and ramps are added. They are added to every total and chart. On the map each freeway is split into sections between ramps, one per direction, and each ramp is its own piece; a crash is placed at the milepost on its crash report (TxDOT DFO on its highway) and on the section going its direction; without a milepost, on the section of its own highway within 250 ft, else the nearest one. Ramps between two freeways count together as one interchange; other ramps count together by exit. Toll roads are run by the county toll authority, so they count only under Road owner: All. Crashes in parking lots and on private property are never included.</p>
       </details>
       <details><summary>Road ownership</summary>
-        <p>Each street and crash is labeled <span class="lbl">city-owned or TxDOT-owned</span>, using TxDOT's roadway inventory. A street counts as TxDOT-owned only where it runs <span class="lbl">along</span> a state road. A city street that crosses over a freeway stays city-owned.</p>
+        <p>Ownership uses TxDOT’s roadway inventory. Unassigned crashes and toll roads appear only under All owners. A street counts as TxDOT-owned only where it runs <span class="lbl">along</span> a state road. A city street that crosses over a freeway stays city-owned.</p>
       </details>
       <details><summary>How crashes map to streets</summary>
         <p>Totals include records without a matched road. Block and intersection rankings require a mapped location, and geographic filters check both the crash point and the location midpoint for those rankings.</p>
         <p>A crash inside an <span class="lbl">intersection</span> counts for that intersection. Each intersection covers the area where its streets cross, reaching <span class="lbl">75 ft</span> down each local street or collector and <span class="lbl">125 ft</span> down each arterial or frontage road, stopping halfway when the next intersection is closer. This follows the method Vision Zero Austin uses. The distances come from Houston crash reports: police stop recording crashes as intersection crashes about 50 to 75 ft from the crossing, and arterial crossings are wider. On the map, at city-wide zoom only the top fifth of intersections by count in the current view are drawn, so streets stay readable; zoomed out they are dots, and from zoom 15 each intersection is drawn as its area and each block as a band that stops at the intersections' edges.</p>
-        <p>Every other crash is assigned to its <span class="lbl">nearest block within 200 ft</span> (median 4 ft). Street totals combine these blocks with the intersections along the street.</p>
+        <p>For other surface and frontage crashes, the matching process looks for an eligible block within 200 feet. A divided road can be shown by one representative line farther away. Some records remain unmatched. Street totals combine assigned blocks with the intersections along the street.</p>
       </details>
       <details><summary>Definitions</summary>
         <p><span class="lbl">Killed or seriously injured</span> = the K and A levels on the KABCO injury scale. <span class="lbl">Counts are of people</span>: a crash that kills two people counts as two. Travel mode, age and sex describe each person, so "walking" means people who were walking. With <span class="lbl">All crashes</span> selected, walking and biking indicate involvement and may overlap. Driving or riding covers crashes involving neither. Each crash counts once in the total. With age or sex selected, a single killed or seriously injured person must match those filters and the chosen mode.</p>
@@ -865,7 +894,7 @@ function polyTester(geom, N){
 const titleCase=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 const ownerOk=otx=>owner==='all' || (owner==='city' && !otx) || (owner==='txdot' && otx);  // otx: on_txdot (truthy/1)
 // crash-row owner test: toll-road crashes (p[RT]===2, freeway toggle only) belong to neither City nor TxDOT
-const ownerOkP=p=> p[RT]===2 ? owner==='all' : ownerOk(p[13]);
+const ownerOkP=p=> p[SEG]==null || p[RT]===2 ? owner==='all' : ownerOk(p[13]);
 // is a street segment / freeway section in view? Freeway sections show only with the Freeways
 // toggle on; toll-road sections, like toll crashes, only under Road owner: All.
 const segOk=p=> inAreaProp(p) && (!p._fwy || fwyOn) && (frontOn || p.road_class!=='Frontage road') && (p.road_class==='Toll road' ? owner==='all' : ownerOk(p.on_txdot));

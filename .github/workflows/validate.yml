@@ -49,3 +49,21 @@ jobs:
         run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
       - name: Check layouts, shared links, accessibility, performance and downloads
         run: node tests/browser.cjs
+
+  geography:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install spatial audit tools
+        run: |
+          python -m pip install --only-binary=:all: shapely==2.1.2 pyproj==3.7.2 numpy==2.3.5
+      - name: Reconcile locations, road lengths and crash assignments
+        run: python -u tests/spatial_audit.py

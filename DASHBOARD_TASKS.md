@@ -6,7 +6,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 
 ## 1.1  |  Data quality and documentation
 
-- [ ] 01. Check spatial assignments, intersection boundaries and street mileage against published geometry. Publish results, coverage and limitations.
+- [x] 01. Check spatial assignments, intersection boundaries and street mileage against published geometry. Publish results, coverage and limitations.
 - [ ] 02. Correct the dashboard codebook and provide a downloadable CSV and GeoJSON field dictionary.
 - [ ] 03. Add edition citations in APA style and BibTeX.
 - [ ] 04. Publish a release and correction history with a way to report data issues.

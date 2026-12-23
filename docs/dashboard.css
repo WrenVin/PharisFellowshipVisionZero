@@ -982,3 +982,25 @@ body[data-page=rankings] .section-heading p {font-size:.925rem}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Fixed-edition map coverage, distinct from the live selection. */
+.coverage-check {margin:26px 0 34px;min-width:0}
+.coverage-check h2 {margin:7px 0 13px}
+.location-bar {display:grid;grid-template-columns:7973fr 3474fr 241fr;gap:2px;margin:22px 0 12px;height:14px;border-radius:3px;overflow:hidden}
+.location-bar i:first-child,.location-key li:first-child:before {background:#124e70}
+.location-bar i:nth-child(2),.location-key li:nth-child(2):before {background:#238580}
+.location-bar i:last-child,.location-key li:last-child:before {background:repeating-linear-gradient(135deg,#795119 0 2px,#f2c782 2px 5px)}
+.location-key {display:flex;flex-wrap:wrap;gap:5px 24px;margin:0;padding:0;font-size:.94rem}
+.location-key li {display:flex;align-items:center;gap:6px}
+.location-key li:before {content:"";width:10px;height:10px;border-radius:2px}
+.coverage-check details {border-block:var(--rule);margin-top:16px}
+.coverage-table caption {text-align:left;font-size:.95rem;font-weight:600;margin:18px 0 8px}
+.coverage-table :is(td,th) {padding:10px 7px}
+@media(max-width:520px){
+  .location-key {display:grid}
+  .location-key b {width:54px}
+  .coverage-table :is(td,th) {font-size:clamp(.74rem,3.2vw,.86rem);padding:8px 3px;overflow-wrap:anywhere}
+  .coverage-table {table-layout:fixed}
+  .coverage-table th:first-child {width:26%}
+  .coverage-table th:nth-child(3) {width:28%}
+}

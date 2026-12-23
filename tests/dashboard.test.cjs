@@ -146,6 +146,8 @@ async function exercise(assert,read,real,query){
   ageSel=sexSel=0;mode='all';
   assert.deepEqual(crashModes(pts[1]),[1,2]);
   assert.equal(recalc().unmatched,1);
+  owner='city';assert.equal(recalc().unmatched,0);
+  owner='txdot';assert.equal(recalc().unmatched,0);owner='all';
   setDateRange(2025*12+1,2025*12+2);assert.equal(monthsInView(),1);
   assert.equal(recalc().total,4);
   setDateRange(2025*12+3,2025*12+4);assert.equal(recalc().total,0);
