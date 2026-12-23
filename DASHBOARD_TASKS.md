@@ -4,6 +4,10 @@
 
 Work proceeds in order within each release. Each checked item represents a separate published change. A commit on a test branch is a candidate until the main branch and GitHub Pages have updated. Source data updates stay manual.
 
+## Interface refinements
+
+- [x] Remove decorative slash separators from the dashboard and generated reports.
+
 ## 1.1  |  Data quality and documentation
 
 - [x] 01. Check spatial assignments, intersection boundaries and street mileage against published geometry. Publish results, coverage and limitations.
@@ -11,9 +15,9 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [ ] 03. Add edition citations in APA style and BibTeX.
 - [ ] 04. Publish a release and correction history with a way to report data issues.
 - [ ] 05. Make methodology topics directly linkable and explain coverage, reporting lag and incomplete periods.
-- [ ] 06. Add a researcher profile and verified institutional credits. Confirm the public byline and biography before publishing.
+- [ ] 06. Retain existing fellowship and university credits. Personal biography deferred until the public byline is approved.
 - [ ] 07. Add readable links for streets and council districts while preserving legacy URLs.
-- [ ] 08. Configure a dedicated domain after the owner selects a domain and provides DNS access.
+- [x] 08. Keep the current GitHub Pages address, as requested. No domain change planned.
 
 ## 1.2  |  Comparisons
 

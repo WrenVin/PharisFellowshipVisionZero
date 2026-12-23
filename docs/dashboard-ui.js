@@ -196,7 +196,7 @@ const Dashboard = (() => {
   function profile(d){
     const type=selStreet?'Street':selSeg._ix?'Intersection':'Block';
     const meta=d.meta||[selSeg.road_class,selSeg.on_txdot?'TxDOT':'Houston',selSeg.on_hin?'High Injury Network':''].filter(Boolean).join('   ·   ');
-    return '<div class="place"><div class="crumb"><button id="back-area">'+esc(areaName()||'Houston')+'</button><span>/</span>'+type+' profile</div><h1>'+esc(scopeName())+'</h1><p>'+esc(meta)+'</p></div>'+
+    return '<div class="place"><div class="crumb"><button id="back-area">'+esc(areaName()||'Houston')+'</button><span aria-hidden="true">·</span>'+type+' profile</div><h1>'+esc(scopeName())+'</h1><p>'+esc(meta)+'</p></div>'+
       '<div class="numbers">'+stat(d.total,sev==='all'?'Reported crashes':'Killed or seriously injured')+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>';
   }
   function breakdown(d){

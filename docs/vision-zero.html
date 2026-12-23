@@ -262,7 +262,7 @@
   <div class="topline">
     <a class="identity" href="#map" data-page="map">
       <img src="houston-mark.svg" width="52" height="52" alt="">
-      <span>Houston Traffic Crash Dashboard<small>Independent research &nbsp;/&nbsp; Pharis Fellowship, University of Houston</small></span>
+      <span>Houston Traffic Crash Dashboard<small>Independent research · Pharis Fellowship, University of Houston</small></span>
     </a>
     <button id="options" aria-label="Dashboard menu" aria-controls="actions" aria-expanded="false"><i data-icon="menu"></i></button>
     <div id="actions">
@@ -818,10 +818,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=20261222"></script>
-<script src="dashboard-ui.js?v=20261222"></script>
+<script src="dashboard-ui.js?v=dec22b"></script>
 <script src="dashboard-trends.js?v=20261222"></script>
 <script src="dashboard-rankings.js?v=20261222"></script>
-<script src="dashboard-report.js?v=20261222"></script>
+<script src="dashboard-report.js?v=dec22b"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
 // warm sequential ramp (low -> high). The low end is a clear orange, not a pale
@@ -2231,7 +2231,7 @@ function nearestSegProps(lat,lon){
   return (best && bd<0.0015) ? best : null;   // ~150 m cutoff
 }
 function showCrash(p){  // p=[lat,lon,sev,fatal,ped,bike,year,date,hour,yll,district,inc_tier]
-  const sevTxt = p[3] ? 'Killed' : (p[2] ? 'Serious injury' : 'Injury / no-injury crash');
+  const sevTxt = p[3] ? 'Killed' : (p[2] ? 'Serious injury' : 'Other reported crash');
   const sevCol = p[3] ? '#7a1419' : (p[2] ? '#b4232a' : '#5b6672');
   const modeTxt = p[4] ? 'Pedestrian' : (p[5] ? 'Bicyclist' : 'Vehicle occupant');
   const when = p[7] || (p[6]!=null ? String(p[6]) : 'date unknown');

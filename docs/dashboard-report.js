@@ -64,14 +64,14 @@ const CrashReport=(()=>{
       rect(L+5,31,3,18,white);rect(L+16,31,3,18,white);
       for(let i=0;i<18;i++)rect(L+3+i,43-Math.min(8,Math.max(0,i-4)),1.2,3.5,'#83d6df');
       text(L+33,39,'Houston Traffic Crash Dashboard',11,true);
-      text(L+33,51,'Pharis Fellowship  /  University of Houston',8,false,muted);
+      text(L+33,51,'Pharis Fellowship · University of Houston',8,false,muted);
       text(R,39,label.toUpperCase(),9,true,blue,'right');
       text(R,51,d.stamp,8,false,muted,'right');
       rect(L,62,wide,1.2,ink);
     }
     function heading(title){
       text(L,92,title,22,true,ink,'left',wide);
-      text(L,110,d.place+'   /   '+d.filters,9,false,muted,'left',wide);
+      text(L,110,d.place+'   ·   '+d.filters,9,false,muted,'left',wide);
     }
     function key(y){
       const w=length(first,8,false)+length(second,8,false)+34;
@@ -218,8 +218,8 @@ const CrashReport=(()=>{
     }
     pages.forEach((page,i)=>{
       p=page;rule(747);
-      text(L,761,'TxDOT CRIS   /   FHWA-SA-25-021   /   2023 ACS   /   Independent research, Pharis Fellowship',8,false,muted);
-      text(R,761,(i+1)+'  /  '+pages.length,9,true,ink,'right');
+      text(L,761,'TxDOT CRIS   ·   FHWA-SA-25-021   ·   2023 ACS   ·   Independent research, Pharis Fellowship',8,false,muted);
+      text(R,761,(i+1)+' of '+pages.length,9,true,ink,'right');
       text(L,775,'Open filtered dashboard',8.4,true,blue);
       text(L+118,775,'Data and methods',8.4,true,blue);
       const base=d.url.split(/[?#]/)[0];
