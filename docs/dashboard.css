@@ -272,7 +272,11 @@ body:has(#filters[open]),body:has(#rcfg[open]) {overflow:hidden}
 .method-copy {font-size:1.08rem;line-height:1.55;min-width:0}
 .method-copy h1 {margin:16px 0 22px}
 .method-copy p,.edition p {color:var(--muted)}
-.method-copy .intro {font-size:1.18rem;border-bottom:var(--rule);padding-bottom:26px}
+.method-copy .intro {font-size:1.18rem}
+.topics {display:flex;flex-wrap:wrap;gap:4px 20px;margin:20px 0;padding:13px 0;border-block:var(--rule)}
+.topics a {display:flex;align-items:center;min-height:36px;font-size:.96rem;font-weight:650;color:var(--act);text-underline-offset:4px}
+.topics a[aria-current] {text-decoration-thickness:3px}
+#method-page [id^="methods-"] {scroll-margin-top:24px}
 .method-copy h2 {font-size:1.6rem;margin:29px 0 12px}
 .example-head {margin:38px 0 12px;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .example-head a {font-size:1.25rem;font-weight:700}

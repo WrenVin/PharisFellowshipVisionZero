@@ -45,6 +45,7 @@ const Dashboard = (() => {
     }finally{fitting=false;}
   }
   const firstPage=location.hash.slice(1);
+  const topics=new Map(all('#method-page [id^="methods-"]').map(el=>[el.id,el]));
   const routes=['map','rankings','trends','methods'];
   const needsPanels=()=>page==='trends'||page==='rankings';
   function dateBounds(){
@@ -66,7 +67,10 @@ const Dashboard = (() => {
   const pct=(n,d)=>d?Math.round(100*n/d):0;
   const count=(n,one,many=one+'s')=>fmt(n)+' '+(n===1?one:many);
   function route(next,write=true){
+    const topic=topics.get(next);
+    if(topic) next='methods';
     if(!routes.includes(next)) next='map';
+    const destination=topic?.id || next;
     if(next==='methods' && page!=='methods'){
       const back=$('return-view');
       back.href='#'+page;back.dataset.page=page;
@@ -86,18 +90,25 @@ const Dashboard = (() => {
     $('panel-loading').hidden=!needsPanels() || readyForInput;
     document.querySelector('.below').hidden=!needsPanels() || !readyForInput;
     all('a[data-page]').forEach(a=>{
-      if(a.dataset.page===page) a.setAttribute('aria-current','page');
+      if(a.dataset.page===topic?.id) a.setAttribute('aria-current','location');
+      else if(a.dataset.page===page) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    if(write && (location.hash.slice(1)||'map')!==page){
-      history.pushState(null,'',location.pathname+location.search+(page==='map'?'':'#'+page));
+    if(write && (location.hash.slice(1)||'map')!==destination){
+      history.pushState(null,'',location.pathname+location.search+(page==='map'?'':'#'+destination));
     }
     if(readyForInput){
       if(needsPanels()){ sectionHeading();flushPanels(page); }
       if(page==='map') restorePosition();
       syncURL();
     }
-    window.scrollTo(0,0);
+    if(topic){
+      if(topic.matches('summary')) topic.parentElement.open=true;
+      else topic.tabIndex=-1;
+      if(topic.id==='methods-changes') $('changes').querySelector('details').open=true;
+      topic.focus({preventScroll:true});
+      topic.scrollIntoView({block:'start'});
+    }else window.scrollTo(0,0);
   }
   function openMap(){ if(page!=='map') route('map'); }
   function fit(){
@@ -577,7 +588,7 @@ const Dashboard = (() => {
     adapt();widthQuery.addEventListener('change',adapt);
     let timer;
     window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(readyForInput&&page==='map')restorePosition();},200);});
-    if(routes.includes(firstPage)) route(firstPage,false);
+    if(routes.includes(firstPage)||topics.has(firstPage)) route(firstPage,false);
   }
   function setupCitations(generated,edition){
     const url=new URL(location.href);
@@ -633,6 +644,7 @@ const Dashboard = (() => {
       edition=new Date(vz.generated+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
       $('release').textContent=edition+' edition';
       setupCitations(vz.generated,edition);
+      $('coverage-period').textContent='The '+edition+' edition covers '+fullSpan().replace(' to ',' through ')+'.';
       $('data-asof').textContent='TxDOT crash records (CRIS), compiled '+edition;
     }
     if(fullSpan()){

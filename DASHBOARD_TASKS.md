@@ -17,7 +17,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 02. Publish a dashboard-specific field guide and a downloadable dictionary for CSV and GeoJSON.
 - [x] 03. Add edition citations in APA style and BibTeX.
 - [x] 04. Publish a release and correction history with a way to report data issues.
-- [ ] 05. Make methodology topics directly linkable and explain coverage, reporting lag and incomplete periods.
+- [x] 05. Make methodology topics directly linkable and explain coverage, reporting lag and incomplete periods.
 - [ ] 06. Retain existing fellowship and university credits. Personal biography deferred until the public byline is approved.
 - [ ] 07. Add readable links for streets and council districts while preserving legacy URLs.
 - [x] 08. Keep the current GitHub Pages address, as requested. No domain change planned.

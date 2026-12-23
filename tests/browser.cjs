@@ -111,6 +111,17 @@ async function main(){
     await page.waitForSelector('#fbmodal[open]');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#report-issue:focus');
+    await page.locator('.topics a[href="#methods-dates"]').click();
+    await page.waitForSelector('#methods-dates:focus');
+    assert.match(page.url(),/roads=freeways.*#methods-dates$/);
+    assert.match(await page.locator('#coverage-period').innerText(),/September 2026/);
+    await page.goBack();
+    assert.equal(new URL(page.url()).hash,'#methods');
+    await load('?mode=ped#methods-sources');
+    await page.waitForSelector('details[open] #methods-sources');
+    await page.locator('#return-view').click();
+    assert.equal(new URL(page.url()).searchParams.get('mode'),'ped');
+    assert.equal(new URL(page.url()).hash,'');
     unavailable=true;
     await page.goto(app+'?y=2025');
     await page.waitForSelector('#reload-link');

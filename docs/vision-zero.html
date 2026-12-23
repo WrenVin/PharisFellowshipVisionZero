@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash4">
+<link rel="stylesheet" href="dashboard.css?v=dash5">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -582,9 +582,22 @@
       <a id="return-view" href="#map" data-page="map"><i data-icon="back"></i><span>Back to map</span></a>
       <div class="eyebrow">Data &amp; methods</div><h1>How traffic injuries are counted</h1>
       <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
-      <section class="coverage-check" aria-labelledby="coverage-title">
+      <nav class="topics" aria-label="Methodology topics">
+        <a href="#methods-dates" data-page="methods-dates">Reporting dates</a>
+        <a href="#methods-locations" data-page="methods-locations">Location matching</a>
+        <a href="#methods-rankings" data-page="methods-rankings">Street rankings</a>
+        <a href="#methods-changes" data-page="methods-changes">Corrections</a>
+        <a href="#methods-notes" data-page="methods-notes">Technical notes</a>
+        <a href="#methods-sources" data-page="methods-sources">Data sources</a>
+        <a href="#methods-cite" data-page="methods-cite">Citations</a>
+      </nav>
+      <h2 id="methods-dates">How current are the counts?</h2>
+      <p id="coverage-period">The October 2026 edition covers January 2016 through September 2026.</p>
+      <p>The cutoff is the last calendar month for which the crash file reaches the final day. Reports can arrive late or change after review, so counts can change in later editions. The file does not establish a fixed reporting delay.</p>
+      <p>Months beyond the cutoff have no published count. For a partial year, compare the same months in earlier years. For example, compare January through September of one year with January through September of another.</p>
+      <section class="coverage-check" aria-labelledby="methods-locations">
         <div class="eyebrow">Location matching in the October 2026 edition</div>
-        <h2 id="coverage-title">Which injuries can be mapped to a road?</h2>
+        <h2 id="methods-locations">Which injuries can be mapped to a road?</h2>
         <p>Of the 11,688 people killed or seriously injured on Houston surface streets, <strong>11,447</strong> were in crashes matched to a block or intersection. The remaining <strong>241</strong> count in the city total and appear in the crash point view. They have no assigned street for ranking.</p>
         <div class="location-bar" aria-hidden="true"><i></i><i></i><i></i></div>
         <ul class="location-key">
@@ -611,7 +624,7 @@
           <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/tests/SPATIAL.md">Read the full spatial audit</a>
         </details>
       </section>
-      <h2>What do the street rankings measure?</h2>
+      <h2 id="methods-rankings">What do the street rankings measure?</h2>
       <p>Street rankings and profiles count people killed or seriously injured along the entire street, including all approaches at its intersections. With All crashes selected, they count crashes instead. A crash at Westheimer Road and Hayes Road appears in both street totals and in the separate intersection ranking. Citywide and area totals count each person or crash once, so adding street totals will overcount.</p>
       <div class="example-head"><a href="vision-zero.html?street=Westheimer%20Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
       <table class="example"><caption class="sr-only">Westheimer Road, October 2026 edition. All travel modes on surface streets.</caption><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead>
@@ -619,8 +632,8 @@
       <p class="example-note">Worked example from the October 2026 edition, all travel modes and surface streets only. Dashboard filters do not change this example.</p>
       <h2>Do the rankings measure risk per trip?</h2>
       <p>No. A longer or busier street can have more injuries because more people travel on it. These counts show where people were hurt. Estimating risk per trip also requires knowing how many trips people made.</p>
-      <section id="changes" aria-labelledby="changes-heading">
-        <h2 id="changes-heading">Updates and corrections</h2>
+      <section id="changes" aria-labelledby="methods-changes">
+        <h2 id="methods-changes">Updates and corrections</h2>
         <p>These changes affect how the dashboard displays and counts records. The underlying crash data were last compiled on October 31, 2026.</p>
         <details>
           <summary>Release history</summary>
@@ -652,23 +665,23 @@
           <button type="button" id="report-issue" aria-controls="fbmodal" aria-haspopup="dialog">Open feedback form</button>
         </div>
       </section>
-      <h2>Technical notes and sources</h2>
-            <details><summary>What's shown</summary>
+      <h2 id="methods-notes">Technical notes and sources</h2>
+            <details><summary id="methods-scope">What's shown</summary>
         <p>Traffic deaths and serious injuries on <span class="lbl">surface streets in the City of Houston</span>, 2016 to 2025 and part of 2026, from TxDOT's public crash records (CRIS). The map covers the City's <span class="lbl">full-purpose area</span>. Limited-purpose annexation areas are not included.</p>
       </details>
-      <details><summary>Which roads</summary>
+      <details><summary id="methods-roads">Which roads</summary>
         <p><span class="lbl">Roads included</span> sets which roads every number covers: Streets (city streets, including state-owned arterials; the default), +Frontage (adds freeway frontage roads), or +Freeways (adds freeway and toll-road main lanes and ramps). Frontage roads are TxDOT-owned streets with driveways, bus stops and people walking; crashes police record on a frontage road are counted there. It <span class="lbl">keeps major streets whoever owns them</span>, including state roads such as S Main (US-90A), SH 6 and Westheimer (FM 1093). Austin's Vision Zero dashboard and the City's High Injury Network do the same.</p>
         <p>With <span class="lbl">+Freeways</span>, crashes on freeway and toll-road main lanes and ramps are added. They are added to every total and chart. On the map each freeway is split into sections between ramps, one per direction, and each ramp is its own piece; a crash is placed at the milepost on its crash report (TxDOT DFO on its highway) and on the section going its direction; without a milepost, on the section of its own highway within 250 ft, else the nearest one. Ramps between two freeways count together as one interchange; other ramps count together by exit. Toll roads are run by the county toll authority, so they count only under Road owner: All. Crashes in parking lots and on private property are never included.</p>
       </details>
-      <details><summary>Road ownership</summary>
+      <details><summary id="methods-ownership">Road ownership</summary>
         <p>Ownership uses TxDOT’s roadway inventory. Unassigned crashes and toll roads appear only under All owners. A street counts as TxDOT-owned only where it runs <span class="lbl">along</span> a state road. A city street that crosses over a freeway stays city-owned.</p>
       </details>
-      <details><summary>How crashes map to streets</summary>
+      <details><summary id="methods-matching">How crashes map to streets</summary>
         <p>Totals include records without a matched road. Block and intersection rankings require a mapped location, and geographic filters check both the crash point and the location midpoint for those rankings.</p>
         <p>A crash inside an <span class="lbl">intersection</span> counts for that intersection. Each intersection covers the area where its streets cross, reaching <span class="lbl">75 ft</span> down each local street or collector and <span class="lbl">125 ft</span> down each arterial or frontage road, stopping halfway when the next intersection is closer. This follows the method Vision Zero Austin uses. The distances come from Houston crash reports: police stop recording crashes as intersection crashes about 50 to 75 ft from the crossing, and arterial crossings are wider. On the map, at city-wide zoom only the top fifth of intersections by count in the current view are drawn, so streets stay readable; zoomed out they are dots, and from zoom 15 each intersection is drawn as its area and each block as a band that stops at the intersections' edges.</p>
         <p>For other surface and frontage crashes, the matching process looks for an eligible block within 200 feet. A divided road can be shown by one representative line farther away. Some records remain unmatched. Street totals combine assigned blocks with the intersections along the street.</p>
       </details>
-      <details><summary>Definitions</summary>
+      <details><summary id="methods-definitions">Definitions</summary>
         <p><span class="lbl">Killed or seriously injured</span> = the K and A levels on the KABCO injury scale. <span class="lbl">Counts are of people</span>: a crash that kills two people counts as two. Travel mode, age and sex describe each person, so "walking" means people who were walking. With <span class="lbl">All crashes</span> selected, walking and biking indicate involvement and may overlap. Driving or riding covers crashes involving neither. Each crash counts once in the total. With age or sex selected, a single killed or seriously injured person must match those filters and the chosen mode.</p>
         <p><span class="lbl">Years of life lost</span> = years before age 75, added up for everyone killed (the CDC method), using each person's age from the crash report. A death must match the selected person filters for its crash to qualify. The source provides years lost for the whole crash, including any other deaths in that crash.</p>
         <p><span class="lbl">Age and sex</span> = from the crash report for each person killed or seriously injured. As a filter, they keep crashes where at least one person in that group was killed or seriously injured.</p>
@@ -677,15 +690,15 @@
         <p><span class="lbl">Rate by neighborhood income</span> = people killed or seriously injured in crashes in the block groups at each income level, divided by the people who live in those block groups, per 100,000 residents per year. Population is from the 2023 American Community Survey. Block groups that cross the city line count only the share of residents inside it, by land area.</p>
         <p><span class="lbl">Neighborhood income</span> = median household income of the Census block group where the crash happened.</p>
       </details>
-      <details><summary>Counts, not rates</summary>
+      <details><summary id="methods-rates">Counts, not rates</summary>
         <p>Streets are ranked and shaded by the <span class="lbl">number</span> of people killed or seriously injured. The City's High Injury Network is built the same way. The counts are <span class="lbl">not</span> adjusted for traffic volume, because most local streets have no traffic counts. On busier streets that do have counts, the results are about the same after adjusting for traffic.</p>
       </details>
-      <details><summary>Crash costs</summary>
+      <details><summary id="methods-costs">Crash costs</summary>
         <p>Each person hurt in a crash is given the <span class="lbl">FHWA per-person cost</span> for their injury level (FHWA-SA-25-021, 2024 dollars). <span class="lbl">Economic cost</span> covers medical care, lost work, property damage, and emergency, legal and insurance costs. Victims, insurers, employers and government all pay part of it.</p>
         <p>The <span class="lbl">comprehensive</span> cost also puts a dollar value on lost quality and length of life. It overlaps with years of life lost, so the two should not be added together.</p>
         <p>Costs include all people in matching crashes, including those outside the selected demographic group. The people measure includes only crashes with a matching death or serious injury. Injuries with no recorded severity have no cost, and some crashes are never reported, so these figures are a <span class="lbl">minimum</span>. Costs are national averages.</p>
       </details>
-      <details><summary>Data sources</summary>
+      <details><summary id="methods-sources">Data sources</summary>
         <p>All data is public.</p>
         <p><span class="lbl">Crashes</span>: TxDOT Crash Records Information System (CRIS), public extracts, 2016&ndash;2025 plus partial 2026. <a href="https://www.txdot.gov/data-maps/crash-reports-records.html" target="_blank" rel="noopener">txdot.gov</a>, <a href="https://cris.txdot.gov/" target="_blank" rel="noopener">cris.txdot.gov</a></p>
         <p><span class="lbl">Street network &amp; sidewalks</span>: OpenStreetMap. <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">openstreetmap.org</a></p>
@@ -711,8 +724,8 @@
       <a href="dashboard-fields.csv" download>Download field dictionary (CSV)</a>
       <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md">Read the dashboard field guide</a>
       <a href="https://github.com/WrenVin/PharisFellowshipVisionZero">View the source code</a>
-      <section class="references" aria-labelledby="citation-heading">
-        <h2 id="citation-heading">Cite this edition</h2>
+      <section class="references" aria-labelledby="methods-cite">
+        <h2 id="methods-cite">Cite this edition</h2>
         <p id="citation-loading">Checking the edition date…</p>
         <div id="citation-controls" hidden>
           <div class="ref-options" role="group" aria-label="Citation format">
@@ -868,7 +881,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=clean1"></script>
-<script src="dashboard-ui.js?v=dash3"></script>
+<script src="dashboard-ui.js?v=dash5"></script>
 <script src="dashboard-trends.js?v=clean1"></script>
 <script src="dashboard-rankings.js?v=clean1"></script>
 <script src="dashboard-report.js?v=clean1"></script>
