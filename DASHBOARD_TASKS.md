@@ -50,7 +50,7 @@
 
 ## Engineering and verification
 
-- [ ] 25. Require passing checks before all production deployments. Branch protection for direct pushes to main remains pending.
+- [x] 25. Require six passing GitHub Actions checks before updating main. The active [repository rule](https://github.com/WrenVin/PharisFellowshipVisionZero/rules/30366149) has no bypass entries.
   - [x] Validate each candidate on dashboard-verified and promote only the tested commit. See [release checks](tests/DASHBOARD.md#release-checks).
 - [x] 26. Extend browser tests to Firefox and WebKit and document physical phone and tablet testing separately.
 - [x] 27. Add repeatable visual regression checks across supported sizes.
