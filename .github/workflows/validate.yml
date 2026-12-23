@@ -1,21 +1,14 @@
 name: Validate dashboard and data
 
-# Test proposed releases on dashboard-verified before promoting to main.
-# GitHub Pages also publishes direct changes to main independently of CI.
-
+# Required checks must run even when a change only touches documentation.
+# A path-filtered workflow can leave a required status pending indefinitely.
 on:
-  push:
-    paths:
-      - "docs/**"
-      - "tests/**"
-      - "scripts/publish-dashboard.cjs"
-      - ".github/workflows/validate.yml"
-  pull_request:
-    paths:
-      - "docs/**"
-      - "tests/**"
-      - "scripts/publish-dashboard.cjs"
-  workflow_dispatch: {}   # allow manual runs from the Actions tab
+  push: {}
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
 
 jobs:
   validate:

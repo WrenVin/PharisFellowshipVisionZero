@@ -44,7 +44,7 @@ node scripts/publish-dashboard.cjs "$SHA" --publish
 
 The first command only checks readiness. The second repeats those checks and fast-forwards main to the same SHA. A different branch head, missing checks, skipped or failed jobs, and divergent history block release. Inspect the Pages deployment for that SHA before announcing the update. Run `node tests/publish.test.cjs` for offline rejection and dry-run tests.
 
-Direct pushes to main can bypass this command. Repository-wide enforcement needs an active GitHub branch rule on main requiring the validate, geography, browser, firefox, webkit and visual checks from GitHub Actions, including for administrators. Verify those checks run for each protected update before enabling that rule. No branch settings are changed by this command.
+Direct pushes to main can bypass this command. Repository-wide enforcement needs an active GitHub branch rule on main requiring the validate, geography, browser, firefox, webkit and visual checks from GitHub Actions, including for administrators. The validation workflow runs on all pushes and pull requests, including documentation changes, so file filters cannot leave required statuses pending. No branch settings are changed by this command.
 
 ## Physical device verification
 
