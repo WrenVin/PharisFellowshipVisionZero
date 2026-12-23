@@ -12,6 +12,8 @@ function part(start,end,text=html){
 }
 for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
 for(const file of fs.readdirSync(docs).filter(f=>/^(dashboard-.*|traffic-map)\.js$/.test(f)))new Function(read(file));
+const fields=read('dashboard-fields.csv').trim().split('\n').slice(1).map(line=>line.split(',')[0]);
+assert(html.includes('href="dashboard-fields.csv" download'));
 // Keep punctuation out of label dividers across the UI and printed report.
 for(const name of fs.readdirSync(docs).filter(f=>/^(vision-zero\.html|dashboard\.css|dashboard-.*\.js|traffic-map\.js)$/.test(f))){
   assert.doesNotMatch(read(name),/[\u00b7\u2022\u22c5\u2219]|&(?:middot|bull|#183|#xB7);|&nbsp;\/|>\/</i,name);
@@ -158,7 +160,8 @@ async function exercise(assert,read,real,query){
   setDateRange(2016*12,lastDataMonth());
   layers.get('0').feature.properties.name='=A,"B"';
   const groups=Downloads.aggregate(chartRows());
-  const csv=await Downloads.encode(groups,'csv',{edition:'test'}).text();
+  const csv=await Downloads.encode(groups,'csv',{through:DATA_END,edition:'test',source:'TxDOT CRIS',view:'https://example.org/'}).text();
+  assert.deepEqual(csv.split('\r\n')[0].split(','),fields.slice(0,-1));
   assert(csv.includes('"\'=A,""B"""'));assert.equal(csv.trim().split('\r\n').length,5);
   const json=JSON.parse(await Downloads.encode(groups,'geojson',{edition:'test'}).text());
   assert.equal(json.type,'FeatureCollection');assert.equal(json.features.length,4);
@@ -166,7 +169,7 @@ async function exercise(assert,read,real,query){
   assert.deepEqual(json.features[0].geometry.coordinates[0],[-95,29]);
   console.log('Passed links, dates, crossings, owner, demographics, modes, costs, PDF series and exports');
 }
-const run=new Function('return '+exercise.toString().replace('  let DATA_END',()=>production+'\n  let DATA_END'))();
+const run=new Function('fields','return '+exercise.toString().replace('  let DATA_END',()=>production+'\n  let DATA_END'))(fields);
 (async()=>{
   await run(assert,read,false,query);
   if(!process.argv.includes('--fixtures-only'))await run(assert,read,true,query);

@@ -1,0 +1,15 @@
+field,data_type,scope,definition
+segment_id,text,Location,Published location ID. Empty when the crash has no road match. Use with edition.
+location,text,Location,Name or section label. Names alone are not unique.
+type,category,Location,"block, intersection, freeway (including ramps and toll sections), or unassigned."
+measure,category,Location,"people for deaths and serious injuries, or crashes for reported collisions."
+total,integer,Location,Sum this field across rows to reproduce the selected dashboard total.
+crashes,integer,Location,"Number of matching crashes, counting each once regardless of people affected."
+killed,integer,Location,People killed who match the selected person filters.
+seriously_injured,integer,Location,People seriously injured who match the selected person filters.
+serious_or_fatal_crashes,integer,Location,Matching crashes with any death or serious injury. One crash can involve multiple people.
+through,date,Edition,"Final complete day of dashboard coverage (YYYY-MM-DD), independent of date filters."
+edition,date,Edition,Date the source files were compiled (YYYY-MM-DD).
+source,text,Edition,TxDOT Crash Records Information System (CRIS).
+view,URL,Edition,Opens the selection against the currently published edition. Retain your file to preserve its values.
+geometry,GeoJSON geometry,GeoJSON feature only,"LineString for road sections, Polygon for intersections, null for unassigned. WGS 84 longitude then latitude."

@@ -667,7 +667,7 @@
         <p><span class="lbl">Schools</span>: Texas Education Agency school directory (public district and charter campuses), via City of Houston GIS. <span class="lbl">Parks</span>: City of Houston Parks and Recreation, via City of Houston GIS.</p>
         <p><span class="lbl">Census tracts</span>: U.S. Census Bureau TIGERweb (2020 tracts). <a href="https://tigerweb.geo.census.gov/" target="_blank" rel="noopener">tigerweb.geo.census.gov</a></p>
         <p><span class="lbl">Visits</span>: this site counts page visits with GoatCounter, which uses no cookies and collects no personal information.</p>
-        <p>Layer names, dates and methods are listed in the project <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/CODEBOOK.md" target="_blank" rel="noopener">CODEBOOK on GitHub</a>.</p>
+        <p>The download fields and counting rules appear in the <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md" target="_blank" rel="noopener">dashboard field guide</a>.</p>
       </details>
     </div>
     <aside class="edition">
@@ -675,7 +675,10 @@
       <dl><dt>First month</dt><dd id="start-month">January 2016</dd><dt>Last month</dt><dd id="end-month">September 2026</dd><dt>Geography</dt><dd>Houston city limits*</dd><dt>Default roads</dt><dd>Surface streets</dd></dl>
       <p>* The analysis covers the City’s full-purpose area. The default view excludes frontage roads, freeways and ramps.</p>
       <h2>About this research</h2><p>This independent Pharis Fellowship project at the University of Houston uses public records. This is not an official City of Houston website. Figures are estimates and may differ from official City counts.</p>
-      <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/CODEBOOK.md">Read the data dictionary</a>
+      <h2>Using the downloads</h2>
+      <p>Each row describes a location. Sum <b>total</b> for the dashboard count. CSV repeats the source and filters on each row. GeoJSON stores them once for the collection.</p>
+      <a href="dashboard-fields.csv" download>Download field dictionary (CSV)</a>
+      <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md">Read the dashboard field guide</a>
       <a href="https://github.com/WrenVin/PharisFellowshipVisionZero">View the source code</a>
       <button id="cite" class="bordered"><i data-icon="share"></i>Copy citation for this edition</button>
       <textarea id="citation" aria-label="Dashboard citation" hidden readonly rows="6"></textarea>
@@ -691,6 +694,7 @@
   <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
   <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features (WGS 84)</span></button>
   <p id="download-status" role="status"></p>
+  <p><a href="dashboard-fields.csv" download>Field definitions (CSV)</a></p>
   <small>Source: TxDOT CRIS<br><span id="download-edition"></span></small>
 </dialog>
 <footer class="credits">
