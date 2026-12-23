@@ -299,7 +299,7 @@ async function main(){
     await page.waitForSelector('#travel-pop');
     await page.keyboard.press('Escape');
     await page.locator('#search').fill('Distrito C');
-    await page.waitForSelector('#match-0:text("Distrito C")');
+    await page.waitForSelector('#match-0 span:text-is("Distrito C")');
     await page.locator('#search').press('Enter');
     await page.waitForURL(/council-district=C/);
     await page.locator('a[data-page=rankings]').first().click();
