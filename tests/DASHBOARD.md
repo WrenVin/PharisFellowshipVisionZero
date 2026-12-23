@@ -44,7 +44,7 @@ node scripts/publish-dashboard.cjs "$SHA" --publish
 
 The first command only checks readiness. The second repeats those checks and fast-forwards main to the same SHA. A different branch head, missing checks, skipped or failed jobs, and divergent history block release. Inspect the Pages deployment for that SHA before announcing the update. Run `node tests/publish.test.cjs` for offline rejection and dry-run tests.
 
-Direct pushes to main can bypass this command. Repository-wide enforcement needs an active GitHub branch rule on main requiring the validate, geography, browser, firefox and webkit checks from GitHub Actions, including for administrators. Verify those checks run for each protected update before enabling that rule. No branch settings are changed by this command.
+Direct pushes to main can bypass this command. Repository-wide enforcement needs an active GitHub branch rule on main requiring the validate, geography, browser, firefox, webkit and visual checks from GitHub Actions, including for administrators. Verify those checks run for each protected update before enabling that rule. No branch settings are changed by this command.
 
 ## Physical device verification
 
@@ -62,3 +62,11 @@ These tests require actual devices. Emulated sizes and Linux browser results do 
 3. Reset all filters. Select walking, daylight and 2025. Check the same 88 people in map, rankings and trends for citywide surface streets. Verify the first filter causes no sudden jump.
 4. Share the result, open the link in a fresh tab and change languages. Inspect CSV, GeoJSON and PDF in the device's native file viewer.
 5. Check focus order, spoken names and status messages using VoiceOver or TalkBack. Repeat with large system text, reduced motion and split view on tablets.
+
+## Visual regression testing
+
+The visual job renders the reviewed reference and candidate with the same installed Chrome version, local Leaflet assets and current data. It blocks remote fonts, analytics and tiles, disables motion and captures the top viewport at widths 320, 390, 768, 820, 1024 and 1366. The map, filtered trends, rankings, Spanish methods and overview each get six comparisons. It checks rendered pixels independently of the layout overflow and accessibility tests.
+
+For local use, check out the reference SHA from the validation workflow under `visual-reference` at the repository root. Install the visual job dependencies and run `node tests/visual.cjs`. The per-pixel color tolerance is 0.12. A difference above 0.2% of viewport pixels fails the job. Inspect reference, candidate and difference PNGs in the visual-differences artifact within seven days. Small isolated differences may fall under the threshold. Scroll and check interactive states separately.
+
+For an intentional design update, inspect the differences first. After review, pin the visual job's reference to the full SHA of the reviewed candidate and rerun checks. Never automatically regenerate the reference after a failure. For an edition change, review the annual findings and other static content alongside the updated files.

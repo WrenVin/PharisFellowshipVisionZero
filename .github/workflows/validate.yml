@@ -91,3 +91,38 @@ jobs:
           python -m pip install --only-binary=:all: shapely==2.1.2 pyproj==3.7.2 numpy==2.3.5
       - name: Reconcile locations, road lengths and crash assignments
         run: python -u tests/spatial_audit.py
+
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9f15c9bc0cb8518d2ee637e21762ed7576972b9f
+          path: visual-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/*.js
+            /docs/*.css
+            /docs/*.html
+            /docs/*.svg
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install screenshot comparison tools
+        run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 pngjs@7.0.0 pixelmatch@5.3.0
+      - name: Compare the dashboard with the reviewed reference
+        run: node tests/visual.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-differences
+          path: visual-results/
+          if-no-files-found: ignore
+          retention-days: 7
