@@ -64,3 +64,7 @@
 - [x] 32. Remove left selection stripes in Trends, breakdown charts and Rankings.
 - [x] 33. Organize the citywide repository and verify documentation links and edition totals in CI.
 - [x] 34. Reconcile the location audit with individual records and test both coverage tables.
+
+## Planned improvements
+
+- [ ] 35. Redesign the Whole streets map so high-count corridors stand out. The current 15+ category groups much of downtown in one color. Compare thresholds based on the distribution of whole-street totals with a separate per-mile view. Keep the legend clear, show the exact counts on selection and check the result across zoom levels and filter combinations.
