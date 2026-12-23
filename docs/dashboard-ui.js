@@ -158,7 +158,7 @@ const Dashboard = (() => {
       const tx=blocks.filter(p=>p.on_txdot).length;
       data.meta=[(blocks.reduce((sum,p)=>sum+(p.length_ft||0),0)/5280).toFixed(2)+' miles',
         count(blocks.length,blocks[0]?._fwy?'section':'block'),count(props.length-blocks.length,'intersection'),
-        tx&&tx<blocks.length?'City and TxDOT':tx?'TxDOT':blocks[0]?.road_class==='Toll road'?'Toll road':'City of Houston'].join('   ·   ');
+        tx&&tx<blocks.length?'City and TxDOT':tx?'TxDOT':blocks[0]?.road_class==='Toll road'?'Toll road':'City of Houston'].join(', ');
     }
     return data;
   }
@@ -195,8 +195,8 @@ const Dashboard = (() => {
   }
   function profile(d){
     const type=selStreet?'Street':selSeg._ix?'Intersection':'Block';
-    const meta=d.meta||[selSeg.road_class,selSeg.on_txdot?'TxDOT':'Houston',selSeg.on_hin?'High Injury Network':''].filter(Boolean).join('   ·   ');
-    return '<div class="place"><div class="crumb"><button id="back-area">'+esc(areaName()||'Houston')+'</button><span aria-hidden="true">·</span>'+type+' profile</div><h1>'+esc(scopeName())+'</h1><p>'+esc(meta)+'</p></div>'+
+    const meta=d.meta||[selSeg.road_class,selSeg.on_txdot?'TxDOT':'Houston',selSeg.on_hin?'High Injury Network':''].filter(Boolean).join(', ');
+    return '<div class="place"><div class="crumb"><button id="back-area">Back to '+esc(areaName()||'Houston')+'</button> <span>'+type+' profile</span></div><h1>'+esc(scopeName())+'</h1><p>'+esc(meta)+'</p></div>'+
       '<div class="numbers">'+stat(d.total,sev==='all'?'Reported crashes':'Killed or seriously injured')+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>';
   }
   function breakdown(d){
@@ -275,9 +275,9 @@ const Dashboard = (() => {
         bins+=key(color,high===Infinity?fmt(low)+'+':high===low?fmt(low):fmt(low)+' to '+fmt(high));
         low=high+1;
       });
-      if(!corr && map.getZoom()<IX_ALL_ZOOM && _ixDotMin>1) note+=' · Intersections '+_ixDotMin+'+ at this zoom';
+      if(!corr && map.getZoom()<IX_ALL_ZOOM && _ixDotMin>1) note+='. Intersections '+_ixDotMin+'+ at this zoom';
     }
-    if(fwyOn&&!points&&!selected)note+=' · Freeways by section';
+    if(fwyOn&&!points&&!selected)note+='. Freeways by section';
     if($('hin-shortcut')) $('hin-shortcut').checked=$('hin').checked;
     for(const [id,color,name] of [['hin',HINCOLOR,'High Injury Network'],['schools',SCHOOL_C,'Schools'],['parks',PARK_C,'Parks']]){
       if($(id).checked) bins+=key(color,name);
@@ -300,7 +300,7 @@ const Dashboard = (() => {
       const name=ix2streets[id].filter(n=>n!==selStreet).join(' & ')||ixProps[id].name;
       const val=sev==='all'?count(v,'crash','crashes'):count(v,'person','people');
       const icon=L.divIcon({className:'crossing '+(above?'above':'under'),iconSize:[14,14],iconAnchor:[7,7],html:'<span><b>'+esc(name)+'</b>'+val+'</span>'});
-      L.marker(pos,{icon,title:name+' · '+val,keyboard:true}).addTo(group).on('click',()=>selectSegById(id));
+      L.marker(pos,{icon,title:name+', '+val,keyboard:true}).addTo(group).on('click',()=>selectSegById(id));
       used.push(rect);if(used.length===(size.x<600?1:2))break;
     }
   }
@@ -593,7 +593,7 @@ const Dashboard = (() => {
     if(vz.generated){
       edition=new Date(vz.generated+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
       $('release').textContent=edition+' edition';
-      $('data-asof').textContent='TxDOT crash records (CRIS)   ·   Compiled '+edition;
+      $('data-asof').textContent='TxDOT crash records (CRIS), compiled '+edition;
     }
     if(fullSpan()){
       [$('start-month').textContent,$('end-month').textContent]=fullSpan().split(' to ');

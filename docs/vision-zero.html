@@ -262,7 +262,7 @@
   <div class="topline">
     <a class="identity" href="#map" data-page="map">
       <img src="houston-mark.svg" width="52" height="52" alt="">
-      <span>Houston Traffic Crash Dashboard<small>Independent research · Pharis Fellowship, University of Houston</small></span>
+      <span>Houston Traffic Crash Dashboard<small>Pharis Fellowship, University of Houston</small></span>
     </a>
     <button id="options" aria-label="Dashboard menu" aria-controls="actions" aria-expanded="false"><i data-icon="menu"></i></button>
     <div id="actions">
@@ -585,7 +585,7 @@
       <div class="eyebrow">Data &amp; methods</div><h1>How we count traffic injuries</h1>
       <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
       <section class="coverage-check" aria-labelledby="coverage-title">
-        <div class="eyebrow">Location matching · October 2026 edition</div>
+        <div class="eyebrow">Location matching in the October 2026 edition</div>
         <h2 id="coverage-title">Which injuries can be mapped to a road?</h2>
         <p>Of the 11,688 people killed or seriously injured on Houston surface streets, <strong>11,447</strong> were in crashes matched to a block or intersection. The remaining <strong>241</strong> count in the city total and appear in the crash point view. They have no assigned street for ranking.</p>
         <div class="location-bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -594,7 +594,7 @@
           <li><b>3,474</b> On blocks</li>
           <li><b>241</b> Unassigned</li>
         </ul>
-        <p class="example-note">January 2016 through September 2026 · All travel modes · These reference figures stay fixed when you filter.</p>
+        <p class="example-note">These figures cover all travel modes from January 2016 through September 2026. They stay fixed when you filter.</p>
         <details>
           <summary>See all road types and audit results</summary>
           <table class="example coverage-table">
@@ -689,9 +689,9 @@
   <p id="download-scope"></p>
   <p>One record per block, intersection or freeway section. Shared crossings count once. Unassigned records have no geometry. Sum the <b>total</b> column to match the dashboard.</p>
   <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
-  <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features · WGS 84</span></button>
+  <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features (WGS 84)</span></button>
   <p id="download-status" role="status"></p>
-  <small>Source · TxDOT CRIS · <span id="download-edition"></span></small>
+  <small>Source: TxDOT CRIS<br><span id="download-edition"></span></small>
 </dialog>
 <footer class="credits">
   <strong id="data-asof">TxDOT crash records (CRIS)</strong>
@@ -807,7 +807,7 @@
       </div>
     </div>
     <div class="rc-foot">
-      <span class="rc-note" id="rc-message" role="status">US Letter · Includes sources and methods</span>
+      <span class="rc-note" id="rc-message" role="status">US Letter with sources and methods</span>
       <button class="rc-btn" id="rcfg-cancel" type="button">Cancel</button>
       <button class="rc-btn" id="rcfg-print" type="button"><i data-icon="print"></i>Print</button>
       <button class="rc-btn rc-primary" id="rcfg-go" type="button"><i data-icon="download"></i>Download PDF</button>
@@ -817,11 +817,11 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
-<script src="dashboard-downloads.js?v=20261222"></script>
-<script src="dashboard-ui.js?v=dec22b"></script>
-<script src="dashboard-trends.js?v=20261222"></script>
-<script src="dashboard-rankings.js?v=20261222"></script>
-<script src="dashboard-report.js?v=dec22b"></script>
+<script src="dashboard-downloads.js?v=clean1"></script>
+<script src="dashboard-ui.js?v=clean1"></script>
+<script src="dashboard-trends.js?v=clean1"></script>
+<script src="dashboard-rankings.js?v=clean1"></script>
+<script src="dashboard-report.js?v=clean1"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
 // warm sequential ramp (low -> high). The low end is a clear orange, not a pale
@@ -1352,7 +1352,7 @@ const requiredFiles=['vz_summary.json','boundary.geojson','segments.packed.json'
   'crashes.packed.json','intersections.packed.json','districts.geojson','superneighborhoods.geojson'];
 Promise.all(requiredFiles.map(async file=>{
   const raw=await loadRecordFile(file);
-  progress('Loading Houston records · '+(++completed)+' of '+requiredFiles.length+' files');
+  progress('Loading Houston records, file '+(++completed)+' of '+requiredFiles.length);
   if(file==='crashes.packed.json')return unpackCrashes(raw);
   if(file.endsWith('.packed.json'))return unpackSegments(raw);
   return raw;
@@ -2573,7 +2573,7 @@ function reportData(cfg){
   const pct=n=>d.total?Math.round(100*n/d.total)+'%':'0%';
   const cost=fmtMoney(d.cost.econ),share=streetShare(d.concentration)?.replace('&lt;','<');
   const coverage=fwyOn?'All roads and freeways':frontOn?'Streets and frontage roads':'Surface streets only';
-  const filters=[desc.when,coverage,desc.modeTxt,...desc.extras.filter(s=>!['Freeways included','Frontage roads included','All crashes'].includes(s))].filter(Boolean).join('   ·   ');
+  const filters=[desc.when,coverage,desc.modeTxt,...desc.extras.filter(s=>!['Freeways included','Frontage roads included','All crashes'].includes(s))].filter(Boolean).join(', ');
   const metric=all?'crashes':'deaths and serious injuries';
   const place=selIds.size?scopeName():areaName()||'Houston';
   const units=all?'Reported crashes':'Killed or seriously injured';
@@ -2607,7 +2607,7 @@ function reportData(cfg){
   }
   const end=lastDataMonth(), partial=end%12!==11&&years.includes(Math.floor(end/12));
   const yearNote=partial?Math.floor(end/12)+' is partial. '+MONTHS[end%12]+' is the last complete month.':'';
-  const zones=selIds.size?[d.meta,areaName()].filter(Boolean).join(' · '):'';
+  const zones=selIds.size?[d.meta,areaName()].filter(Boolean).join(', '):'';
   const mapKey=selIds.size&&view!=='points'?'Selected location in blue':view==='points'?'Each dot marks one crash':units+(view==='corridor'?' by street':' by block or intersection');
   return {title:cfg.title,place,filters,stats,metric,all,lists,cards,yearNote,zones,mapKey,
     url:cfg.sourceURL||location.href,stamp:new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}),
@@ -2665,15 +2665,15 @@ function _rcDateNote(){
   _rcEl('rc-s-freeways').closest('label').hidden=_rcEl('rc-fwy').value!=='freeways'||_rcEl('rc-street').checked;
   _rcEl('rc-s-eq').closest('label').hidden=_rcEl('rc-street').checked;
   _rcEl('rcfg-print').disabled=_rcEl('rcfg-go').disabled=lo>hi || !!missing;
-  _rcEl('rc-message').textContent=lo>hi?'Check the date range.':missing?'Choose an area under Filters & map.':'US Letter · Includes sources and methods';
+  _rcEl('rc-message').textContent=lo>hi?'Check the date range.':missing?'Choose an area under Filters & map.':'US Letter with sources and methods';
   const name=k=>_rcEl('rc-'+k).selectedOptions[0]?.text||'';
   const region=_rcEl('rc-areatype').value?name('area'):'Houston';
-  _rcEl('rc-scope-title').textContent=(_rcEl('rc-street').checked?scopeName()+' · ':'')+region;
+  _rcEl('rc-scope-title').textContent=(_rcEl('rc-street').checked?scopeName()+', ':'')+region;
   const parts=[_rcOriginalDates===lo+'|'+hi?Dashboard.shortDate():ymStr(lo,true)+' – '+ymStr(hi,true),name('mode'),name('fwy')];
   for(const k of ['sev','month','dow','hr','age','sex','light','fac','owner']){
     if(_rcEl('rc-'+k).selectedIndex>0) parts.push(name(k));
   }
-  _rcEl('rc-scope-detail').textContent=parts.join(' · ');
+  _rcEl('rc-scope-detail').textContent=parts.join(', ');
   _rcEl('rc-area').closest('label').hidden=!_rcEl('rc-areatype').value;
   _rcEl('rc-all').textContent=reportChoices().every(c=>c.checked)?'Clear optional sections':'Select all sections';
 }

@@ -12,6 +12,10 @@ function part(start,end,text=html){
 }
 for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
 for(const file of fs.readdirSync(docs).filter(f=>/^(dashboard-.*|traffic-map)\.js$/.test(f)))new Function(read(file));
+// Keep punctuation out of label dividers across the UI and printed report.
+for(const name of fs.readdirSync(docs).filter(f=>/^(vision-zero\.html|dashboard\.css|dashboard-.*\.js|traffic-map\.js)$/.test(f))){
+  assert.doesNotMatch(read(name),/[\u00b7\u2022\u22c5\u2219]|&(?:middot|bull|#183|#xB7);|&nbsp;\/|>\/</i,name);
+}
 const ids=[...html.matchAll(/\sid="([\w-]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,'Duplicate element IDs');
 for(const id of html.matchAll(/aria-(?:controls|labelledby)="([\w-]+)"/g))assert(ids.includes(id[1]),id[1]);

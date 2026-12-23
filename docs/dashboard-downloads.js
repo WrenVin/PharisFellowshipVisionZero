@@ -54,8 +54,8 @@ const Downloads=(()=>{
       if(document.body.dataset.page==='rankings')flushPanels('rankings');
       const {total}=Dashboard.measurement();
       const desc=viewDesc();
-      $('download-scope').textContent=[scopeName(),desc.when,desc.modeTxt,...desc.extras].filter(Boolean).join(' · ')+' · '+fmt(total)+(sev==='all'?' crashes':' people killed or seriously injured');
-      $('download-edition').textContent='Through '+DATA_END+' · Compiled '+vz.generated;
+      $('download-scope').textContent=[scopeName(),desc.when,desc.modeTxt,...desc.extras].filter(Boolean).join(', ')+'. '+fmt(total)+(sev==='all'?' crashes':' people killed or seriously injured');
+      $('download-edition').textContent='Through '+DATA_END+', compiled '+vz.generated;
       status.textContent=total?'':'No matches. Adjust your filters to download data.';
       buttons.forEach(b=>b.disabled=!total);
       dialog.showModal();
@@ -78,7 +78,7 @@ const Downloads=(()=>{
         a.href=URL.createObjectURL(blob);
         document.body.append(a);a.click();a.remove();
         setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-        status.textContent=fmt(groups.size)+' locations prepared · '+format.toUpperCase();
+        status.textContent=fmt(groups.size)+(groups.size===1?' location':' locations')+' prepared as '+(format==='csv'?'CSV':'GeoJSON');
       }catch(error){
         console.error(error);
         status.textContent='Could not prepare this selection. Close and retry.';

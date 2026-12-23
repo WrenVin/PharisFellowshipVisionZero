@@ -8,7 +8,7 @@ const CrashReport=(()=>{
   const heat=['#edf4f6','#d5ebee','#acdce0','#76c4cb','#3d9faa','#147380','#06445a'];
   const fmt=n=>n.toLocaleString('en-US'), num=n=>String(Math.round(n*100)/100);
   const xml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-  const ext='€\u0000‚ƒ„…†‡ˆ‰Š‹Œ\u0000Ž\u0000\u0000‘’“”•–—˜™š›œ\u0000žŸ';
+  const ext='€\u0000‚ƒ„…†‡ˆ‰Š‹Œ\u0000Ž\u0000\u0000‘’“”\u2022–—˜™š›œ\u0000žŸ';
   function encode(text){
     return Array.from(text,c=>{
       const n=c.codePointAt(0);
@@ -64,14 +64,14 @@ const CrashReport=(()=>{
       rect(L+5,31,3,18,white);rect(L+16,31,3,18,white);
       for(let i=0;i<18;i++)rect(L+3+i,43-Math.min(8,Math.max(0,i-4)),1.2,3.5,'#83d6df');
       text(L+33,39,'Houston Traffic Crash Dashboard',11,true);
-      text(L+33,51,'Pharis Fellowship · University of Houston',8,false,muted);
+      text(L+33,51,'Pharis Fellowship, University of Houston',8,false,muted);
       text(R,39,label.toUpperCase(),9,true,blue,'right');
       text(R,51,d.stamp,8,false,muted,'right');
       rect(L,62,wide,1.2,ink);
     }
     function heading(title){
       text(L,92,title,22,true,ink,'left',wide);
-      text(L,110,d.place+'   ·   '+d.filters,9,false,muted,'left',wide);
+      text(L,110,d.place+', '+d.filters,9,false,muted,'left',wide);
     }
     function key(y){
       const w=length(first,8,false)+length(second,8,false)+34;
@@ -163,7 +163,7 @@ const CrashReport=(()=>{
         rows.forEach((r,i)=>{
           const cy=y+rowH/2,base=cy+3;
           text(L+7,base,i+1,8,false,muted);
-          const label=r.name+(r.network?'  ·  '+r.network:'')+(r.owner&&r.owner!=='City'?'  ·  '+r.owner:'');
+          const label=r.name+(r.network?', '+r.network:'')+(r.owner&&r.owner!=='City'?', '+r.owner:'');
           const chunks=lines(label,7.8,true,218);
           if(chunks.length>1){
             text(L+30,cy-1,chunks[0],7.8,true,ink,'left',218);
@@ -218,7 +218,7 @@ const CrashReport=(()=>{
     }
     pages.forEach((page,i)=>{
       p=page;rule(747);
-      text(L,761,'TxDOT CRIS   ·   FHWA-SA-25-021   ·   2023 ACS   ·   Independent research, Pharis Fellowship',8,false,muted);
+      text(L,761,'Sources: TxDOT CRIS, FHWA-SA-25-021 and 2023 ACS. Independent research, Pharis Fellowship.',8,false,muted);
       text(R,761,(i+1)+' of '+pages.length,9,true,ink,'right');
       text(L,775,'Open filtered dashboard',8.4,true,blue);
       text(L+118,775,'Data and methods',8.4,true,blue);

@@ -1,6 +1,8 @@
 # Houston crash location audit
 
-[Dashboard](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html#methods) · [Audit code](spatial_audit.py) · [First audit run](https://github.com/WrenVin/PharisFellowshipVisionZero/actions/runs/51258077562)
+[Dashboard](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html#methods)
+[Audit code](spatial_audit.py)
+[First audit run](https://github.com/WrenVin/PharisFellowshipVisionZero/actions/runs/51258077562)
 
 The October 31, 2026 edition covers January 1, 2016 through September 30, 2026. The check uses the same packed public geometry and crash records available to dashboard users. It independently measures location distances, intersections and line lengths in Texas South Central State Plane survey feet (EPSG 2278). It does not change the source records.
 

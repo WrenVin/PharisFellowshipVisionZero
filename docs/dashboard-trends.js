@@ -61,7 +61,7 @@ const TrendCharts=(()=>{
       const on=selected(k), pressed=on && (!!active.size || hasRange);
       b.classList.toggle('muted',!on);
       b.setAttribute('aria-pressed',pressed);
-      b.setAttribute('aria-label',name+' · '+fmt(n)+' '+totalLabel(n)+' · '+one+' '+fmt(f)+' · '+two+' '+fmt(s));
+      b.setAttribute('aria-label',name+', '+fmt(n)+' '+totalLabel(n)+', '+one+' '+fmt(f)+', '+two+' '+fmt(s));
       b.querySelector('.period-label').textContent=year?name:name.slice(0,3);
       const value=b.querySelector('.period-value');
       value.textContent=fmt(n);
@@ -89,7 +89,7 @@ const TrendCharts=(()=>{
       b.querySelector('i').style.width=share*100+'%';
       b.setAttribute('aria-pressed',String(mode===k));
       b.setAttribute('aria-label',MODE_LAB[k]+', '+fmt(n)+' '+totalLabel(n));
-      b.title=MODE_LAB[k]+' · '+fmt(deaths[k])+(sev==='all'?' fatal crashes':' killed');
+      b.title=MODE_LAB[k]+', '+fmt(deaths[k])+(sev==='all'?' fatal crashes':' killed');
     }
     $('mode-sub').textContent=sev==='all'?'Share of crashes. Walking and biking can overlap.':'Share of people killed or seriously injured across all modes.';
   }
@@ -141,9 +141,9 @@ const TrendCharts=(()=>{
       const idx=d*24+h, n=g[idx];
       if(included && n && (peak<0||n>g[peak]))peak=idx;
       b.style.backgroundColor=ramp[n?Math.max(1,Math.ceil(n/max*(ramp.length-1))):0];
-      b.setAttribute('aria-label',days[d]+' '+hourLabel(h)+' to '+hourLabel((h+1)%24)+' · '+fmt(n)+' '+totalLabel(n));
+      b.setAttribute('aria-label',days[d]+' '+hourLabel(h)+' to '+hourLabel((h+1)%24)+', '+fmt(n)+' '+totalLabel(n));
     }
-    const caption=peak<0?'No matching hours.':'Peak hour · '+DOW_LAB[Math.floor(peak/24)]+' '+hourLabel(peak%24)+' to '+hourLabel((peak+1)%24)+' · '+fmt(g[peak]);
+    const caption=peak<0?'No matching hours.':'Peak hour on '+DOW_LAB[Math.floor(peak/24)]+' '+hourLabel(peak%24)+' to '+hourLabel((peak+1)%24)+', '+fmt(g[peak]);
     $('heat-value').textContent=grid.dataset.caption=caption;
 
   }

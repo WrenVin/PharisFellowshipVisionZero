@@ -1,12 +1,14 @@
 # Houston Traffic Crash Dashboard
 
-[Live dashboard](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html) · [Data and methods](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html#methods) · [Verification](tests/DASHBOARD.md)
+[Live dashboard](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html)
+[Data and methods](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html#methods)
+[Verification](tests/DASHBOARD.md)
 
 Work proceeds in order within each release. Each checked item represents a separate published change. A commit on a test branch is a candidate until the main branch and GitHub Pages have updated. Source data updates stay manual.
 
 ## Interface refinements
 
-- [x] Remove decorative slash separators from the dashboard and generated reports.
+- [x] Remove decorative slash and centered dot separators from the dashboard and generated reports.
 
 ## 1.1  |  Data quality and documentation
 

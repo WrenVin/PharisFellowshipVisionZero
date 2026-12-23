@@ -84,8 +84,8 @@ const Rankings=(()=>{
       shown.map((r,i)=>{
         const bar='<span class="rk-track"><i style="width:'+100*r.f/max+'%"></i><i style="width:'+100*r.s/max+'%"></i></span>';
         const tags=(r.owner&&r.owner!=='City'?'<span class="road-tag">'+r.owner+'</span>':'')+(r.network?'<span class="road-tag hin">'+r.network+'</span>':'');
-        const mobile='<small>'+fmt(r.f)+' '+labels.f.toLowerCase()+' · '+fmt(r.s)+' '+labels.s.toLowerCase()+
-          (sort==='rate'?' · '+(r.rate==null?'N/A':r.rate.toFixed(1))+' per mile':'')+'</small>';
+        const mobile='<small>'+fmt(r.f)+' '+labels.f.toLowerCase()+', '+fmt(r.s)+' '+labels.s.toLowerCase()+
+          (sort==='rate'?', '+(r.rate==null?'N/A':r.rate.toFixed(1))+' per mile':'')+'</small>';
         return '<tr data-entry="'+i+'"'+(matches(r)?' class="selected-row"':'')+'><td>'+fmt(first+i+1)+'</td><td><button class="rank-name" title="Show on map" aria-label="Show '+esc(r.name)+' on map">'+esc(r.name)+'</button>'+tags+mobile+'</td>'+
           '<td class="c-chart">'+bar+'</td><td class="c-f">'+fmt(r.f)+'</td><td class="c-s">'+fmt(r.s)+'</td><td class="c-t"><b>'+fmt(r.t)+'</b></td>'+
           (ix?'':'<td class="c-length">'+r.mi.toFixed(street?1:2)+'</td><td class="c-rate">'+(r.rate==null?'–':r.rate.toFixed(1))+'</td>')+
@@ -103,7 +103,7 @@ const Rankings=(()=>{
     $('rank-context').textContent=(sort==='rate'?'Per-mile counts use road length. ':'')+'These rankings do not adjust for traffic volume.';
     const d=Dashboard.measurement();
     const share=n=>Math.round(n*100/d.total)+'%';
-    $('roadfacts').textContent=d.total?[share(d.tx)+' on TxDOT roads',d.toll?share(d.toll)+' on toll roads':'',share(d.network)+' on the 2022 High Injury Network'].filter(Boolean).join(' · '):'';
+    $('roadfacts').textContent=d.total?[share(d.tx)+' on TxDOT roads',d.toll?share(d.toll)+' on toll roads':'',share(d.network)+' on the 2022 High Injury Network'].filter(Boolean).join(', '):'';
     $('rank-table').setAttribute('aria-label',names[kind]+' ranked by '+labels[sort].toLowerCase());
   }
   function init(){
