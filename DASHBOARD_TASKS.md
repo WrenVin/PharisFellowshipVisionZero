@@ -9,6 +9,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 ## Interface refinements
 
 - [x] Remove decorative slash and centered dot separators from the dashboard and generated reports.
+- [x] Use neutral language throughout the dashboard and generated reports.
 
 ## 1.1  |  Data quality and documentation
 

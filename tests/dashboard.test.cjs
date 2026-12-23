@@ -14,8 +14,11 @@ for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(
 for(const file of fs.readdirSync(docs).filter(f=>/^(dashboard-.*|traffic-map)\.js$/.test(f)))new Function(read(file));
 const fields=read('dashboard-fields.csv').trim().split('\n').slice(1).map(line=>line.split(',')[0]);
 assert(html.includes('href="dashboard-fields.csv" download'));
-// Keep punctuation out of label dividers across the UI and printed report.
-for(const name of fs.readdirSync(docs).filter(f=>/^(vision-zero\.html|dashboard\.css|dashboard-.*\.js|traffic-map\.js)$/.test(f))){
+// Check the dashboard and report text, including labels assembled in script.
+for(const name of fs.readdirSync(docs).filter(f=>/^((vision-zero|index)\.html|dashboard\.css|dashboard-.*\.js|traffic-map\.js)$/.test(f))){
+  // The weekend filter uses a two-letter key in existing URLs.
+  const copy=read(name).replace("['we','Weekends',","['','Weekends',");
+  assert.doesNotMatch(copy,/\b(?:we|our|ours|ourselves)\b/i,name+' should use neutral language');
   assert.doesNotMatch(read(name),/[\u00b7\u2022\u22c5\u2219]|&(?:middot|bull|#183|#xB7);|&nbsp;\/|>\/</i,name);
 }
 const ids=[...html.matchAll(/\sid="([\w-]+)"/g)].map(m=>m[1]);

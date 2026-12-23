@@ -580,7 +580,7 @@
   <article id="method-page" hidden>
     <div class="method-copy">
       <a id="return-view" href="#map" data-page="map"><i data-icon="back"></i><span>Back to map</span></a>
-      <div class="eyebrow">Data &amp; methods</div><h1>How we count traffic injuries</h1>
+      <div class="eyebrow">Data &amp; methods</div><h1>How traffic injuries are counted</h1>
       <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
       <section class="coverage-check" aria-labelledby="coverage-title">
         <div class="eyebrow">Location matching in the October 2026 edition</div>
@@ -617,7 +617,7 @@
       <table class="example"><caption class="sr-only">Westheimer Road, October 2026 edition. All travel modes on surface streets.</caption><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead>
       <tbody><tr><th>Between intersections</th><td>43</td><td>84</td><td>127</td></tr><tr><th>At intersections</th><td>63</td><td>283</td><td>346</td></tr><tr><th>Full street (ranked)</th><td>106</td><td>367</td><td>473</td></tr></tbody></table>
       <p class="example-note">Worked example from the October 2026 edition, all travel modes and surface streets only. Dashboard filters do not change this example.</p>
-      <h2>Can I use the rankings to compare risk per trip?</h2>
+      <h2>Do the rankings measure risk per trip?</h2>
       <p>No. A longer or busier street can have more injuries because more people travel on it. These counts show where people were hurt. Estimating risk per trip also requires knowing how many trips people made.</p>
       <section id="changes" aria-labelledby="changes-heading">
         <h2 id="changes-heading">Updates and corrections</h2>
@@ -2532,7 +2532,7 @@ document.getElementById('share').onclick=async()=>{
 // ---- report map capture ----
 // Snapshot the current map by compositing the basemap tiles + the vector overlay
 // canvas onto one canvas. crossOrigin tiles keep it untainted; if a basemap blocks
-// CORS we fall back to the overlay alone (shape without the basemap).
+// CORS the snapshot uses only the overlay (shape without the basemap).
 function captureMap(){
   if(hinLayer && map.hasLayer(hinLayer)) refreshHinClip();   // ensure the HIN is trimmed to the active area before capture
   if(renderer && renderer._redraw) renderer._redraw();   // flush any pending (rAF-deferred) restyle so the canvas pixels are current
