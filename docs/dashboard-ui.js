@@ -489,7 +489,8 @@ const Dashboard = (() => {
     for(const b of [prev,next])b.onclick=()=>chips.scrollBy({left:(b===prev?-1:1)*Math.max(80,chips.clientWidth*.8)});
     chips.addEventListener('scroll',edges,{passive:true});
     new MutationObserver(layout).observe(chips,{childList:true});
-    if(window.ResizeObserver)new ResizeObserver(layout).observe(rail);
+    // The overflow arrows affect the rail's size. Defer writes until resize delivery finishes.
+    if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(layout)).observe(rail);
     else window.addEventListener('resize',layout);
     document.fonts?.ready.then(layout);
   }

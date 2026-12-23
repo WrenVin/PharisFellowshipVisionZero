@@ -994,7 +994,7 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
 <script src="dashboard-downloads.js?v=dash21"></script>
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
-<script src="dashboard-ui.js?v=dash23"></script>
+<script src="dashboard-ui.js?v=dash26"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-figures.js?v=dash18"></script>
@@ -1575,7 +1575,7 @@ Promise.all(requiredFiles.map(async file=>{
   { const sp=fullSpan(); if(sp) document.querySelectorAll('.data-span').forEach(e=>e.textContent=sp); }   // date range from the data, never typed
   populationReady=population();
   map.invalidateSize();
-  if(window.ResizeObserver) new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById('mapwrap'));   // the map stretches with the sidebar
+  if(window.ResizeObserver) new ResizeObserver(()=>requestAnimationFrame(()=>map.invalidateSize())).observe(document.getElementById('mapwrap'));   // the map stretches with the sidebar
   progress('Applying your filters…');
   const deferredSel=applyURL();
   if(wantFwy){
