@@ -60,8 +60,8 @@ const Downloads=(()=>{
     $('export-btn').onclick=()=>{
       if(document.body.dataset.page==='rankings')flushPanels('rankings');
       const {total}=Dashboard.measurement();
-      $('area-sheet').hidden=!!selIds.size||district==null;
-      $('sheet-label').textContent='District '+district+' fact sheet';
+      $('area-sheet').hidden=!!selIds.size||(district==null&&sn==null);
+      $('sheet-label').textContent=sn!=null?'Neighborhood safety profile':'District '+district+' fact sheet';
       const target=new URL(location.href);target.hash='';target.searchParams.set('embed','1');
       const frame=document.createElement('iframe');
       frame.title='Houston Traffic Crash Dashboard, '+scopeName();
@@ -81,11 +81,17 @@ const Downloads=(()=>{
       button.disabled=true;
       try{
         const data=reportData({sourceURL:location.href,sections:{trend:true,summary:true,worst:true,ix:true}});
-        data.sheet='Council district fact sheet';
-        data.place='Houston City Council District '+district;
+        const neighborhood=sn!=null;
+        data.sheet=neighborhood?'Neighborhood safety profile':'Council district fact sheet';
+        data.place=neighborhood?areaName()+', Super Neighborhood '+sn:'Houston City Council District '+district;
+        if(neighborhood){
+          const count=Dashboard.measurement().crashesInMode;
+          data.insight=fmt(count)+(count===1?' crash matches':' crashes match')+' these filters. '+data.insight;
+        }
+        const slug=neighborhood?'neighborhood-'+sn:'district-'+district;
         const pdf=CrashReport.compose(data).pdf();
-        Figures.download(new Blob([pdf],{type:'application/pdf'}),'houston-district-'+district+'-'+vz.generated+'.pdf');
-        status.textContent='District fact sheet prepared.';
+        Figures.download(new Blob([pdf],{type:'application/pdf'}),'houston-'+slug+'-'+vz.generated+'.pdf');
+        status.textContent=neighborhood?'Neighborhood profile prepared.':'District fact sheet prepared.';
       }catch(error){console.error(error);status.textContent='The fact sheet could not be prepared. Try again.';}
       finally{button.disabled=false;}
     };

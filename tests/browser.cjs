@@ -217,6 +217,15 @@ async function main(){
     assert(contents.includes('council-district=C'));
     assert(contents.includes('1 of 1'));
     await page.keyboard.press('Escape');
+    const neighborhood=await page.locator('#snsel option').nth(1).getAttribute('value');
+    await load('?sn='+neighborhood);
+    await page.locator('#export-btn').click();
+    const [profilePDF]=await Promise.all([page.waitForEvent('download'),page.locator('#area-sheet').click()]);
+    const profileBytes=fs.readFileSync(await profilePDF.path()).toString('latin1');
+    assert(profileBytes.includes('Super Neighborhood '+neighborhood));
+    assert(profileBytes.includes('sn='+neighborhood));
+    assert(profileBytes.includes('1 of 1'));
+    await page.keyboard.press('Escape');
     await load('?list=intersections#rankings');
     await page.waitForSelector('#rank-table .rank-name');
     const count=await page.locator('#rank-table .c-t b').first().innerText();

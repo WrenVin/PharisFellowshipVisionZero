@@ -10,6 +10,10 @@
 
 Old links with encoded spaces or the district parameter still work. Street names ignore capitalization. A hyphen can stand for a space if the name is unambiguous. Exact names take priority.
 
+## District and neighborhood PDFs
+
+Select a council district or Super Neighborhood through search or the Area controls under More filters. Clear any street, block or intersection selection. Download then offers a one-page PDF with the geographic name, current filters, counts, time series and ranked locations. The link at the foot of the PDF reopens that view. Rankings compare counts and do not account for differences in traffic volume.
+
 ## Study areas and street sections
 
 Choose **More filters**, then **Area** and **Draw study area**. Click corners in order or enter latitude and longitude pairs. Each corner is rounded to five decimal places. The boundary is part of the shared URL. Anyone with a copy of that link can recover the coordinates.

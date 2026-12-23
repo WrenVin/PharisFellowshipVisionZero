@@ -140,6 +140,23 @@ async function exercise(assert,read,real,query){
     const d=recalc();
     assert.equal(d.ksi,pts.reduce((n,p)=>n+p[16]+p[17],0));
     if(pinned)assert.deepEqual([DATA_END,d.killed,d.injured],['2026-09-30',1822,9866]);
+    // Reconcile geographic profile summaries with crash points, including unassigned rows.
+    function grouped(index){
+      const sums=new Map();
+      for(const p of pts){
+        const key=p[index]??'unknown';
+        const row=sums.get(key)||[0,0,0];
+        row[0]++;row[1]+=p[16];row[2]+=p[17];sums.set(key,row);
+      }
+      assert.equal([...sums.values()].reduce((n,r)=>n+r[1]+r[2],0),d.total);
+      return Object.fromEntries([...sums].sort(([a],[b])=>String(a).localeCompare(String(b))));
+    }
+    const areas={annual:grouped(6),districts:grouped(10),neighborhoods:grouped(CSN)};
+    for(const [group,values] of Object.entries(areas))console.log('Profile totals',group,JSON.stringify(values));
+    sn=Number(Object.keys(areas.neighborhoods)[0]);
+    const neighborhood=recalc(), expected=areas.neighborhoods[sn];
+    assert.deepEqual([neighborhood.killed,neighborhood.injured],expected.slice(1));
+    sn=null;recalc();
     const west=rankStreets().find(r=>r.nm==='Westheimer Road');
     assert(west);
     const westFeatures=streetIndex[west.nm.toLowerCase()].map(l=>l.feature);
