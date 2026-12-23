@@ -254,7 +254,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="dashboard.css?v=20261222">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -787,12 +787,12 @@
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="traffic-map.js"></script>
-<script src="dashboard-downloads.js"></script>
-<script src="dashboard-ui.js"></script>
-<script src="dashboard-trends.js"></script>
-<script src="dashboard-rankings.js"></script>
-<script src="dashboard-report.js"></script>
+<script src="traffic-map.js?v=20261222"></script>
+<script src="dashboard-downloads.js?v=20261222"></script>
+<script src="dashboard-ui.js?v=20261222"></script>
+<script src="dashboard-trends.js?v=20261222"></script>
+<script src="dashboard-rankings.js?v=20261222"></script>
+<script src="dashboard-report.js?v=20261222"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
 // warm sequential ramp (low -> high). The low end is a clear orange, not a pale
@@ -1305,7 +1305,7 @@ function completeMonth(last){
 }
 const covered=p=>p[7]<=DATA_END;
 function progress(message){
-  if(!restoring || document.getElementById("loading").classList.contains("err"))return;
+  if(!restoring || document.getElementById('loading').classList.contains('err'))return;
   document.querySelector('#loading div:last-child').textContent=message;
   document.querySelector('#panel-loading span').textContent=message;
 }
@@ -1383,6 +1383,9 @@ Promise.all(requiredFiles.map(async file=>{
   Dashboard.ready();
   if(deferredSel)deferredSel();
   if(!deferredSel || !selIds.size)render();
+  if(deferredSel && !selIds.size){
+    document.getElementById('tool-status').textContent='Linked location unavailable with these filters. Showing the surrounding area.';
+  }
   restoring=false;
   Dashboard.restore();
   document.getElementById('loading').style.display='none';
@@ -1404,7 +1407,8 @@ function buildStreetIndex(){   // rebuilt when freeway sections load, so it star
     names.add(n); streetCase[n.toLowerCase()]=n; (streetIndex[n.toLowerCase()]=streetIndex[n.toLowerCase()]||[]).push(l); });
   // a whole street includes the intersections along it
   for(const l of ixl){ const p=l.feature.properties; ixIndex[p.name.toLowerCase()]=l;
-    for(const s of ix2streets[p.seg_id]){ const k=s.toLowerCase(); if(!streetCase[k]) streetCase[k]=s; (streetIndex[k]=streetIndex[k]||[]).push(l); } }
+    const seen=new Set();
+    for(const s of ix2streets[p.seg_id]){ const k=s.toLowerCase(); if(seen.has(k))continue;seen.add(k);if(!streetCase[k]) streetCase[k]=s; (streetIndex[k]=streetIndex[k]||[]).push(l); } }
   Dashboard.indexLocations();
 }
 // select every in-filter segment of a street by name; returns the seg_ids selected.
@@ -2426,6 +2430,7 @@ function syncWhoWhenUI(){
 // share: copy the current URL (syncURL keeps it in step with the active filters/selection)
 let _shareTimer=null;
 document.getElementById('share').onclick=async()=>{
+  if(document.body.dataset.page==='rankings')flushPanels('rankings');
   syncURL();
   const url=location.href, notice=document.getElementById('share-notice');
   // on touch devices, offer the native share sheet; fall through to copy if it's dismissed-with-error or absent
@@ -2576,7 +2581,7 @@ function reportData(cfg){
   const zones=selIds.size?[d.meta,areaName()].filter(Boolean).join(' · '):'';
   const mapKey=selIds.size&&view!=='points'?'Selected location in blue':view==='points'?'Each dot marks one crash':units+(view==='corridor'?' by street':' by block or intersection');
   return {title:cfg.title,place,filters,stats,metric,all,lists,cards,yearNote,zones,mapKey,
-    url:location.href,stamp:new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}),
+    url:cfg.sourceURL||location.href,stamp:new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}),
     legend:[...document.querySelectorAll('#legend .swatches span')].map(el=>[el.querySelector('i').style.getPropertyValue('--color'),el.textContent]),
     insight:S.summary?insight:'',periods:S.trend?[...periods.values()]:[],times:S.when?times:null,
     periodTitle:monthly?(periods.size===1?'Selected month':'Monthly totals')+' in '+years[0]:'Annual totals',
@@ -2756,12 +2761,19 @@ async function _rcGenerate(print){
   await _rcAreaFill;   // read the area only once its list has loaded
   { const t=_rcEl('rc-areatype').value, v=_rcEl('rc-area').value;
     const type=t&&v?t:'', id=t&&v?v:'';
-    if(type!==activeAreaType() || id!==String(activeAreaId()))await selectArea(type,id); }
+    if(type!==activeAreaType() || id!==String(activeAreaId()))await selectArea(type,id);
+    if(type && (type!==activeAreaType() || id!==String(activeAreaId()))){
+      render();
+      _rcEl('rc-message').textContent='Could not apply the selected area. Please retry.';
+      return;
+    } }
   render();   // recompute the charts and map with the report filters
+  if(document.body.dataset.page==='rankings')flushPanels('rankings');
   // gather the config: headline stats are always on; a section renders only if its box is checked
   const cfg={ title:(_rcEl('rc-title').value||'').trim()||'Traffic deaths and serious injuries',
     sections:Object.fromEntries(RSECT_KEYS.map(k=>[k, !!(_rcEl('rc-s-'+k)||{}).checked])) };
   const previous=document.body.dataset.page;
+  cfg.sourceURL=location.href;
   const switchView=previous!=='map' && cfg.sections.map, scroll=window.scrollY;
   if(switchView) Dashboard.restoreView('map',false);
   try{

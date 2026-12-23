@@ -1,0 +1,36 @@
+# Houston dashboard verification
+
+## October 2026 edition
+
+The source includes October 1. The public dashboard covers complete calendar months through September 30. The raw files are unchanged. A record from a partial month used to contribute to totals even though it was outside the displayed dates. This affected two serious injuries on surface streets.
+
+| Selection | Killed | Seriously injured | Combined |
+| --- | ---: | ---: | ---: |
+| Surface streets | 1,822 | 9,866 | 11,688 |
+| Including frontage roads and freeways | 2,947 | 15,103 | 18,050 |
+| Westheimer Road, surface streets | 106 | 367 | 473 |
+| Walking, daylight, 2025, surface streets | 14 | 74 | 88 |
+
+The Westheimer profile includes 346 people at intersections and 127 between intersections. Each crossing counts once for each named street that meets there. Adding street rankings double-counts shared crossings. Use the dashboard total or sum the downloaded **total** column. Rankings use the filtered street mileage and require mapped locations. For geographic filters the crash point must be inside the area. A ranked segment must also have an eligible midpoint. The point map and overall totals include unassigned crashes.
+
+## Interpretation
+
+* The people measure counts matching deaths and serious injuries individually. The crashes measure counts each matching crash once. Walking and cycling involvement can overlap in the crash breakdown. Trends leaves each filter's own distribution visible for comparison. The report and downloads use the full selection.
+* Age and sex are available for killed and seriously injured people. One person must meet the combined demographic and travel criteria. Estimated costs use the KABCO person counts for everyone in qualifying crashes. Select **All crashes** for the broader economic estimate. Years lost are stored per crash. Only crashes with a matching death contribute, and other deaths in the same record can add years.
+* CSV rows and GeoJSON features cover each matched location once. A null geometry represents unmatched records. **crashes** counts distinct matching records. **serious_or_fatal_crashes** counts matching crashes with any fatality or serious injury. **killed** and **seriously_injured** count people matching the person filters. **total** follows **measure**. GeoJSON uses the published longitude and latitude geometries. The view link reproduces the selection against the currently published data. Keep the downloaded file to preserve its values.
+* Source completeness, crash assignment, geocoding, KABCO inputs, population estimates and the attribution of responsibility are outside these software checks.
+
+## Repeatable checks
+
+Run from the repository root with Python 3.12 and Node 22.
+
+```sh
+python tests/validate_exports.py
+node tests/dashboard.test.cjs
+```
+
+The Node suite exercises production functions, fixtures with known answers, the published packed data and edition-specific reference totals. For fixture-only work without the large data files, pass `--fixtures-only`. When manually updating the data, verify coverage and add independently reconciled totals for the next edition.
+
+The **browser** job in GitHub Actions uses Google Chrome. To repeat it locally with Chrome installed, run the dependency installation command from `.github/workflows/validate.yml` followed by `node tests/browser.cjs`. The test serves repository files through request interception and excludes public tiles, analytics and network variability. It checks mobile, tablet and desktop widths, keyboard behavior, filters, exported files, shared rankings, recovery from a missing required file and automated WCAG rules. It logs time to an enabled download control with a 30-second regression limit. This is a smoke test. It cannot establish field performance, WCAG conformance or behavior on physical touch devices.
+
+GitHub Pages publishes from the main branch independently of these jobs. Check the test branch before promoting a release.

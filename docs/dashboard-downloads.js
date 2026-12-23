@@ -51,8 +51,10 @@ const Downloads=(()=>{
   function init(){
     const dialog=$('downloads'),status=$('download-status'),buttons=[...dialog.querySelectorAll('[data-format]')];
     $('export-btn').onclick=()=>{
+      if(document.body.dataset.page==='rankings')flushPanels('rankings');
       const {total}=Dashboard.measurement();
-      $('download-scope').textContent=scopeName()+' · '+timeSpan(false)+' · '+fmt(total)+(sev==='all'?' crashes':' people killed or seriously injured');
+      const desc=viewDesc();
+      $('download-scope').textContent=[scopeName(),desc.when,desc.modeTxt,...desc.extras].filter(Boolean).join(' · ')+' · '+fmt(total)+(sev==='all'?' crashes':' people killed or seriously injured');
       $('download-edition').textContent='Through '+DATA_END+' · Compiled '+vz.generated;
       status.textContent=total?'':'No matches. Adjust your filters to download data.';
       buttons.forEach(b=>b.disabled=!total);

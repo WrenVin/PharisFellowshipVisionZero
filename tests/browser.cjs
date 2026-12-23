@@ -47,8 +47,13 @@ async function main(){
     }
     await load('?street=Westheimer%20Road&view=corridor&map=29.74,-95.46,13');
     assert.match(await page.locator('#summary').innerText(),/Westheimer Road/);
+    assert.match(page.url(),/map=29.74,-95.46,13/);
     await sizes('profile');await audit('profile');
     await page.locator('#reset-views').click();
+    assert(!new URL(page.url()).searchParams.has('map'));
+    await page.locator('#hin-shortcut').check();
+    assert.equal(new URL(page.url()).searchParams.get('hin'),'1');
+    await page.locator('#hin-shortcut').uncheck();
     await sizes('overview');await audit('overview');
     await page.locator('#export-btn').click();await audit('downloads');
     await page.keyboard.press('Escape');
@@ -57,6 +62,13 @@ async function main(){
     await load('?mode=ped&y=2025&lt=1&period=month#trends');
     await page.waitForSelector('[data-period=month][aria-pressed=true]');
     await sizes('trends');await audit('trends');
+    await page.setViewportSize({width:390,height:844});
+    await audit('phone trends');
+    await page.locator('#options').click();
+    await page.locator('#export-btn').click();
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#options:focus');
+    await page.setViewportSize({width:1280,height:900});
     const total=Number((await page.locator('#trend-stats b').first().innerText()).replaceAll(',',''));
     await page.locator('#export-btn').click();
     for(const format of ['csv','geojson']){
@@ -69,6 +81,13 @@ async function main(){
       }else assert(file.includes('segment_id,location,type,measure,total,crashes'));
     }
     await page.keyboard.press('Escape');
+    await page.locator('#report-btn').click();
+    await audit('report');
+    await page.locator('#rc-s-map').uncheck();
+    const [pdf]=await Promise.all([page.waitForEvent('download'),page.locator('#rcfg-go').click()]);
+    const bytes=fs.readFileSync(await pdf.path());
+    assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+    assert(bytes.includes(Buffer.from('period=month#trends')));
     await page.locator('#hour-grid .tile').first().focus();await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#hour-grid .tile').nth(1).evaluate(el=>el===document.activeElement),true);
     await load('?fwy=1&list=freeways&sort=f&page=2#rankings');

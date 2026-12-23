@@ -240,7 +240,7 @@ const Dashboard = (() => {
       $('road-info').querySelector('.other-costs').innerHTML=costs(d);
     }else $('road-info').querySelector('.other-costs').replaceChildren();
     if(needsPanels()) sectionHeading();
-    if(changed&&!restoring)clearPosition();
+    if(changed&&!restoring&&!keepZoom)clearPosition();
     if(changed && page==='map'){
       if(keepZoom && selSeg){
         // A direct tap changes the layout. Keep the same scale and only
@@ -360,7 +360,7 @@ const Dashboard = (() => {
       if(!q.value && $('suggestions').hidden) syncSearch();
     });
     q.onkeydown=e=>{
-      if(e.key==='Escape'){e.preventDefault();dismiss();syncSearch();q.blur();return;}
+      if(e.key==='Escape'){e.preventDefault();dismiss();syncSearch();return;}
       if(e.key==='Enter'){e.preventDefault();if($('suggestions').hidden)suggest();choose(cursor<0?0:cursor);return;}
       if(!['ArrowUp','ArrowDown'].includes(e.key))return;
       e.preventDefault();if($('suggestions').hidden)suggest();if(!choices.length)return;
@@ -524,6 +524,7 @@ const Dashboard = (() => {
       el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">'+icons[el.dataset.icon]+'</svg>';
     });
     $('road-info').insertAdjacentHTML('beforeend','<div class="other-costs"></div>');
+    $('rcfg').addEventListener('close',()=>{if($('options').offsetWidth)$('options').focus();});
     $('options').onclick=()=>$('options').setAttribute('aria-expanded',$('actions').classList.toggle('is-open'));
     document.addEventListener('click',e=>{
       const a=e.target.closest('a[data-page]');
@@ -538,7 +539,10 @@ const Dashboard = (() => {
       $('filters').showModal();
       $('filters').querySelector('.ctrl').scrollTop=0;
     };
-    $('reset-views').onclick=resetAll;
+    $('reset-views').onclick=()=>{
+      resetAll();
+      $('search').focus({preventScroll:true});
+    };
     all('[data-done]').forEach(b=>b.onclick=()=>$('filters').close());
     $('filters').addEventListener('click',e=>{if(e.target===$('filters') && e.clientX<$('filters').getBoundingClientRect().left)$('filters').close();});
     $('filters').onclose=()=>{closeTip();if(page==='map')map.invalidateSize(false);};
