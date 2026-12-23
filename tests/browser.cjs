@@ -5,11 +5,21 @@ const engine=process.argv[2]||'browser';
 if(!['browser','firefox','webkit'].includes(engine))throw Error('Unexpected browser argument');
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
 const docs=path.resolve(__dirname,'../docs');
-const app='https://dashboard.test/vision-zero.html';
+const http=require('node:http');
 async function main(){
   const browser=engine==='browser'?await engines.chromium.launch({channel:'chrome',headless:true}):await engines[engine].launch({headless:true});
   console.log('Browser engine',engine,browser.version());
+  // WebKit may load a worker script outside the page's request interceptor.
+  // Serve just that script on loopback. Both paths can simulate a blocked worker.
+  let blockWorker=false;
+  const local=http.createServer((req,res)=>{
+    if(req.url.split('?')[0]!=='/dashboard-worker.js'||blockWorker){res.writeHead(404);res.end();return;}
+    res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
+    res.end(fs.readFileSync(path.join(docs,'dashboard-worker.js')));
+  });
   try{
+    await new Promise((resolve,reject)=>local.once('error',reject).listen(0,'127.0.0.1',resolve));
+    const app='http://127.0.0.1:'+local.address().port+'/vision-zero.html';
     const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
     const errors=[],issues=[];
     page.on('pageerror',error=>errors.push(error.message));
@@ -19,7 +29,8 @@ async function main(){
       const name=path.basename(url.pathname);
       if(url.host==='unpkg.com'&&['leaflet.css','leaflet.js'].includes(name))
         return route.fulfill({path:require.resolve('leaflet/dist/'+name)});
-      if(url.host!=='dashboard.test')return route.abort();
+      if(url.origin!==new URL(app).origin)return route.abort();
+      if(name==='dashboard-worker.js')return route.continue();
       if(unavailable&&name==='intersections.packed.json')return route.fulfill({status:503,body:''});
       const file=path.join(docs,name);
       return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''});
@@ -77,9 +88,10 @@ async function main(){
     assert.match(page.url(),/map=29.74,-95.46,13/);
     assert.match(page.url(),/street=Westheimer[+]Road/);
     const profile=await page.locator('#summary').innerText();
-    await page.route('**/dashboard-worker.js*',r=>r.abort(),{times:1});
+    blockWorker=true;
     await load('?street=westheimer-road&view=corridor&map=29.74,-95.46,13');
     await logDecode();
+    blockWorker=false;
     assert.equal(await page.evaluate(()=>performance.getEntriesByName('crash-local-decode').length),1);
     assert.equal(await page.locator('#summary').innerText(),profile);
     assert.match(await page.locator('#timing-ready').textContent(),/^[0-9,]+ ms$/);
@@ -411,6 +423,6 @@ async function main(){
     assert(await page.locator('#export-btn').isDisabled());
     console.log('Layout and script errors',JSON.stringify(errors));
     assert.deepEqual(errors,[]);assert.deepEqual(issues,[]);
-  }finally{await browser.close();}
+  }finally{local.close();await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
