@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "edition": "2026-10-31",
+  "source": "TxDOT CRIS",
+  "coverage": "Houston surface streets",
+  "through": "2026-09-30",
+  "from": "2016-01-01",
+  "dataset": "districts",
+  "rows": [
+    {
+      "id": "A",
+      "crashes": 36393,
+      "killed": 159,
+      "seriously_injured": 814,
+      "ksi": 973,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=A"
+    },
+    {
+      "id": "B",
+      "crashes": 46161,
+      "killed": 258,
+      "seriously_injured": 1479,
+      "ksi": 1737,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=B"
+    },
+    {
+      "id": "C",
+      "crashes": 42310,
+      "killed": 93,
+      "seriously_injured": 727,
+      "ksi": 820,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=C"
+    },
+    {
+      "id": "D",
+      "crashes": 59371,
+      "killed": 270,
+      "seriously_injured": 1501,
+      "ksi": 1771,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=D"
+    },
+    {
+      "id": "E",
+      "crashes": 22311,
+      "killed": 110,
+      "seriously_injured": 504,
+      "ksi": 614,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=E"
+    },
+    {
+      "id": "F",
+      "crashes": 36059,
+      "killed": 135,
+      "seriously_injured": 707,
+      "ksi": 842,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=F"
+    },
+    {
+      "id": "G",
+      "crashes": 31986,
+      "killed": 157,
+      "seriously_injured": 592,
+      "ksi": 749,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=G"
+    },
+    {
+      "id": "H",
+      "crashes": 41233,
+      "killed": 188,
+      "seriously_injured": 1023,
+      "ksi": 1211,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=H"
+    },
+    {
+      "id": "I",
+      "crashes": 47522,
+      "killed": 178,
+      "seriously_injured": 1073,
+      "ksi": 1251,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=I"
+    },
+    {
+      "id": "J",
+      "crashes": 36993,
+      "killed": 151,
+      "seriously_injured": 714,
+      "ksi": 865,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=J"
+    },
+    {
+      "id": "K",
+      "crashes": 32411,
+      "killed": 123,
+      "seriously_injured": 730,
+      "ksi": 853,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=K"
+    },
+    {
+      "id": null,
+      "crashes": 110,
+      "killed": 0,
+      "seriously_injured": 2,
+      "ksi": 2,
+      "view": null
+    }
+  ]
+}

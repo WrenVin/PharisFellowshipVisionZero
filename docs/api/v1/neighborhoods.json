@@ -1,0 +1,723 @@
+{
+  "version": 1,
+  "edition": "2026-10-31",
+  "source": "TxDOT CRIS",
+  "coverage": "Houston surface streets",
+  "through": "2026-09-30",
+  "from": "2016-01-01",
+  "dataset": "neighborhoods",
+  "rows": [
+    {
+      "id": "1",
+      "crashes": 3521,
+      "killed": 12,
+      "seriously_injured": 71,
+      "ksi": 83,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=1"
+    },
+    {
+      "id": "2",
+      "crashes": 7773,
+      "killed": 31,
+      "seriously_injured": 187,
+      "ksi": 218,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=2"
+    },
+    {
+      "id": "3",
+      "crashes": 1909,
+      "killed": 12,
+      "seriously_injured": 45,
+      "ksi": 57,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=3"
+    },
+    {
+      "id": "4",
+      "crashes": 4984,
+      "killed": 12,
+      "seriously_injured": 99,
+      "ksi": 111,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=4"
+    },
+    {
+      "id": "5",
+      "crashes": 4968,
+      "killed": 21,
+      "seriously_injured": 111,
+      "ksi": 132,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=5"
+    },
+    {
+      "id": "6",
+      "crashes": 7107,
+      "killed": 39,
+      "seriously_injured": 200,
+      "ksi": 239,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=6"
+    },
+    {
+      "id": "7",
+      "crashes": 505,
+      "killed": 5,
+      "seriously_injured": 7,
+      "ksi": 12,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=7"
+    },
+    {
+      "id": "8",
+      "crashes": 752,
+      "killed": 2,
+      "seriously_injured": 13,
+      "ksi": 15,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=8"
+    },
+    {
+      "id": "9",
+      "crashes": 3388,
+      "killed": 23,
+      "seriously_injured": 102,
+      "ksi": 125,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=9"
+    },
+    {
+      "id": "10",
+      "crashes": 5140,
+      "killed": 21,
+      "seriously_injured": 102,
+      "ksi": 123,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=10"
+    },
+    {
+      "id": "11",
+      "crashes": 1675,
+      "killed": 6,
+      "seriously_injured": 27,
+      "ksi": 33,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=11"
+    },
+    {
+      "id": "12",
+      "crashes": 5798,
+      "killed": 24,
+      "seriously_injured": 97,
+      "ksi": 121,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=12"
+    },
+    {
+      "id": "13",
+      "crashes": 3275,
+      "killed": 14,
+      "seriously_injured": 89,
+      "ksi": 103,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=13"
+    },
+    {
+      "id": "14",
+      "crashes": 1168,
+      "killed": 7,
+      "seriously_injured": 33,
+      "ksi": 40,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=14"
+    },
+    {
+      "id": "15",
+      "crashes": 8831,
+      "killed": 23,
+      "seriously_injured": 142,
+      "ksi": 165,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=15"
+    },
+    {
+      "id": "16",
+      "crashes": 5292,
+      "killed": 16,
+      "seriously_injured": 118,
+      "ksi": 134,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=16"
+    },
+    {
+      "id": "17",
+      "crashes": 10575,
+      "killed": 64,
+      "seriously_injured": 223,
+      "ksi": 287,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=17"
+    },
+    {
+      "id": "18",
+      "crashes": 4870,
+      "killed": 20,
+      "seriously_injured": 121,
+      "ksi": 141,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=18"
+    },
+    {
+      "id": "19",
+      "crashes": 7653,
+      "killed": 26,
+      "seriously_injured": 176,
+      "ksi": 202,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=19"
+    },
+    {
+      "id": "20",
+      "crashes": 16077,
+      "killed": 99,
+      "seriously_injured": 282,
+      "ksi": 381,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=20"
+    },
+    {
+      "id": "21",
+      "crashes": 8494,
+      "killed": 35,
+      "seriously_injured": 96,
+      "ksi": 131,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=21"
+    },
+    {
+      "id": "22",
+      "crashes": 9556,
+      "killed": 22,
+      "seriously_injured": 192,
+      "ksi": 214,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=22"
+    },
+    {
+      "id": "23",
+      "crashes": 2885,
+      "killed": 10,
+      "seriously_injured": 40,
+      "ksi": 50,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=23"
+    },
+    {
+      "id": "24",
+      "crashes": 8523,
+      "killed": 18,
+      "seriously_injured": 178,
+      "ksi": 196,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=24"
+    },
+    {
+      "id": "25",
+      "crashes": 19809,
+      "killed": 57,
+      "seriously_injured": 378,
+      "ksi": 435,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=25"
+    },
+    {
+      "id": "26",
+      "crashes": 15292,
+      "killed": 75,
+      "seriously_injured": 301,
+      "ksi": 376,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=26"
+    },
+    {
+      "id": "27",
+      "crashes": 6072,
+      "killed": 21,
+      "seriously_injured": 128,
+      "ksi": 149,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=27"
+    },
+    {
+      "id": "28",
+      "crashes": 3752,
+      "killed": 3,
+      "seriously_injured": 49,
+      "ksi": 52,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=28"
+    },
+    {
+      "id": "29",
+      "crashes": 3838,
+      "killed": 11,
+      "seriously_injured": 87,
+      "ksi": 98,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=29"
+    },
+    {
+      "id": "30",
+      "crashes": 2584,
+      "killed": 11,
+      "seriously_injured": 45,
+      "ksi": 56,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=30"
+    },
+    {
+      "id": "31",
+      "crashes": 3552,
+      "killed": 12,
+      "seriously_injured": 63,
+      "ksi": 75,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=31"
+    },
+    {
+      "id": "32",
+      "crashes": 1862,
+      "killed": 3,
+      "seriously_injured": 39,
+      "ksi": 42,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=32"
+    },
+    {
+      "id": "33",
+      "crashes": 2844,
+      "killed": 8,
+      "seriously_injured": 53,
+      "ksi": 61,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=33"
+    },
+    {
+      "id": "34",
+      "crashes": 4060,
+      "killed": 9,
+      "seriously_injured": 83,
+      "ksi": 92,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=34"
+    },
+    {
+      "id": "35",
+      "crashes": 3969,
+      "killed": 19,
+      "seriously_injured": 107,
+      "ksi": 126,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=35"
+    },
+    {
+      "id": "36",
+      "crashes": 7477,
+      "killed": 13,
+      "seriously_injured": 156,
+      "ksi": 169,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=36"
+    },
+    {
+      "id": "37",
+      "crashes": 3379,
+      "killed": 15,
+      "seriously_injured": 65,
+      "ksi": 80,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=37"
+    },
+    {
+      "id": "38",
+      "crashes": 1285,
+      "killed": 7,
+      "seriously_injured": 29,
+      "ksi": 36,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=38"
+    },
+    {
+      "id": "39",
+      "crashes": 1796,
+      "killed": 10,
+      "seriously_injured": 44,
+      "ksi": 54,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=39"
+    },
+    {
+      "id": "40",
+      "crashes": 12778,
+      "killed": 73,
+      "seriously_injured": 317,
+      "ksi": 390,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=40"
+    },
+    {
+      "id": "41",
+      "crashes": 2962,
+      "killed": 11,
+      "seriously_injured": 63,
+      "ksi": 74,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=41"
+    },
+    {
+      "id": "42",
+      "crashes": 7402,
+      "killed": 29,
+      "seriously_injured": 121,
+      "ksi": 150,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=42"
+    },
+    {
+      "id": "43",
+      "crashes": 5657,
+      "killed": 16,
+      "seriously_injured": 107,
+      "ksi": 123,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=43"
+    },
+    {
+      "id": "44",
+      "crashes": 949,
+      "killed": 17,
+      "seriously_injured": 58,
+      "ksi": 75,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=44"
+    },
+    {
+      "id": "45",
+      "crashes": 11218,
+      "killed": 60,
+      "seriously_injured": 255,
+      "ksi": 315,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=45"
+    },
+    {
+      "id": "46",
+      "crashes": 5415,
+      "killed": 36,
+      "seriously_injured": 218,
+      "ksi": 254,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=46"
+    },
+    {
+      "id": "47",
+      "crashes": 3718,
+      "killed": 29,
+      "seriously_injured": 180,
+      "ksi": 209,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=47"
+    },
+    {
+      "id": "48",
+      "crashes": 4035,
+      "killed": 27,
+      "seriously_injured": 180,
+      "ksi": 207,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=48"
+    },
+    {
+      "id": "49",
+      "crashes": 3900,
+      "killed": 37,
+      "seriously_injured": 198,
+      "ksi": 235,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=49"
+    },
+    {
+      "id": "50",
+      "crashes": 906,
+      "killed": 8,
+      "seriously_injured": 38,
+      "ksi": 46,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=50"
+    },
+    {
+      "id": "51",
+      "crashes": 4072,
+      "killed": 16,
+      "seriously_injured": 111,
+      "ksi": 127,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=51"
+    },
+    {
+      "id": "52",
+      "crashes": 1717,
+      "killed": 13,
+      "seriously_injured": 89,
+      "ksi": 102,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=52"
+    },
+    {
+      "id": "53",
+      "crashes": 1225,
+      "killed": 12,
+      "seriously_injured": 46,
+      "ksi": 58,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=53"
+    },
+    {
+      "id": "54",
+      "crashes": 418,
+      "killed": 2,
+      "seriously_injured": 21,
+      "ksi": 23,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=54"
+    },
+    {
+      "id": "55",
+      "crashes": 3399,
+      "killed": 17,
+      "seriously_injured": 126,
+      "ksi": 143,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=55"
+    },
+    {
+      "id": "56",
+      "crashes": 2487,
+      "killed": 20,
+      "seriously_injured": 71,
+      "ksi": 91,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=56"
+    },
+    {
+      "id": "57",
+      "crashes": 728,
+      "killed": 5,
+      "seriously_injured": 26,
+      "ksi": 31,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=57"
+    },
+    {
+      "id": "58",
+      "crashes": 4055,
+      "killed": 13,
+      "seriously_injured": 129,
+      "ksi": 142,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=58"
+    },
+    {
+      "id": "59",
+      "crashes": 498,
+      "killed": 3,
+      "seriously_injured": 15,
+      "ksi": 18,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=59"
+    },
+    {
+      "id": "60",
+      "crashes": 995,
+      "killed": 1,
+      "seriously_injured": 17,
+      "ksi": 18,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=60"
+    },
+    {
+      "id": "61",
+      "crashes": 21350,
+      "killed": 31,
+      "seriously_injured": 365,
+      "ksi": 396,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=61"
+    },
+    {
+      "id": "62",
+      "crashes": 9809,
+      "killed": 17,
+      "seriously_injured": 166,
+      "ksi": 183,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=62"
+    },
+    {
+      "id": "63",
+      "crashes": 2385,
+      "killed": 7,
+      "seriously_injured": 54,
+      "ksi": 61,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=63"
+    },
+    {
+      "id": "64",
+      "crashes": 1808,
+      "killed": 2,
+      "seriously_injured": 29,
+      "ksi": 31,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=64"
+    },
+    {
+      "id": "65",
+      "crashes": 1001,
+      "killed": 5,
+      "seriously_injured": 21,
+      "ksi": 26,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=65"
+    },
+    {
+      "id": "66",
+      "crashes": 1556,
+      "killed": 2,
+      "seriously_injured": 22,
+      "ksi": 24,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=66"
+    },
+    {
+      "id": "67",
+      "crashes": 6581,
+      "killed": 23,
+      "seriously_injured": 177,
+      "ksi": 200,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=67"
+    },
+    {
+      "id": "68",
+      "crashes": 5985,
+      "killed": 34,
+      "seriously_injured": 176,
+      "ksi": 210,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=68"
+    },
+    {
+      "id": "69",
+      "crashes": 2470,
+      "killed": 11,
+      "seriously_injured": 45,
+      "ksi": 56,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=69"
+    },
+    {
+      "id": "70",
+      "crashes": 1805,
+      "killed": 6,
+      "seriously_injured": 33,
+      "ksi": 39,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=70"
+    },
+    {
+      "id": "71",
+      "crashes": 6341,
+      "killed": 44,
+      "seriously_injured": 212,
+      "ksi": 256,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=71"
+    },
+    {
+      "id": "72",
+      "crashes": 3895,
+      "killed": 31,
+      "seriously_injured": 118,
+      "ksi": 149,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=72"
+    },
+    {
+      "id": "73",
+      "crashes": 7562,
+      "killed": 39,
+      "seriously_injured": 179,
+      "ksi": 218,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=73"
+    },
+    {
+      "id": "74",
+      "crashes": 1309,
+      "killed": 6,
+      "seriously_injured": 39,
+      "ksi": 45,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=74"
+    },
+    {
+      "id": "75",
+      "crashes": 3376,
+      "killed": 19,
+      "seriously_injured": 69,
+      "ksi": 88,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=75"
+    },
+    {
+      "id": "76",
+      "crashes": 4764,
+      "killed": 29,
+      "seriously_injured": 156,
+      "ksi": 185,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=76"
+    },
+    {
+      "id": "77",
+      "crashes": 1577,
+      "killed": 7,
+      "seriously_injured": 62,
+      "ksi": 69,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=77"
+    },
+    {
+      "id": "78",
+      "crashes": 5023,
+      "killed": 43,
+      "seriously_injured": 126,
+      "ksi": 169,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=78"
+    },
+    {
+      "id": "79",
+      "crashes": 2048,
+      "killed": 9,
+      "seriously_injured": 56,
+      "ksi": 65,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=79"
+    },
+    {
+      "id": "80",
+      "crashes": 7432,
+      "killed": 28,
+      "seriously_injured": 152,
+      "ksi": 180,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=80"
+    },
+    {
+      "id": "81",
+      "crashes": 6668,
+      "killed": 31,
+      "seriously_injured": 119,
+      "ksi": 150,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=81"
+    },
+    {
+      "id": "82",
+      "crashes": 3608,
+      "killed": 14,
+      "seriously_injured": 91,
+      "ksi": 105,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=82"
+    },
+    {
+      "id": "83",
+      "crashes": 6278,
+      "killed": 24,
+      "seriously_injured": 118,
+      "ksi": 142,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=83"
+    },
+    {
+      "id": "84",
+      "crashes": 2140,
+      "killed": 9,
+      "seriously_injured": 44,
+      "ksi": 53,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=84"
+    },
+    {
+      "id": "85",
+      "crashes": 3442,
+      "killed": 15,
+      "seriously_injured": 88,
+      "ksi": 103,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=85"
+    },
+    {
+      "id": "86",
+      "crashes": 5138,
+      "killed": 26,
+      "seriously_injured": 128,
+      "ksi": 154,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=86"
+    },
+    {
+      "id": "87",
+      "crashes": 5330,
+      "killed": 1,
+      "seriously_injured": 66,
+      "ksi": 67,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=87"
+    },
+    {
+      "id": "88",
+      "crashes": 2095,
+      "killed": 5,
+      "seriously_injured": 48,
+      "ksi": 53,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?sn=88"
+    },
+    {
+      "id": null,
+      "crashes": 5260,
+      "killed": 23,
+      "seriously_injured": 143,
+      "ksi": 166,
+      "view": null
+    }
+  ]
+}

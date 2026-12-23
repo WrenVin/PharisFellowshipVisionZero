@@ -1,0 +1,125 @@
+name: Validate dashboard and data
+
+# Required checks must run even when a change only touches documentation.
+# A path-filtered workflow can leave a required status pending indefinitely.
+on:
+  push: {}
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # No dependencies: the validator uses only the Python standard library.
+      - name: Validate dashboard exports
+        run: python tests/validate_exports.py
+      - name: Check documentation links, coverage dates and public totals
+        run: python tests/verify_dashboard_math.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test dashboard calculations, reports, links and downloads
+        run: node tests/dashboard.test.cjs
+      - name: Test release safeguards offline
+        run: node tests/publish.test.cjs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser audit dependencies
+        run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
+      - name: Check layouts, shared links, accessibility, performance and downloads
+        run: node tests/browser.cjs
+
+  cross-browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    name: ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install audit dependencies for the prebuilt browser engines
+        run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
+      - name: Check cross-browser dashboard interactions
+        run: HOME="$(mktemp -d)" node tests/browser.cjs ${{ matrix.engine }}
+
+  geography:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install spatial audit tools
+        run: |
+          python -m pip install --only-binary=:all: shapely==2.1.2 pyproj==3.7.2 numpy==2.3.5
+      - name: Reconcile locations, road lengths and crash assignments
+        run: python -u tests/spatial_audit.py
+
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9f15c9bc0cb8518d2ee637e21762ed7576972b9f
+          path: visual-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/*.js
+            /docs/*.css
+            /docs/*.html
+            /docs/*.svg
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install screenshot comparison tools
+        run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 pngjs@7.0.0 pixelmatch@5.3.0
+      - name: Compare the dashboard with the reviewed reference
+        run: node tests/visual.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-differences
+          path: visual-results/
+          if-no-files-found: ignore
+          retention-days: 7

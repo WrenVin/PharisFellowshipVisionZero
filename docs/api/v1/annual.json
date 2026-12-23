@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "edition": "2026-10-31",
+  "source": "TxDOT CRIS",
+  "coverage": "Houston surface streets",
+  "through": "2026-09-30",
+  "from": "2016-01-01",
+  "dataset": "annual",
+  "rows": [
+    {
+      "id": "2016",
+      "crashes": 42721,
+      "killed": 153,
+      "seriously_injured": 880,
+      "ksi": 1033,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2016"
+    },
+    {
+      "id": "2017",
+      "crashes": 40721,
+      "killed": 140,
+      "seriously_injured": 819,
+      "ksi": 959,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2017"
+    },
+    {
+      "id": "2018",
+      "crashes": 41239,
+      "killed": 129,
+      "seriously_injured": 782,
+      "ksi": 911,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2018"
+    },
+    {
+      "id": "2019",
+      "crashes": 44376,
+      "killed": 167,
+      "seriously_injured": 957,
+      "ksi": 1124,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2019"
+    },
+    {
+      "id": "2020",
+      "crashes": 36427,
+      "killed": 174,
+      "seriously_injured": 864,
+      "ksi": 1038,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2020"
+    },
+    {
+      "id": "2021",
+      "crashes": 41433,
+      "killed": 211,
+      "seriously_injured": 1011,
+      "ksi": 1222,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2021"
+    },
+    {
+      "id": "2022",
+      "crashes": 41649,
+      "killed": 197,
+      "seriously_injured": 978,
+      "ksi": 1175,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2022"
+    },
+    {
+      "id": "2023",
+      "crashes": 41487,
+      "killed": 169,
+      "seriously_injured": 1037,
+      "ksi": 1206,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2023"
+    },
+    {
+      "id": "2024",
+      "crashes": 40363,
+      "killed": 201,
+      "seriously_injured": 976,
+      "ksi": 1177,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2024"
+    },
+    {
+      "id": "2025",
+      "crashes": 36289,
+      "killed": 176,
+      "seriously_injured": 910,
+      "ksi": 1086,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2025"
+    },
+    {
+      "id": "2026",
+      "crashes": 26155,
+      "killed": 105,
+      "seriously_injured": 652,
+      "ksi": 757,
+      "view": "https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?y=2026"
+    }
+  ]
+}

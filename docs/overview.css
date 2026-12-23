@@ -1,0 +1,53 @@
+*{box-sizing:border-box}body{margin:0;font:1rem/1.55 Inter,Arial,sans-serif;color:#112f40;font-variant-numeric:tabular-nums}
+html[lang=en] [lang=es]:not(a),html[lang=es] [lang=en]:not(a){display:none}
+a{color:#005a88;text-underline-offset:.25em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid #168bb4;outline-offset:5px}
+header,.hero{background:#102e45;color:white}header a,.hero a{color:inherit}
+.wrap{max-width:1200px;margin:auto;width:90%}
+header .wrap,header strong,nav,.links,footer .wrap{display:flex;align-items:center;gap:24px}
+header .wrap{padding:16px 0;justify-content:space-between;border-bottom:1px solid #426177}
+header strong{gap:12px;font-size:1.1rem;line-height:1.15}header img{width:44px}
+header small{display:block;font-weight:400;font-size:.8rem;color:#c4dfe8;margin-top:5px}
+nav{font-size:.95rem}nav a{padding:8px 0}
+.hero{position:relative;isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-1;inset:0 0 0 46%;background:linear-gradient(90deg,#102e45,transparent 40%),url(overview-map.svg) center/cover no-repeat}
+.intro{padding:clamp(48px,5vw,80px) 0;width:52%}
+h1,h2,h3,p,figure,ul{margin:0}
+h1,h2{line-height:1.1;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(2.2rem,4vw,3.85rem)}
+.intro p{color:#dcecf1;font-size:1.12rem;max-width:48ch;margin:20px 0 28px}
+.links{flex-wrap:wrap;gap:12px 24px}
+.primary{display:inline-flex;align-items:center;gap:14px;padding:13px 20px;background:#83d6df;border-radius:5px;text-decoration:none;color:#102e45!important;font-weight:700}
+.primary:hover{background:#a8e3eb}
+.findings,.resources{display:grid;gap:6%;grid-template-columns:42% 52%;padding:52px 0}
+.kicker{color:#016e79;font-size:.85rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+h2{font-size:clamp(1.85rem,2.7vw,2.5rem);margin:10px 0 20px}
+.findings p:not(.kicker){margin:12px 0 18px}
+figure{align-self:center}figcaption{font-weight:700;font-size:1.04rem}
+.bars{display:flex;gap:2.6%;height:178px;margin:20px 0 32px;background:repeating-linear-gradient(to top,#dfe7ea 0 1px,transparent 1px 25%);align-items:end;border-bottom:1px solid #99acb5}
+.bars a{height:var(--value);display:block;flex:1;position:relative;text-align:center;background:#68899c;color:#112f40;text-decoration:none;font-size:.8125rem}
+.bars a:last-child{background:#007782}.bars a:hover,.bars a:focus{background:#005a88}
+.bars b,.bars span{position:absolute;left:50%;transform:translateX(-50%)}.bars b{bottom:100%;padding-bottom:3px}.bars span{top:100%;padding-top:5px}
+.note,footer{font-size:.9rem;color:#485f6c}
+.resources{border-top:1px solid #ccdade}
+ul{list-style:none;padding:0}li{border-bottom:1px solid #ccdade}
+li a{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:14px 0;text-decoration:none;font-weight:600}
+li a:hover{text-decoration:underline}li a:after{content:"";width:8px;height:8px;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0;flex:none;margin-right:6px}
+footer{background:#edf4f6;padding:24px 0}footer .wrap{justify-content:space-between}
+@media(max-width:950px){
+  .findings,.resources{grid-template-columns:1fr;gap:24px;padding:35px 0}
+  .hero:before{left:50%;opacity:.78}.intro{width:60%}
+  nav a:first-child{display:none}
+}
+@media(max-width:680px){
+  .intro{width:100%;padding:35px 0 44px}
+  .hero:before{left:0;opacity:.25;background:linear-gradient(90deg,#102e45 5%,transparent),url(overview-map.svg) center/cover}
+  h1{font-size:2.2rem}header strong{font-size:.95rem;gap:6px}header img{width:31px}
+  header small{font-size:.72rem}header .wrap{gap:8px}nav{font-size:.85rem}
+  footer .wrap{display:block}.links{gap:16px}.intro p{font-size:1rem}
+}
+@media(max-width:500px){
+  .bars{display:grid;gap:9px;margin:18px 40px 18px 45px;height:auto;background:none;border:0}
+  .bars a{width:var(--value);height:18px;font-size:.86rem}
+  .bars span,.bars b{top:50%;transform:translateY(-50%);bottom:auto;padding:0;text-align:left}
+  .bars span{left:-45px}.bars b{left:calc(100% + 8px)}
+}

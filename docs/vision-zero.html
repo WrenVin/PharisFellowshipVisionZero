@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Houston Traffic Crash Dashboard: Traffic Deaths and Serious Injuries in Houston</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Houston Traffic Crash Dashboard","alternateName":"Houston Crash Dashboard","url":"https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html"}</script>
+<meta name="application-name" content="Houston Traffic Crash Dashboard" />
+<meta name="description" content="An interactive map and dashboard of where people are killed or seriously injured on Houston's city streets, 2016 to 2026. Filter by district, super neighborhood, travel mode and more." />
+<link rel="canonical" href="https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html" />
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Houston Traffic Crash Dashboard" />
+<meta property="og:title" content="Houston Traffic Crash Dashboard" />
+<meta property="og:description" content="An interactive map and dashboard of where people are killed or seriously injured on Houston's city streets, 2016 to 2026. Filter by district, super neighborhood, travel mode and more." />
+<meta property="og:url" content="https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html" />
+<!-- preview image: docs/og-image.png, made by src/make_og_image.py (rerun after each data refresh) -->
+<meta property="og:image" content="https://wrenvin.github.io/PharisFellowshipVisionZero/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Houston Traffic Crash Dashboard: map of Houston streets shaded by people killed or seriously injured" />
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://wrenvin.github.io/PharisFellowshipVisionZero/og-image.png" />
+<meta name="twitter:title" content="Houston Traffic Crash Dashboard" />
+<meta name="twitter:description" content="An interactive map and dashboard of where people are killed or seriously injured on Houston's city streets, 2016 to 2026. Filter by district, super neighborhood, travel mode and more." />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#15212b;--muted:#434e59;--line:#d7dce2;--panel:#f7f8fa;--accent:#b4232a;
+    --sans:'Public Sans',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;color-scheme:light}
+  body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .barhit{fill:transparent;transition:fill .1s}
+  .barhit:hover,.barhit:focus-visible{fill:#005a8810;stroke:var(--act);stroke-width:1.5;rx:2;outline:none}
+  .chartsvg polyline{pointer-events:none}
+  /* dual-handle range slider under the year / hour / day-of-week charts */
+  .rng{margin-top:8px}
+  .rng .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:1px}
+  .rng .lab b{color:var(--ink);font-weight:600}
+  .dual{position:relative;height:22px}
+  .dual input[type=range]{position:absolute;width:100%;margin:0;pointer-events:none;-webkit-appearance:none;
+    background:none;top:6px}
+  .dual input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;height:15px;
+    width:15px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 1px 3px rgba(16,24,40,.35);cursor:pointer}
+  .dual input[type=range]::-moz-range-thumb{pointer-events:auto;height:13px;width:13px;border-radius:50%;
+    background:var(--accent);border:2px solid #fff;cursor:pointer}
+  .dual .track{position:absolute;top:11px;height:4px;left:0;right:0;background:var(--line);border-radius:2px}
+  .dual .fill{position:absolute;top:11px;height:4px;background:var(--accent);border-radius:2px}
+  *{box-sizing:border-box}
+  html,body{margin:0;font-family:var(--sans);color:var(--ink);background:#e9edf2}
+  a{color:#1d4ed8}
+  .leaflet-bar,.leaflet-control-layers{box-shadow:none!important;border:1px solid var(--line)!important;border-radius:2px!important}
+  .leaflet-bar a{border-radius:0!important}
+  .leaflet-popup-content-wrapper{border-radius:2px!important;box-shadow:none!important;border:1px solid var(--line)}
+  .leaflet-popup-tip{box-shadow:none!important}
+  .tag{font-size:13px;color:var(--muted);margin-top:3px}
+  /* visible keyboard focus for all interactive controls */
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  .info{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;
+    border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);
+    font:italic 700 10px/1 Georgia,serif;cursor:pointer;margin-left:5px;vertical-align:middle;padding:0}
+  .info:hover{border-color:var(--accent);color:var(--accent)}
+  .tip{display:none;font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.45;
+    background:var(--panel);border-radius:2px;padding:7px 9px}
+  .tip.show{display:none}   /* tip text is shown in the floating #tipbox instead */
+  #tipbox{position:absolute;z-index:1300;width:290px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #a9aeb1;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:10px 30px 10px 12px;font-size:13px;line-height:1.5;color:var(--ink);display:none}
+  #tipbox.show{display:block}
+  #tipbox .tx{position:absolute;top:4px;right:6px;border:none;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--muted);padding:2px}
+  .info[aria-expanded=true]{background:var(--act);color:#fff;border-color:var(--act)}
+  .card h3 .ic{display:inline-flex;vertical-align:-2px;margin-right:6px}
+  .card h3 .ic svg{width:15px;height:15px;display:block}
+  .bleg{display:flex;gap:14px;margin-top:9px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .bleg span{display:flex;align-items:center;gap:5px}
+  .main{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+  .ctrl{flex:0 0 210px;background:#fff;border:1px solid var(--line);border-radius:2px;padding:11px 13px}
+  .ctrl h3{font-size:12.5px;color:var(--ink);margin:0 0 4px;font-weight:600}
+  .ctrl .grp{margin-bottom:10px}
+  .ctrl select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:2px;
+    font-size:13px;background:#fff;color:var(--ink);font-family:inherit;cursor:pointer;color-scheme:light}
+  .ctrl select option{background:#fff;color:var(--ink)}
+  .ctrl input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:2px;
+    font-size:13px;background:#fff;color:var(--ink);font-family:inherit;color-scheme:light}
+  .ctrl input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .ctrl .note{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+  .opt,.toggle{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;cursor:pointer}
+  .opt input,.toggle input{margin:0}
+  #mapwrap{flex:1 1 420px;min-width:300px;min-height:460px;position:relative;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  #map{height:100%}
+  /* compact segmented control (Show / Display as) in the sidebar */
+  .seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .seg label{flex:1;text-align:center;padding:5px 6px;cursor:pointer;background:#fff;color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .seg label:has(input:checked){background:#fbe9ea;color:#7a1419;font-weight:600}
+  .seg input{position:absolute;opacity:0;width:0;height:0}
+  #viewing{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:500;
+    background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:2px;
+    padding:5px 13px;font-size:12px;box-shadow:none}
+  #legend{position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(255,255,255,.94);
+    border:1px solid var(--line);border-radius:2px;padding:8px 11px;font-size:12px;min-width:188px;max-width:250px}
+  #legend .grad{height:9px;border-radius:3px;margin:5px 0 2px;width:100%}
+  .area-sub{margin-top:6px}
+  #legend .ends{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
+  #legend .key{display:flex;align-items:center;gap:6px;margin-top:7px}
+  #info{position:absolute;right:10px;top:10px;width:250px;max-height:calc(100% - 20px);overflow-y:auto;z-index:600;
+    background:#fff;border:1px solid var(--line);border-radius:2px;box-shadow:none;display:none;animation:panelFade .28s ease}
+  #info .hd{padding:11px 13px 8px;border-bottom:1px solid var(--line)}
+  #info .hd .n{font-size:15px;font-weight:700}
+  #info .hd .c{font-size:11px;color:var(--muted);margin-top:2px}
+  #info .x{position:absolute;top:7px;right:10px;border:none;background:none;font-size:18px;color:var(--muted);cursor:pointer}
+  #info .g{padding:8px 13px}
+  #info .g h4{font-size:12px;color:var(--ink);margin:6px 0 4px;font-weight:600}
+  #info .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}
+  #info .kv .k{color:var(--muted)}
+  #info .kv .v{font-weight:600;text-align:right}
+  #info .kv .v.bad{color:#7a1419}
+  .below{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;align-items:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:2px;padding:9px 12px}
+  .card h3{font-size:13.5px;margin:0 0 1px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .card .sub{font-size:12px;color:var(--muted);margin-bottom:9px;min-height:15px}
+  .worst-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 6px;border-radius:2px;cursor:pointer;animation:rowIn .32s ease both}
+  .worst-row:hover{background:#f3f4f6}
+  .worst-name{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .worst-rank{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:2px;background:#eef0f3;color:#5b6672;font-size:11px;font-weight:700}
+  .worst-n{font-weight:700;color:#a50f15;font-variant-numeric:tabular-nums;flex:none}
+  .stack{display:flex;height:30px;border-radius:2px;overflow:hidden;font-size:11.5px}
+  .stack div{white-space:nowrap;overflow:hidden;transition:width .55s cubic-bezier(.4,0,.2,1)}
+  .stack div{display:flex;align-items:center;justify-content:center;color:#fff}
+  .legrow{display:flex;gap:14px;margin-top:9px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .legrow span{display:flex;align-items:center;gap:5px}
+  .dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .foot{font-size:12px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:12px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  #loading{position:absolute;inset:0;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:12px;color:var(--muted);font-size:13px;z-index:700;text-align:center;padding:0 16px}
+  #loading.err{color:var(--ink)}
+  #loading.err a{color:#1d4ed8}
+  .spinner{width:34px;height:34px;border:3px solid #e3e7ec;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  #loading.err .spinner{display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* manual "blink" burst: a few emphatic flashes, then it removes itself */
+  .blink{width:11px;height:11px;border-radius:50%;background:#c0151a;animation:blinkBurst .75s ease-out 5}
+  .blink.oth{background:#f0884c}
+  @keyframes blinkBurst{0%{box-shadow:0 0 0 0 rgba(192,21,26,.75);opacity:1}60%{box-shadow:0 0 0 20px rgba(192,21,26,0);opacity:.55}100%{box-shadow:0 0 0 0 rgba(192,21,26,0);opacity:1}}
+  .blinkbtn{width:100%;padding:8px 10px;border:1px solid var(--accent);border-radius:2px;background:#fbe9ea;
+    color:#7a1419;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+  .blinkbtn:hover:not(:disabled){background:#f7d9db}
+  .blinkbtn:disabled{border-color:var(--line);background:var(--panel);color:var(--muted);cursor:default}
+  /* share-this-view button (copies the URL, which already encodes the current filters/selection) */
+  .sharebtn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid var(--line);border-radius:2px;
+    background:#fff;color:var(--ink);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;
+    transition:border-color .2s,color .2s,background .2s}
+  .sharebtn svg{width:15px;height:15px}
+  .sharebtn:hover{border-color:var(--accent);color:#7a1419}
+  .sharebtn.ok{background:#e7f4ec;border-color:#3a9e78;color:#2e7d52}
+  .topbtns{display:flex;gap:8px;align-items:center}
+  .topbtn{padding:7px 13px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--muted);
+    font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s}
+  .topbtn:hover{border-color:var(--accent);color:#7a1419}
+  #fbmodal{margin:auto;border:0;padding:0;border-radius:8px;width:min(640px,100% - 26px);max-width:none;max-height:92dvh;overscroll-behavior:contain}
+  #fbmodal::backdrop{background:#08263e8a}
+  #fbmodal .fbframe{width:100%;height:600px;max-height:68vh;border:0;border-radius:2px;background:var(--panel)}
+  .sheet{background:#fff;border-radius:2px;max-width:640px;width:100%;box-shadow:none}
+  .sheet .shd{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+  .sheet .shd h2{font-size:18px;margin:0;font-weight:700}
+  .sheet .shd .x{border:none;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:0 2px}
+  .sheet .sbody{padding:6px 22px 20px}
+  .sheet section{padding:13px 0;border-bottom:1px solid var(--panel)}
+  .sheet section:last-child{border-bottom:none}
+  .sheet section h3{font-size:13.5px;color:var(--ink);margin:0 0 5px;font-weight:700}
+  .sheet section p{font-size:13px;line-height:1.55;color:var(--ink);margin:0 0 6px}
+  .sheet section p:last-child{margin-bottom:0}
+  .sheet section .lbl{font-weight:600}
+  .sheet a{color:#1d4ed8}
+  /* "Build your report" configuration overlay (never printed) */
+  /* --- filter-transition polish: panels animate in as the data updates --- */
+  .chartsvg rect.bar{transition:y .55s cubic-bezier(.4,0,.2,1),height .55s cubic-bezier(.4,0,.2,1),opacity .35s ease}
+  .kpi .v{transition:color .3s ease}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:none}}
+  @keyframes panelFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){
+    .stack,.stack div,.chartsvg,.chartsvg rect,.worst-row,#info,.kpi .v{animation:none!important;transition:none!important}
+  }
+  @media(max-width:1100px){.below{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:680px){.ctrl{flex-basis:100%}.below{grid-template-columns:1fr}}
+  #report{display:none}
+  /* Shared chart, filter, and report controls */
+  :root{--fatal:#a3302a;--serious:#df735c;--ink:#1b1b1b;--muted:#565c65;--line:#dfe1e2;--panel:#f0f0f0;--act:#005ea2;--act-dk:#1a4480;--act-lt:#e7f2f8;--navy:#162e51}
+  html,body{background:#fff}
+  a{color:var(--act)}
+  :focus-visible{outline:2px solid #2491ff;outline-offset:2px;border-radius:0}
+  .chip{display:inline-flex;align-items:center;gap:2px;font-size:13px;line-height:1;padding:5px 4px 5px 9px;border:1px solid #a9aeb1;border-radius:2px;background:#fff;color:var(--ink)}
+  .chip.base{padding-right:9px;background:var(--panel);border-color:var(--panel);color:var(--ink)}
+  .chip.on{border-color:var(--act);background:var(--act-lt)}
+  .chip button{border:none;background:none;font-size:15px;line-height:1;padding:0 4px;margin-left:2px;cursor:pointer;color:var(--act)}
+  .chip button:hover{color:var(--act-dk)}
+  .card .sub .skip{display:block;color:var(--act-dk);margin-top:2px}
+  .card h3 .ic{display:none}
+  .ctrl{background:var(--panel);border:none;padding:14px}
+  .ctrl h3{font-size:13.5px;font-weight:700}
+  .ctrl .grp{margin-bottom:14px}
+  .ctrl select,.ctrl input[type=text]{border-color:#71767a}
+  .ctrl input[type=text]:focus{border-color:var(--act)}
+  .seg{border-color:#a9aeb1;background:#fff}
+  .seg label{color:var(--ink)}
+  .seg label+label{border-left:1px solid #a9aeb1}
+  .seg label:has(input:checked){background:var(--act);color:#fff}
+  .info{border-color:#a9aeb1;color:var(--act)}
+  .info:hover{border-color:var(--act);color:var(--act-dk)}
+  .tip{background:#fff;border:1px solid var(--line)}
+  .blinkbtn{background:#fff;border-color:var(--act);color:var(--act)}
+  .blinkbtn:hover:not(:disabled){background:var(--act-lt)}
+  .dual input[type=range]::-webkit-slider-thumb{background:var(--act);box-shadow:none}
+  .dual input[type=range]::-moz-range-thumb{background:var(--act)}
+  .dual .fill{background:var(--act)}
+  .below{gap:28px;margin-top:24px}
+  .card{border:none;border-top:2px solid var(--ink);padding:12px 0 0;background:transparent}
+  .card h3{font-size:15px}
+  .worst-row:hover{background:var(--panel)}
+  .rc-check input,.toggle input{accent-color:var(--act)}
+  .ctrl select:focus,.rc-field select:focus,.rc-field input[type=text]:focus{border-color:var(--act)}
+  .ctrl{flex-basis:236px;overflow-x:hidden}
+  .seg label{flex:1 1 0;min-width:0;padding:5px 3px;overflow:hidden;text-overflow:ellipsis}
+  .secd{border-top:1px solid #c9cdd1}.secd:first-child{border-top:none}
+  .secd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink);padding:11px 0}
+  .secd:first-child>summary{padding-top:0}
+  .secd>summary::-webkit-details-marker{display:none}
+  .secd>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin-top:-4px}
+  .secd[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+  .secd>summary:hover{color:var(--act)}
+  .secd[open]{padding-bottom:4px}
+  .secn{font-size:12px;font-weight:700;color:#fff;background:var(--act);padding:1px 7px;border-radius:9px}.secn:empty{display:none}
+  .below{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .below .wide{grid-column:1/-1}.below .span2{grid-column:span 2}
+  .hb{display:grid;grid-template-columns:minmax(110px,46%) 1fr auto;align-items:center;gap:8px;padding:3px 4px;margin:0 -4px;font-size:13px}
+  .hb-click{cursor:pointer}.hb-click:hover{background:var(--act-lt)}
+  .hb-off{opacity:.42}.hb-on .hb-l{font-weight:700}
+  .hb-l{color:var(--ink);line-height:1.25}
+  .hb-t{display:flex;height:14px;background:transparent}
+  .hb-f{background:var(--fatal);height:100%}.hb-s{background:var(--serious);height:100%;margin-left:0}
+  .hb-s:not([style*='width:0%']){border-left:2px solid #fff}
+  .hb-f,.hb-s{transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .slice{transition:stroke-dasharray .5s cubic-bezier(.4,0,.2,1),stroke-dashoffset .5s cubic-bezier(.4,0,.2,1),opacity .3s}
+  .heat .hc{transition:background-color .45s ease,opacity .3s}
+  @media (prefers-reduced-motion:reduce){.hb-f,.hb-s,.slice,.heat .hc{transition:none}}
+  .hb-v{font-variant-numeric:tabular-nums;color:var(--ink);min-width:44px;text-align:right}
+  .hbh{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 0 4px}
+  .card .note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+  @media(max-width:1100px){.below{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .below>.card{min-width:0}
+  @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
+</style>
+<link rel="icon" type="image/svg+xml" href="houston-mark.svg">
+<link rel="stylesheet" href="dashboard.css?v=dash32">
+</head>
+<body data-page="map">
+<script>
+if(new URLSearchParams(location.search).get('lang')==='es'){
+  document.documentElement.lang='es';
+  const catalog=document.createElement('script');
+  catalog.src='dashboard-es.js?v=dash34';
+  catalog.onerror=()=>{document.documentElement.lang='en';};
+  document.head.append(catalog);
+}
+</script>
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embedded');</script>
+<header id="embed-bar">
+  <div><strong id="embed-title">Houston Traffic Crash Dashboard</strong><p id="embed-caption" role="status">Loading crash data…</p></div>
+  <div><button id="embed-reset" hidden>Original view</button><a id="embed-full" target="_blank" rel="noopener" href="vision-zero.html">Open dashboard</a></div>
+</header>
+<a class="skip-content" href="#results">Skip to results</a>
+<header class="masthead">
+  <div class="topline">
+    <a class="identity" href="#map" data-page="map">
+      <img src="houston-mark.svg" width="52" height="52" alt="">
+      <span>Houston Traffic Crash Dashboard<small>Pharis Fellowship, University of Houston</small></span>
+    </a>
+    <button type="button" id="language-link" lang="es" aria-label="Cambiar a español" title="Español"><span>Español</span><abbr>ES</abbr></button>
+    <button id="options" aria-label="Dashboard menu" aria-controls="actions" aria-expanded="false"><i data-icon="menu"></i></button>
+    <div id="actions">
+      <a class="method-link" href="#methods" data-page="methods"><i data-icon="book"></i>Data &amp; methods</a>
+      <button id="export-btn" aria-haspopup="dialog" aria-controls="downloads" disabled><i data-icon="download"></i>Download</button>
+      <button id="share"  aria-label="Share" disabled><i data-icon="share"></i><span class="lbl">Share</span></button>
+      <button id="report-btn" aria-haspopup="dialog" aria-controls="rcfg" disabled><i data-icon="doc"></i>Create report</button>
+    </div>
+  </div>
+</header>
+<div id="network-status" role="status"></div>
+<div id="share-notice" role="status" aria-live="polite"></div>
+<main class="wrap">
+  <div id="toolbar">
+    <div id="fields" class="tools" role="group" aria-label="Shared filters" inert>
+      <div class="field location-field">
+        <label for="search">Location</label>
+        <div id="lookup">
+          <i data-icon="search"></i>
+          <input type="search" id="search" placeholder="Search streets, intersections or areas" role="combobox" aria-label="Search streets, intersections or areas" autocomplete="off" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+          <button id="clear-query" aria-label="Clear location" hidden>×</button>
+          <div id="suggestions" role="listbox" aria-label="Locations" hidden></div>
+          <div id="searchnote" role="status"></div>
+        </div>
+      </div>
+      <div class="field date-field">
+        <span id="date-title">Date range</span>
+        <button class="tool date picker" id="dates" aria-labelledby="date-title date-label" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-pop"><i data-icon="date"></i><span id="date-label">All dates</span><i data-icon="chevron"></i></button>
+        <div id="date-pop" role="dialog" aria-labelledby="picker-title" hidden>
+          <div class="picker-heading"><h2 id="picker-title">Date range</h2><button id="date-close" aria-label="Close date range"><i data-icon="close"></i></button></div>
+          <div id="periods" role="group" aria-label="Common date ranges"></div>
+          <div class="date-parts">
+            <span>From</span><select aria-label="From month" id="start-mo"></select><select aria-label="From year" id="start-yr"></select>
+            <span>To</span><select aria-label="To month" id="end-mo"></select><select aria-label="To year" id="end-yr"></select>
+          </div>
+          <p id="range-note" aria-live="polite"></p>
+          <div class="picker-footer"><button id="date-cancel">Cancel</button><button id="date-apply">Apply dates</button></div>
+        </div>
+      </div>
+      <div class="field mode-field choice">
+        <label for="travel" id="travel-title">Travel mode</label>
+        <button type="button" class="tool picker" id="travel" aria-labelledby="travel-title travel-label" aria-controls="travel-pop" aria-expanded="false" aria-haspopup="menu">
+          <i data-icon="travel"></i><span id="travel-label">All travel modes</span><i data-icon="chevron"></i>
+        </button>
+        <div class="choice-menu" id="travel-pop" role="menu" aria-labelledby="travel-title" hidden>
+          <h2>Travel mode</h2>
+          <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" value="all">All travel modes<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="veh">Driving or riding<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="ped">Walking<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="bike">Biking<i data-icon="check"></i></button>
+        </div>
+      </div>
+      <div class="field road-field choice">
+        <label for="roads" id="roads-title">Road coverage</label>
+        <button type="button" class="tool picker" id="roads" aria-labelledby="roads-title roads-label" aria-controls="roads-pop" aria-expanded="false" aria-haspopup="menu">
+          <i data-icon="road"></i><span id="roads-label">Surface streets only</span><i data-icon="chevron"></i>
+        </button>
+        <div class="choice-menu" id="roads-pop" role="menu" aria-labelledby="roads-title" hidden>
+          <h2>Road coverage</h2>
+          <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" value="streets">Surface streets only<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="frontage">With frontage roads<i data-icon="check"></i></button>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="freeways">All roads and freeways<i data-icon="check"></i></button>
+        </div>
+      </div>
+      <button class="tool refine" id="refine" aria-haspopup="dialog" aria-controls="filters"><i data-icon="filter"></i><span><span class="more-label">More </span>filters</span></button>
+    </div>
+    <div id="tool-status" role="status"></div>
+    <div class="view-bar">
+      <nav aria-label="Dashboard views" class="sections">
+        <a href="#map" data-page="map" aria-current="page"><i data-icon="map"></i>Map</a>
+        <a href="#rankings" data-page="rankings"><i data-icon="rankings"></i>Rankings</a>
+        <a href="#trends" data-page="trends"><i data-icon="trends"></i>Trends</a>
+      </nav>
+      <div class="shared">
+        <span class="scope-note" title="Filters apply across views"><i data-icon="link"></i><span id="scope-message">Filters apply across views</span></span>
+        <div id="filter-rail" hidden>
+          <button class="pan-filters" id="earlier-filters" aria-label="Show earlier filters" aria-controls="fb-chips"><i data-icon="chevron"></i></button>
+          <div id="fb-chips" class="selections" role="group" aria-label="Active filters" aria-live="polite"></div>
+          <button class="pan-filters" id="later-filters" aria-label="Show more active filters" aria-controls="fb-chips"><i data-icon="chevron"></i></button>
+        </div>
+        <button id="reset-views" hidden>Reset all</button>
+      </div>
+    </div>
+  </div>
+  <dialog id="study-editor" aria-labelledby="study-heading">
+    <h2 id="study-heading">Draw a study area</h2>
+    <p>Click the map to add corners in order. Drag a corner to move it, or enter coordinates below. Only crashes within Houston are counted.</p>
+    <div id="study-map" aria-label="Study area map" role="region"></div>
+    <label for="corners">Latitude, longitude</label>
+    <p id="study-format">One pair per line, up to 32 corners. For example, 29.7604, -95.3698. Coordinates appear in the dashboard link.</p>
+    <textarea id="corners" rows="4" spellcheck="false" aria-describedby="study-format"></textarea>
+    <p id="study-message" role="status"></p>
+    <div><button id="study-undo">Undo last corner</button><button id="study-cancel">Cancel</button><button id="study-apply" disabled>Apply area</button></div>
+  </dialog>
+  <dialog id="filters" aria-labelledby="filter-title">
+    <div class="drawer-top"><h2 id="filter-title">More filters</h2><button aria-label="Close filters" data-done>×</button></div>
+        <div class="ctrl">
+      <details class="secd" data-sec="where">
+        <summary class="sec">Area<span class="secn" id="secn-where"></span></summary>
+      <div class="grp" id="area-grp">
+        <h3><label for="areatype">Area type</label> <button class="info" onclick="toggleTip(this)" aria-label="About area filters">i</button></h3>
+        <select id="areatype">
+          <option value="">Whole city</option>
+          <option value="district">Council district</option>
+          <option value="sn">Super neighborhood</option>
+          <option value="mgmt">Management district</option>
+          <option value="tirz">TIRZ (tax increment zone)</option>
+          <option value="hpd">HPD patrol division</option>
+          <option value="zip">ZIP code</option>
+          <option value="tract">Census tract</option>
+        </select>
+        <select id="areasel" aria-label="Area" class="area-sub" disabled><option value="">Choose an area type</option></select>
+        <button type="button" id="study-open" aria-haspopup="dialog">Draw study area</button>
+        <div class="note" id="area-note" aria-live="polite"></div>
+        <div class="tip">Narrow the dashboard to one council district, super neighborhood, management district, TIRZ, HPD patrol division, ZIP code, or Census tract. Only areas at least 95% inside the city limits are listed. School districts and county precincts cross the city line, so they are not included.</div>
+        <select id="district" hidden aria-hidden="true" tabindex="-1"></select>
+        <select id="snsel" hidden aria-hidden="true" tabindex="-1"></select>
+      </div>
+      </details>
+      <details class="secd" data-sec="who">
+        <summary class="sec">People<span class="secn" id="secn-who"></span></summary>
+      <div class="grp">
+        <h3><label for="agesel">Age of person hurt</label> <button class="info" onclick="toggleTip(this)" aria-label="About age and sex">i</button></h3>
+        <select id="agesel">
+          <option value="0">All ages</option><option value="1">Under 15</option><option value="2">15 to 24</option>
+          <option value="3">25 to 44</option><option value="4">45 to 64</option><option value="5">65 and older</option>
+        </select>
+        <div class="tip">Age and sex come from the crash report for each person killed or seriously injured. Choosing one shows crashes where at least one person in that group was killed or seriously injured.</div>
+      </div>
+      <div class="grp">
+        <h3 id="sex-h">Sex of person hurt</h3>
+        <span class="seg" role="group" aria-labelledby="sex-h">
+          <label><input type="radio" name="sexf" value="0" checked> All</label>
+          <label><input type="radio" name="sexf" value="1"> Male</label>
+          <label><input type="radio" name="sexf" value="2"> Female</label>
+        </span>
+      </div>
+      </details>
+      <details class="secd" data-sec="when">
+        <summary class="sec">Day and time<span class="secn" id="secn-when"></span></summary>
+      <div class="grp">
+        <h3><label for="mosel">Month of year</label></h3>
+        <select id="mosel"></select>
+      </div>
+      <div class="grp">
+        <h3><label for="dowsel">Day of week</label></h3>
+        <select id="dowsel"></select>
+      </div>
+      <div class="grp">
+        <h3><label for="hrsel">Time of day</label></h3>
+        <select id="hrsel"></select>
+      </div>
+      </details>
+      <details class="secd" data-sec="circumstances">
+        <summary class="sec">Circumstances<span class="secn" id="secn-circumstances"></span></summary>
+      <div class="grp">
+        <h3><label for="lightsel">Lighting</label> <button class="info" onclick="toggleTip(this)" aria-label="About lighting">i</button></h3>
+        <select id="lightsel">
+          <option value="0">Any lighting</option><option value="1">Daylight</option><option value="3">Dawn or dusk</option>
+          <option value="9">Dark (all)</option><option value="2">Dark, with street lights</option><option value="4">Dark, no street lights</option>
+        </select>
+        <div class="tip">Lighting is what the officer recorded at the scene. <b>Dawn or dusk</b> is twilight, the low light just before sunrise or just after sunset. <b>Dark, with street lights</b> means it was dark and the road had street lighting. <b>Dark, no street lights</b> means it was dark with no street lighting. <b>Dark (all)</b> also includes dark crashes where the officer did not record the lighting.</div>
+      </div>
+      <div class="grp">
+        <h3><label for="facsel">Contributing factor</label> <button class="info" onclick="toggleTip(this)" aria-label="About contributing factors">i</button></h3>
+        <select id="facsel">
+          <option value="0">Any factor</option><option value="1">Speeding</option><option value="2">Driver failed to yield</option>
+          <option value="16">Ran a red light or stop sign</option><option value="8">Distracted driving</option><option value="4">Alcohol or drugs</option>
+        </select>
+        <div class="tip">Shows crashes where the officer recorded this factor for a driver or vehicle. Speeding includes unsafe speed and failing to control speed.</div>
+      </div>
+      </details>
+      <details class="secd" data-sec="roads">
+        <summary class="sec">Roads<span class="secn" id="secn-roads"></span></summary>
+      <div class="grp">
+        <h3>Road owner <button class="info" onclick="toggleTip(this)" aria-label="About road ownership">i</button></h3>
+        <span class="seg">
+          <label title="All roads"><input type="radio" name="owner" value="all" checked> All</label>
+          <label title="City-owned only"><input type="radio" name="owner" value="city"> City</label>
+          <label title="TxDOT (state) only"><input type="radio" name="owner" value="txdot"> TxDOT</label>
+        </span>
+        <div class="tip">Road ownership comes from TxDOT's roadway inventory. The City needs TxDOT's approval to change a state-owned road. Toll roads appear only under All, and only when freeways are included.</div>
+      </div>
+      <div class="grp drawer-coverage">
+        <h3><label for="roadsel">Roads included</label> <button class="info" onclick="toggleTip(this)" aria-label="About which roads are included">i</button></h3>
+        <select id="roadsel">
+          <option value="streets" selected>Streets only</option>
+          <option value="frontage">Streets and frontage roads</option>
+          <option value="freeways">Streets, frontage roads and freeways</option>
+        </select>
+        <div class="note" id="fwy-note" aria-live="polite"></div>
+        <div class="tip"><b>Streets only</b> (the default): city streets, including state-owned arterials. <b>Frontage roads</b> run alongside freeways and have driveways, bus stops and people walking. <b>Freeways</b> adds freeway and toll-road main lanes and ramps, about 28% of traffic deaths: on the map, freeways are shaded sections between ramps, one per direction, and each interchange's ramps count together. Every number, chart and table follows this choice.</div>
+      </div>
+      </details>
+      <details class="secd" data-sec="map">
+        <summary class="sec">Map<span class="secn" id="secn-map"></span></summary>
+      <div class="grp">
+        <h3>Show</h3>
+        <span class="seg">
+          <label title="People killed or seriously injured"><input type="radio" name="sev" value="ksi" checked> Killed/injured</label>
+          <label><input type="radio" name="sev" value="all"> All crashes</label>
+        </span>
+      </div>
+      <div class="grp">
+        <h3>Display as <button class="info" onclick="toggleTip(this)" aria-label="About display modes">i</button></h3>
+        <span class="seg">
+          <label><input type="radio" name="view" value="corridor"> Streets</label>
+          <label><input type="radio" name="view" value="streets" checked> Blocks</label>
+          <label><input type="radio" name="view" value="points"> Points</label>
+        </span>
+        <div class="tip"><b>Streets</b> shades each street by its total, including its intersections. <b>Blocks</b> shades each block and each intersection on its own. <b>Points</b> shows each crash.</div>
+      </div>
+      <div class="grp">
+        <h3>Overlay <button class="info" onclick="toggleTip(this)" aria-label="About the High Injury Network">i</button></h3>
+        <label class="toggle"><input type="checkbox" id="hin"> City's High Injury Network</label>
+        <label class="toggle"><input type="checkbox" id="schools"> Schools</label>
+        <label class="toggle"><input type="checkbox" id="parks"> Parks</label>
+        <div class="note" id="sp-note" aria-live="polite"></div>
+        <div class="tip">The <b>High Injury Network</b> is the City's 2022 list of streets with the most severe crashes. <b>Schools</b> are public and charter campuses from the Texas Education Agency. <b>Parks</b> are City of Houston parks. Federal Safe Routes to School funds can generally be used within about 2 miles of a school.</div>
+      </div>
+      <div class="grp">
+        <button id="blink" class="blinkbtn">Blink crash locations</button>
+        <div class="note" id="blink-note">Briefly highlights each crash in the current view.</div>
+      </div>
+      </details>
+    </div>
+
+
+    <div class="drawer-bottom"><button id="reset" aria-label="Reset all filters">Reset all</button><button data-done class="primary">Done</button></div>
+  </dialog>
+  <div id="results" tabindex="-1"></div>
+  <section id="explorer" aria-label="Map and findings">
+    <div id="summary" aria-busy="true" aria-live="polite"><div class="eyebrow">Citywide overview</div><h1>Houston</h1><p>Loading the latest available records…</p></div>
+    <div id="geography">
+      <div id="mapwrap">
+        <div id="map" role="region" aria-label="Interactive Houston crash map"></div>
+        <button id="recenter" title="Fit map to selection" aria-label="Fit map to selection"><i data-icon="fit"></i></button>
+        <div id="loading" role="status"><div class="spinner"></div><div>Loading Houston crash data…</div></div>
+      </div>
+      <div class="keybar"><div id="legend"></div>
+        <label class="map-style">Map as<select id="display" aria-label="Map display"><option value="streets">Blocks &amp; intersections</option><option value="corridor">Whole streets</option><option value="points">Crash locations</option></select></label>
+      </div>
+    </div>
+    <details id="section-picker" hidden>
+      <summary>Choose a section between two intersections</summary>
+      <p>The shortest connected path along this street includes both end intersections and all their approaches. On divided roads, check the highlighted path for the intended side. Other active filters still apply.</p>
+      <div>
+        <label>From<select id="section-from"></select></label>
+        <label>To<select id="section-to"></select></label>
+        <button id="section-use">Show section</button>
+        <button id="section-whole">Show full street</button>
+      </div>
+      <p id="section-status" role="status"></p>
+    </details>
+    <section id="crossing" hidden aria-labelledby="crossing-title">
+      <div class="map-heading"><h2 id="crossing-title">Intersection history</h2><a data-page="trends" href="#trends">Explore trends</a></div>
+      <p id="crossing-scope"></p>
+      <div id="crossing-data"></div>
+    </section>
+    <div id="breakdown" hidden></div>
+    <details id="road-info" hidden><summary>Street details</summary><div id="info"></div></details>
+  </section>
+  <div id="panel-loading" role="status" hidden>
+    <div class="spinner"></div><span>Loading Houston crash data…</span>
+    <button type="button" hidden>Try again</button>
+  </div>
+  <section class="below" hidden>
+    <div class="wide section-heading">
+      <div><h1 id="section-title"></h1><p id="section-description"></p></div>
+      <div id="trend-stats" aria-live="polite"></div>
+    </div>
+    <p class="wide" id="trend-empty" role="status" hidden>No records match these filters. Remove a filter above to widen the selection.</p>
+    <section class="wide" id="ranking-board" aria-label="Ranked locations">
+      <div class="rank-tools">
+        <div id="rank-switch" role="group" aria-label="Location type">
+          <button data-list="streets" aria-pressed="true">Streets <span></span></button>
+          <button data-list="intersections" aria-pressed="false">Intersections <span></span></button>
+          <button data-list="freeways" aria-pressed="false" hidden>Freeway sections <span></span></button>
+        </div>
+        <label>Rank by <select id="rank-order"></select></label>
+      </div>
+      <div class="rank-help grp"><span id="rank-sub"></span><button class="info" aria-label="About these rankings" onclick="toggleTip(this)">i</button><div class="tip" id="rank-tip"></div></div>
+      <div class="pair-tools">
+        <button id="pair-toggle" type="button" aria-expanded="false" aria-controls="pair-panel">Compare locations</button>
+        <span id="pair-help" hidden>Select two rows from any page of this list. Finish comparing to open locations on the map.</span>
+      </div>
+      <div id="pair-panel" hidden>
+        <div id="pair-status" role="status"></div>
+        <table id="pair-results" hidden></table>
+        <button type="button" id="pair-clear" hidden>Clear comparison</button>
+      </div>
+      <table id="rank-table"></table>
+      <p id="rank-empty" hidden>No matching locations. Try a wider area or date range.</p>
+      <div id="rank-paging">
+        <button id="rank-prev" aria-controls="rank-table"><i class="rk-arrow"></i> Previous 10</button>
+        <span id="rank-range" aria-live="polite"></span>
+        <button id="rank-next" aria-controls="rank-table">Next 10 <i class="rk-arrow"></i></button>
+      </div>
+    </section>
+    <div class="wide" id="rank-notes"><span id="rank-context"></span><span id="roadfacts"></span></div>
+    <div class="card span2" data-card="trend">
+      <div class="chart-header">
+        <h3 id="trend-title">By year</h3>
+        <div id="time-grain" role="group" aria-label="Time grouping">
+          <button data-period="year" aria-pressed="true">Year</button><button data-period="month" aria-pressed="false">Month</button>
+        </div>
+      </div>
+      <div class="sub" id="trend-sub"></div>
+      <div id="time-bars" role="group" aria-label="Filter by period"></div>
+      <div class="chart-foot"><div class="bleg" id="trend-leg"></div><span id="time-readout"></span></div>
+      <div id="ytd-note" hidden>
+        <div><strong id="ytd-heading"></strong><p id="ytd-result" aria-live="polite"></p></div>
+        <button type="button" id="ytd-filter" aria-describedby="ytd-scope"></button>
+        <span id="ytd-scope">The month filter applies across views, reports and downloads.</span>
+      </div>
+    </div>
+    <div class="card" data-card="mode">
+      <h3>Travel mode</h3>
+      <div class="sub" id="mode-sub">Killed or seriously injured</div>
+      <div id="mode-bars"></div>
+    </div>
+    <details id="period-compare" class="wide comparison">
+      <summary>Compare two periods or evaluate a project</summary>
+      <p>These dates replace the date range for this table only. All other filters apply, including the month of year. Share saves both periods.</p>
+      <label class="project-option"><input id="project-mode" type="checkbox" aria-controls="project-dates"> Compare before and after a project</label>
+      <div id="project-dates" hidden>
+        <div class="period-fields">
+          <label>Opening month<select id="project-open"></select></label>
+          <label>Time on each side<select id="project-length">
+            <option value="12">One year</option><option value="24">Two years</option><option value="36">Three years</option>
+          </select></label>
+        </div>
+        <p id="project-window"></p>
+        <p>These counts do not account for changes in traffic volume or the number of people walking and biking. Changes in reporting, other projects and unusually high counts before construction can also affect the difference. This comparison alone cannot establish what the project caused.</p>
+      </div>
+      <div id="manual-dates" class="period-fields">
+        <fieldset><legend>First period</legend>
+          <label>From<select id="first-from"></select></label>
+          <label>Through<select id="first-to"></select></label>
+        </fieldset>
+        <fieldset><legend>Second period</legend>
+          <label>From<select id="second-from"></select></label>
+          <label>Through<select id="second-to"></select></label>
+        </fieldset>
+      </div>
+      <p id="period-feedback" role="status"></p>
+      <table id="period-results" hidden>
+        <caption></caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Change</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p>Annualized counts equal the observed count divided by the number of included months, multiplied by 12. They can be sensitive to seasonal differences and short periods. Change is the second value minus the first.</p>
+    </details>
+    <div class="card span2" data-card="when">
+      <h3>Day and time <button class="info" onclick="toggleTip(this)" aria-label="About the day and time chart">i</button></h3>
+      <div class="sub" id="when-sub"></div>
+      <div class="heat-scroll"><div id="hour-grid" role="group" aria-label="Filter by weekday and hour"></div></div>
+      <div class="chart-foot"><span id="heat-value"></span><div class="heat-scale">Fewer<span id="heat-key"></span>More</div></div>
+      <div class="tip">Each square is one hour of one day of the week, added up across all years shown. Darker squares have more.</div>
+    </div>
+    <div class="card" data-card="factors">
+      <h3>Contributing factors <button class="info" onclick="toggleTip(this)" aria-label="About contributing factors">i</button></h3>
+      <div class="sub" id="fac-sub"></div>
+      <div id="facbars"></div>
+      <div class="tip">Factors the police officer recorded for a driver or vehicle in the crash. A crash can have more than one, so the shares can add up to more than 100%. Speeding includes unsafe speed and failing to control speed.</div>
+    </div>
+    <div class="card" data-card="people">
+      <h3>Age and sex <button class="info" onclick="toggleTip(this)" aria-label="About age and sex">i</button></h3>
+      <div class="sub" id="ppl-sub">People killed or seriously injured</div>
+      <div id="agebars"></div>
+      <div id="sexbars" style="margin-top:12px"></div>
+      <div class="bleg" id="ppl-leg"></div>
+      <div class="tip">Counts people, not crashes. Click an age group or sex to filter the dashboard to crashes where someone in that group was killed or seriously injured.</div>
+    </div>
+    <div class="card" data-card="light">
+      <h3>Lighting</h3>
+      <div class="sub" id="light-sub"></div>
+      <div id="lightbars"></div>
+      <div class="bleg" id="light-leg"></div>
+      <div class="note" id="light-note"></div>
+    </div>
+    <div class="card" data-card="eq">
+      <h3>Neighborhood income <button class="info" onclick="toggleTip(this)" aria-label="About neighborhood income">i</button></h3>
+      <div class="sub" id="eq-sub"></div>
+      <div id="eqbars"></div>
+      <div class="note" id="eqnote"></div>
+      <div class="tip">People killed or seriously injured in crashes in neighborhoods (Census block groups) at each income level, per 100,000 people who live there, per year. Some people hurt do not live where the crash happened. Income is from the 2023 American Community Survey and covers the Harris County part of Houston.</div>
+    </div>
+    <section id="figures" class="wide" aria-labelledby="fig-title">
+      <div><h2 id="fig-title">Download a chart</h2><p>Includes the selected records, filters and data source.</p><p class="es-note" lang="es">Las gráficas se descargan en inglés.</p></div>
+      <label>Chart
+        <select id="figure-type">
+          <option value="time">Totals over time</option><option>Travel mode</option>
+          <option>Contributing factors</option><option>Lighting</option><option>Age</option><option>Sex</option>
+        </select>
+      </label>
+      <div class="fig-actions">
+        <button data-figure="svg" aria-label="Download chart as SVG">SVG</button>
+        <button data-figure="png" aria-label="Download chart as PNG">PNG</button>
+      </div>
+      <p role="status" id="figure-feedback"></p>
+    </section>
+  </section>
+  <article id="method-page" hidden>
+    <div class="method-copy">
+      <a id="return-view" href="#map" data-page="map"><i data-icon="back"></i><span>Back to map</span></a>
+      <div class="eyebrow">Data &amp; methods</div><h1>How traffic injuries are counted</h1>
+      <p class="intro">The dashboard uses police reports collected by the Texas Department of Transportation (TxDOT). A crash that seriously injures three people adds three to the injury count and one to the crash count.</p>
+      <nav class="topics" aria-label="Methodology topics">
+        <a href="#methods-dates" data-page="methods-dates">Reporting dates</a>
+        <a href="#methods-locations" data-page="methods-locations">Location matching</a>
+        <a href="#methods-rankings" data-page="methods-rankings">Street rankings</a>
+        <a href="#methods-changes" data-page="methods-changes">Corrections</a>
+        <a href="#methods-notes" data-page="methods-notes">Technical notes</a>
+        <a href="#methods-sources" data-page="methods-sources">Data sources</a>
+        <a href="#methods-cite" data-page="methods-cite">Citations</a>
+      </nav>
+      <h2 id="methods-dates">How current are the counts?</h2>
+      <p id="coverage-period">The October 2026 edition covers January 2016 through September 2026.</p>
+      <p>The cutoff is the last calendar month for which the crash file reaches the final day. Reports can arrive late or change after review, so counts can change in later editions. The file does not establish a fixed reporting delay.</p>
+      <p>Months beyond the cutoff have no published count. For a partial year, compare the same months in earlier years. For example, compare January through September of one year with January through September of another.</p>
+      <section class="coverage-check" aria-labelledby="methods-locations">
+        <div class="eyebrow">Location matching in the October 2026 edition</div>
+        <h2 id="methods-locations">Which injuries can be mapped to a road?</h2>
+        <p>Of the 11,688 people killed or seriously injured on Houston surface streets, <strong>11,447</strong> were in crashes matched to a block or intersection. The remaining <strong>241</strong> count in the city total and appear in the crash point view. They have no assigned street for ranking.</p>
+        <div class="location-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <ul class="location-key">
+          <li><b>7,973</b> At intersections</li>
+          <li><b>3,474</b> On blocks</li>
+          <li><b>241</b> Unassigned</li>
+        </ul>
+        <p class="example-note">These figures cover all travel modes from January 2016 through September 2026. They stay fixed when you filter.</p>
+        <details>
+          <summary>See all road types and audit results</summary>
+          <table class="example coverage-table">
+            <caption>People killed or seriously injured by road type</caption>
+            <thead><tr><th scope="col">Road type</th><th scope="col">Matched</th><th scope="col">Unassigned</th><th scope="col">Total</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Surface streets</th><td>11,447</td><td>241</td><td>11,688</td></tr>
+              <tr><th scope="row">Frontage roads</th><td>1,762</td><td>129</td><td>1,891</td></tr>
+              <tr><th scope="row">Freeways</th><td>3,950</td><td>57</td><td>4,007</td></tr>
+              <tr><th scope="row">Toll roads</th><td>414</td><td>50</td><td>464</td></tr>
+              <tr><th scope="row">All roads</th><td>17,573</td><td>477</td><td>18,050</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Boundaries.</strong> A crash point and the midpoint of its assigned road can fall on opposite sides of a district boundary. Across all road types, 49,792 crash records have different district labels for the point and the location. Area totals use the point. Rankings also require the mapped location to qualify.</p>
+          <p><strong>Precision.</strong> Published coordinates are rounded. Among 325,824 crashes assigned to intersections, 734 points fall outside the published outline. Only one lies more than five feet outside. These checks flag differences for review and do not reassign crashes.</p>
+          <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/tests/SPATIAL.md">Read the full spatial audit</a>
+        </details>
+      </section>
+      <h2 id="methods-rankings">What do the street rankings measure?</h2>
+      <p>Street rankings and profiles count people killed or seriously injured along the entire street, including all approaches at its intersections. With All crashes selected, they count crashes instead. A crash at Westheimer Road and Hayes Road appears in both street totals and in the separate intersection ranking. Citywide and area totals count each person or crash once, so adding street totals will overcount.</p>
+      <div class="example-head"><a href="vision-zero.html?street=Westheimer+Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
+      <table class="example"><caption class="sr-only">Westheimer Road, October 2026 edition. All travel modes on surface streets.</caption><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead>
+      <tbody><tr><th>Between intersections</th><td>43</td><td>84</td><td>127</td></tr><tr><th>At intersections</th><td>63</td><td>283</td><td>346</td></tr><tr><th>Full street (ranked)</th><td>106</td><td>367</td><td>473</td></tr></tbody></table>
+      <p class="example-note">Worked example from the October 2026 edition, all travel modes and surface streets only. Dashboard filters do not change this example.</p>
+      <h2>Do the rankings measure risk per trip?</h2>
+      <p>No. A longer or busier street can have more injuries because more people travel on it. These counts show where people were hurt. Estimating risk per trip also requires knowing how many trips people made.</p>
+      <section id="changes" aria-labelledby="methods-changes">
+        <h2 id="methods-changes">Updates and corrections</h2>
+        <p>These changes affect how the dashboard displays and counts records. The underlying crash data were last compiled on October 31, 2026.</p>
+        <details>
+          <summary>Release history</summary>
+          <ol class="history">
+            <li><time datetime="2026-12-23">December 23, 2026</time>
+              <h3>Freeway injury counts</h3>
+              <p>The freeway row in the location audit now counts 4,007 people killed or seriously injured. One crash summary lists one more serious injury than its individual records. The dashboard uses individual records and the all-roads total remains 18,050.</p>
+              <h3>Downloads and citations</h3>
+              <p>Added a field dictionary to the download dialog, a dashboard field guide, and APA and BibTeX citations for the published edition.</p>
+            </li>
+            <li><time datetime="2026-12-22">December 22, 2026</time>
+              <h3>Complete months and road matches</h3>
+              <p>Removed October 1 from totals labeled through September 30. Surface street deaths and serious injuries changed from 11,690 to 11,688. The all-roads count changed from 18,052 to 18,050. Deaths were unchanged.</p>
+              <p>Crashes without a matched road now appear under All owners only. Their locations remain visible in the crash point view. <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/tests/SPATIAL.md">Review the spatial audit</a>.</p>
+              <h3>Filters and estimates</h3>
+              <p>Combined age, sex and travel filters must match the same person. Walking and cycling involvement may overlap in crash counts. Cost estimates include all people in qualifying crashes. Select All crashes for the broader estimate.</p>
+            </li>
+            <li><time datetime="2026-12">December 2026</time>
+              <h3>Street rankings and shared intersections</h3>
+              <p>Street rankings now include shared crossings, matching street profiles. Westheimer Road has 127 people killed or seriously injured between intersections and 346 at intersections, for 473 total.</p>
+            </li>
+            <li><time datetime="2026-10-31">October 31, 2026</time>
+              <h3>Crash data edition</h3>
+              <p>Added mapped intersections and separate road coverage options for frontage roads and freeways. The latest complete month is September 2026.</p>
+            </li>
+          </ol>
+        </details>
+        <div class="correction">
+          <h3>Report a data issue</h3>
+          <p>Include the location, filters, figure you saw and any supporting source. Please leave out personal details about the people involved.</p>
+          <button type="button" id="report-issue" aria-controls="fbmodal" aria-haspopup="dialog">Open feedback form</button>
+        </div>
+      </section>
+      <h2 id="methods-notes">Technical notes and sources</h2>
+            <details><summary id="methods-scope">What's shown</summary>
+        <p>Traffic deaths and serious injuries on <span class="lbl">surface streets in the City of Houston</span>, 2016 to 2025 and part of 2026, from TxDOT's public crash records (CRIS). The map covers the City's <span class="lbl">full-purpose area</span>. Limited-purpose annexation areas are not included.</p>
+      </details>
+      <details><summary id="methods-roads">Which roads</summary>
+        <p><span class="lbl">Roads included</span> sets which roads every number covers: Streets (city streets, including state-owned arterials; the default), +Frontage (adds freeway frontage roads), or +Freeways (adds freeway and toll-road main lanes and ramps). Frontage roads are TxDOT-owned streets with driveways, bus stops and people walking; crashes police record on a frontage road are counted there. It <span class="lbl">keeps major streets whoever owns them</span>, including state roads such as S Main (US-90A), SH 6 and Westheimer (FM 1093). Austin's Vision Zero dashboard and the City's High Injury Network do the same.</p>
+        <p>With <span class="lbl">+Freeways</span>, crashes on freeway and toll-road main lanes and ramps are added. They are added to every total and chart. On the map each freeway is split into sections between ramps, one per direction, and each ramp is its own piece; a crash is placed at the milepost on its crash report (TxDOT DFO on its highway) and on the section going its direction; without a milepost, on the section of its own highway within 250 ft, else the nearest one. Ramps between two freeways count together as one interchange; other ramps count together by exit. Toll roads are run by the county toll authority, so they count only under Road owner: All. Crashes in parking lots and on private property are never included.</p>
+      </details>
+      <details><summary id="methods-ownership">Road ownership</summary>
+        <p>Ownership uses TxDOT’s roadway inventory. Unassigned crashes and toll roads appear only under All owners. A street counts as TxDOT-owned only where it runs <span class="lbl">along</span> a state road. A city street that crosses over a freeway stays city-owned.</p>
+      </details>
+      <details><summary id="methods-matching">How crashes map to streets</summary>
+        <p>Totals include records without a matched road. Block and intersection rankings require a mapped location, and geographic filters check both the crash point and the location midpoint for those rankings.</p>
+        <p>A crash inside an <span class="lbl">intersection</span> counts for that intersection. Each intersection covers the area where its streets cross, reaching <span class="lbl">75 ft</span> down each local street or collector and <span class="lbl">125 ft</span> down each arterial or frontage road, stopping halfway when the next intersection is closer. This follows the method Vision Zero Austin uses. The distances come from Houston crash reports: police stop recording crashes as intersection crashes about 50 to 75 ft from the crossing, and arterial crossings are wider. On the map, at city-wide zoom only the top fifth of intersections by count in the current view are drawn, so streets stay readable; zoomed out they are dots, and from zoom 15 each intersection is drawn as its area and each block as a band that stops at the intersections' edges.</p>
+        <p>For other surface and frontage crashes, the matching process looks for an eligible block within 200 feet. A divided road can be shown by one representative line farther away. Some records remain unmatched. Street totals combine assigned blocks with the intersections along the street.</p>
+      </details>
+      <details><summary id="methods-definitions">Definitions</summary>
+        <p><span class="lbl">Killed or seriously injured</span> = the K and A levels on the KABCO injury scale. <span class="lbl">Counts are of people</span>: a crash that kills two people counts as two. Travel mode, age and sex describe each person, so "walking" means people who were walking. With <span class="lbl">All crashes</span> selected, walking and biking indicate involvement and may overlap. Driving or riding covers crashes involving neither. Each crash counts once in the total. With age or sex selected, a single killed or seriously injured person must match those filters and the chosen mode.</p>
+        <p><span class="lbl">Years of life lost</span> = years before age 75, added up for everyone killed (the CDC method), using each person's age from the crash report. A death must match the selected person filters for its crash to qualify. The source provides years lost for the whole crash, including any other deaths in that crash.</p>
+        <p><span class="lbl">Age and sex</span> = from the crash report for each person killed or seriously injured. As a filter, they keep crashes where at least one person in that group was killed or seriously injured.</p>
+        <p><span class="lbl">Lighting</span> = the light condition the officer recorded. Dawn or dusk is twilight, just before sunrise or just after sunset. Dark, with street lights means it was dark and the road was lit by street lights. Dark, no street lights means it was dark and unlit. A few dark crashes have no lighting recorded; they count under Dark (all).</p>
+        <p><span class="lbl">Contributing factors</span> = factors the officer recorded for any driver or vehicle in the crash. Speeding includes unsafe speed, speeding over the limit and failing to control speed. Failed to yield covers all right-of-way violations by a driver. Alcohol or drugs includes had been drinking and under the influence. Distracted includes inattention and phone use.</p>
+        <p><span class="lbl">Rate by neighborhood income</span> = people killed or seriously injured in crashes in the block groups at each income level, divided by the people who live in those block groups, per 100,000 residents per year. Population is from the 2023 American Community Survey. Block groups that cross the city line count only the share of residents inside it, by land area.</p>
+        <p><span class="lbl">Neighborhood income</span> = median household income of the Census block group where the crash happened.</p>
+      </details>
+      <details><summary id="methods-rates">Counts, not rates</summary>
+        <p>Streets are ranked and shaded by the <span class="lbl">number</span> of people killed or seriously injured. The City's High Injury Network is built the same way. The counts are <span class="lbl">not</span> adjusted for traffic volume, because most local streets have no traffic counts. On busier streets that do have counts, the results are about the same after adjusting for traffic.</p>
+      </details>
+      <details><summary id="methods-costs">Crash costs</summary>
+        <p>Each person hurt in a crash is given the <span class="lbl">FHWA per-person cost</span> for their injury level (FHWA-SA-25-021, 2024 dollars). <span class="lbl">Economic cost</span> covers medical care, lost work, property damage, and emergency, legal and insurance costs. Victims, insurers, employers and government all pay part of it.</p>
+        <p>The <span class="lbl">comprehensive</span> cost also puts a dollar value on lost quality and length of life. It overlaps with years of life lost, so the two should not be added together.</p>
+        <p>Costs include all people in matching crashes, including those outside the selected demographic group. The people measure includes only crashes with a matching death or serious injury. Injuries with no recorded severity have no cost, and some crashes are never reported, so these figures are a <span class="lbl">minimum</span>. Costs are national averages.</p>
+      </details>
+      <details><summary id="methods-sources">Data sources</summary>
+        <p>All data is public.</p>
+        <p><span class="lbl">Crashes</span>: TxDOT Crash Records Information System (CRIS), public extracts, 2016&ndash;2025 plus partial 2026. <a href="https://www.txdot.gov/data-maps/crash-reports-records.html" target="_blank" rel="noopener">txdot.gov</a>, <a href="https://cris.txdot.gov/" target="_blank" rel="noopener">cris.txdot.gov</a></p>
+        <p><span class="lbl">Street network &amp; sidewalks</span>: OpenStreetMap. <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">openstreetmap.org</a></p>
+        <p><span class="lbl">Road ownership (city vs TxDOT)</span>: TxDOT Roadway Inventory. <a href="https://gis-txdot.opendata.arcgis.com/" target="_blank" rel="noopener">TxDOT Open Data Portal</a></p>
+        <p><span class="lbl">Street design (speed, lanes, width, median) &amp; traffic volume</span>: City of Houston Public Works. <a href="https://cohgis-mycity.opendata.arcgis.com/" target="_blank" rel="noopener">COH GIS Open Data</a></p>
+        <p><span class="lbl">High Injury Network overlay</span>: City of Houston Vision Zero, official 2022 HIN. <a href="https://www.houstontx.gov/visionzero/" target="_blank" rel="noopener">houstontx.gov/visionzero</a></p>
+        <p><span class="lbl">Neighborhood income</span>: U.S. Census American Community Survey, 2023 5-year estimates (block group). <a href="https://www.census.gov/programs-surveys/acs/" target="_blank" rel="noopener">census.gov/acs</a></p>
+        <p><span class="lbl">Crash costs</span>: FHWA, Updated Crash Costs for Highway Safety Analysis (FHWA-SA-25-021), KABCO per-person costs in 2024 dollars. <a href="https://highways.dot.gov/safety/data-analysis-tools/rsdp/rsdp-tools/crash-costs-highway-safety-analysis-0" target="_blank" rel="noopener">highways.dot.gov</a></p>
+        <p><span class="lbl">City boundary, council districts, super neighborhoods, TIRZs, management districts, HPD patrol divisions, ZIP codes</span>: City of Houston GIS. <a href="https://cohgis-mycity.opendata.arcgis.com/" target="_blank" rel="noopener">COH GIS Open Data</a></p>
+        <p><span class="lbl">Schools</span>: Texas Education Agency school directory (public district and charter campuses), via City of Houston GIS. <span class="lbl">Parks</span>: City of Houston Parks and Recreation, via City of Houston GIS.</p>
+        <p><span class="lbl">Census tracts</span>: U.S. Census Bureau TIGERweb (2020 tracts). <a href="https://tigerweb.geo.census.gov/" target="_blank" rel="noopener">tigerweb.geo.census.gov</a></p>
+        <p><span class="lbl">Visits</span>: this site counts page visits with GoatCounter, which uses no cookies and collects no personal information.</p>
+        <p>The download fields and counting rules appear in the <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md" target="_blank" rel="noopener">dashboard field guide</a>.</p>
+      </details>
+      <details id="performance-info">
+        <summary id="methods-performance">Performance on this device</summary>
+        <p>These timings stay in this tab and reset on reload. No search terms or locations are recorded by this tool.</p>
+        <dl>
+          <dt>Time until the dashboard was ready</dt><dd id="timing-ready">Loading…</dd>
+          <dt>Longest interaction delay</dt><dd id="timing-action">No measurement yet</dd>
+        </dl>
+        <p>Load time includes data preparation. Interaction time covers input through the next paint. Very short interactions may be omitted.</p>
+        <p id="timing-estimate" hidden>This browser estimates response time from a click or key press to the following animation frames.</p>
+      </details>
+    </div>
+    <aside class="edition">
+      <div class="eyebrow" id="release">Data coverage</div><h2>Coverage</h2>
+      <dl><dt>First month</dt><dd id="start-month">January 2016</dd><dt>Last month</dt><dd id="end-month">September 2026</dd><dt>Geography</dt><dd>Houston city limits*</dd><dt>Default roads</dt><dd>Surface streets</dd></dl>
+      <p>* The analysis covers the City’s full-purpose area. The default view excludes frontage roads, freeways and ramps.</p>
+      <h2>About this research</h2><p>This independent Pharis Fellowship project at the University of Houston uses public records. This is not an official City of Houston website. Figures are estimates and may differ from official City counts.</p>
+      <h2>Using the downloads</h2>
+      <p>Each row describes a location. Sum <b>total</b> for the dashboard count. CSV repeats the source and filters on each row. GeoJSON stores them once for the collection and includes the drawn boundary when present.</p>
+      <a href="dashboard-fields.csv" download>Download field dictionary (CSV)</a>
+      <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_API.md">Public data API and examples</a>
+      <a href="api/v1/index.json">Version 1 data catalog (JSON)</a>
+      <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md">Read the dashboard field guide</a>
+      <a href="https://github.com/WrenVin/PharisFellowshipVisionZero">View the source code</a>
+      <section class="references" aria-labelledby="methods-cite">
+        <h2 id="methods-cite">Cite this edition</h2>
+        <p id="citation-loading">Checking the edition date…</p>
+        <div id="citation-controls" hidden>
+          <div class="ref-options" role="group" aria-label="Citation format">
+            <button data-ref="apa" aria-pressed="true">APA</button>
+            <button data-ref="bib" aria-pressed="false">BibTeX</button>
+          </div>
+          <div id="citation" tabindex="0" role="region" aria-label="Citation preview"></div>
+          <div class="ref-actions">
+            <button id="cite">Copy citation</button>
+            <a id="save-ref" download>Save BibTeX</a>
+          </div>
+          <span id="cite-status" role="status"></span>
+          <p>Use Share on the map, rankings or trends to include your filtered view alongside the citation.</p>
+        </div>
+      </section>
+    </aside>
+  </article>
+</main>
+<dialog id="downloads" aria-labelledby="download-title">
+  <form method="dialog"><button aria-label="Close downloads" autofocus><i data-icon="close"></i></button></form>
+  <div class="eyebrow">Filtered data</div>
+  <h2 id="download-title">Download locations</h2><p class="es-note" lang="es">Los nombres de los campos se conservan en inglés.</p>
+  <p id="download-scope"></p>
+  <p>One record per block, intersection or freeway section. Shared crossings count once. Unassigned records have no geometry. Sum the <b>total</b> column to match the dashboard.</p>
+  <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
+  <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features (WGS 84)</span></button>
+  <button id="area-sheet" hidden><i data-icon="download"></i><span id="sheet-label"></span> PDF</button>
+  <button id="map-image"><i data-icon="download"></i>Map image <span>PNG with legend and scale</span></button>
+  <details id="embed-options">
+    <summary>Embed this map</summary>
+    <label for="embed-code">Copy this HTML into a website. It includes the selected filters and map position.</label>
+    <textarea id="embed-code" readonly rows="4"></textarea>
+    <button id="embed-copy">Copy embed code</button>
+  </details>
+  <p id="download-status" role="status"></p>
+  <p><a href="dashboard-fields.csv" download>Field definitions (CSV)</a></p>
+  <small>Source: TxDOT CRIS<br><span id="download-edition"></span></small>
+</dialog>
+<footer class="credits">
+  <strong id="data-asof">TxDOT crash records (CRIS)</strong>
+  <span>Independent analysis. Figures may differ from City of Houston counts.</span>
+  <div><a id="overview-link" href="overview.html">Overview</a><a href="#methods" data-page="methods">Sources and methods</a><button id="feedback-link">Feedback</button></div>
+</footer>
+
+<dialog id="fbmodal" aria-label="Share feedback">
+  <div class="sheet">
+    <div class="shd"><h2>Share feedback</h2><button class="x" id="fb-x" autofocus aria-label="Close feedback">×</button></div>
+    <div class="sbody">
+      <p style="font-size:13px;line-height:1.55;color:var(--muted);margin:10px 0 12px">Report a problem or suggest a change.<span id="fb-newtab-wrap"> <a href="#" id="fb-newtab" target="_blank" rel="noopener">Open in a new tab</a>.</span></p>
+      <iframe id="fbframe" class="fbframe" title="Feedback form" loading="lazy">Loading the feedback form&hellip;</iframe>
+      <p id="fb-note" style="display:none;font-size:13px;line-height:1.55;color:var(--muted)">The feedback form is not available right now. Please try again later.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- printable report (built on demand from the current view; shown only when printing) -->
+<div id="report" aria-hidden="true"></div>
+
+<!-- "Build your report" configuration overlay (full-screen; opened by the Create report button) -->
+<dialog id="rcfg" aria-labelledby="rcfg-title">
+  <div class="rc-sheet">
+    <header class="rc-hd">
+      <i data-icon="doc"></i><h2 id="rcfg-title">Create report</h2>
+      <button id="rcfg-x" type="button" aria-label="Close report"><i data-icon="close"></i></button>
+    </header>
+    <div class="rc-tabs" role="group" aria-label="Report settings">
+      <button aria-pressed="true" aria-controls="rc-content">Contents</button>
+      <button aria-pressed="false" aria-controls="rc-settings">Filters &amp; map</button>
+    </div>
+    <div class="rc-body">
+      <div id="rc-content"><p class="es-note" lang="es">El informe PDF se genera en inglés.</p>
+        <label class="rc-field"><span>Report title</span><input type="text" id="rc-title" maxlength="140" autocomplete="off" /></label>
+        <section class="rc-scope">
+          <div><h3 id="rc-scope-title"></h3><p id="rc-scope-detail"></p></div>
+          <button type="button" id="rc-edit">Edit filters</button>
+        </section>
+        <div class="rc-include"><h3>Include in report</h3><button type="button" id="rc-all">Clear optional sections</button></div>
+        <p class="rc-note">Headline totals are always included.</p>
+        <div class="rc-checks">
+          <label class="rc-check"><input type="checkbox" id="rc-s-summary" checked> <span>Key findings</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-map" checked> <span>Crash map</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-worst" checked> <span>Streets including intersections</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-ix" checked> <span>Intersections</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-freeways" checked> <span>Freeway sections</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-trend" checked> <span>Yearly or monthly totals</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-mode" checked> <span>Travel mode</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-when" checked> <span>Day and time</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-factors" checked> <span>Contributing factors</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-people" checked> <span>Age and sex</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-light" checked> <span>Lighting</span></label>
+          <label class="rc-check"><input type="checkbox" id="rc-s-eq" checked> <span>Neighborhood income</span></label>
+        </div>
+      </div>
+      <div id="rc-settings" hidden>
+        <p class="rc-explain">Creating the report also applies these filters to the dashboard.</p>
+        <section class="rc-sec">
+        <h3>Location</h3>
+        <div class="rc-grid">
+
+          <label class="rc-field"><span>Area type</span>
+            <select id="rc-areatype">
+              <option value="">Whole city</option><option value="district">Council district</option><option value="sn">Super neighborhood</option>
+              <option value="mgmt">Management district</option><option value="tirz">TIRZ (tax increment zone)</option><option value="hpd">HPD patrol division</option>
+              <option value="zip">ZIP code</option><option value="tract">Census tract</option>
+            </select></label>
+          <label class="rc-field"><span>Area</span><select id="rc-area"></select></label>
+        </div>
+        <p id="rc-profile-note" hidden>Location reports include a profile in place of area rankings.</p>
+        <label class="rc-check rc-overlay" id="rc-street-wrap"  hidden><input type="checkbox" id="rc-street"> <span id="rc-street-lbl"></span></label>
+      </section>
+      <section class="rc-sec">
+        <h3>Dates and times</h3>
+        <div class="rc-dates">
+          <span class="rc-dl">From</span><select id="rc-from-mo" aria-label="From month"><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><select id="rc-from-yr" aria-label="From year"></select>
+          <span class="rc-dl">To</span><select id="rc-to-mo" aria-label="To month"><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><select id="rc-to-yr" aria-label="To year"></select>
+        </div>
+        <div class="rc-note" id="rc-date-note"></div>
+        <div class="rc-grid rc-gap">
+          <label class="rc-field"><span>Month of year</span><select id="rc-month"></select></label>
+          <label class="rc-field"><span>Day of week</span><select id="rc-dow"></select></label>
+          <label class="rc-field"><span>Time of day</span><select id="rc-hr"></select></label>
+        </div>
+      </section>
+      <section class="rc-sec">
+        <h3>People and crashes</h3>
+        <div class="rc-grid">
+          <label class="rc-field"><span>Show</span><select id="rc-sev"><option value="ksi">People killed or seriously injured</option><option value="all">All crashes</option></select></label>
+          <label class="rc-field"><span>Travel mode</span><select id="rc-mode"><option value="all">All travel modes</option><option value="veh">Driving or riding</option><option value="ped">Walking</option><option value="bike">Biking</option></select></label>
+          <label class="rc-field"><span>Age of person hurt</span><select id="rc-age"></select></label>
+          <label class="rc-field"><span>Sex of person hurt</span><select id="rc-sex"><option value="0">All</option><option value="1">Male</option><option value="2">Female</option></select></label>
+        </div>
+      </section>
+      <section class="rc-sec">
+        <h3>Circumstances and roads</h3>
+        <div class="rc-grid">
+          <label class="rc-field"><span>Lighting</span><select id="rc-light"></select></label>
+          <label class="rc-field"><span>Contributing factor</span><select id="rc-fac"></select></label>
+          <label class="rc-field"><span>Road owner</span><select id="rc-owner"><option value="all">All roads</option><option value="city">City-owned</option><option value="txdot">TxDOT-owned</option></select></label>
+          <label class="rc-field"><span>Roads included</span><select id="rc-fwy"><option value="streets">Streets only</option><option value="frontage">Streets and frontage roads</option><option value="freeways">Streets, frontage roads and freeways</option></select></label>
+        </div>
+      </section>
+      <section class="rc-sec">
+        <h3>Map</h3>
+        <div class="rc-grid">
+          <label class="rc-field"><span>Show the map as</span>
+            <select id="rc-view"><option value="corridor">Whole streets</option><option value="streets">Blocks</option><option value="points">Crash points</option></select></label>
+        </div>
+        <label class="rc-check rc-overlay"><input type="checkbox" id="rc-hin"> <span>Include the City's High Injury Network</span></label>
+      </section>
+      </div>
+    </div>
+    <div class="rc-foot">
+      <span class="rc-note" id="rc-message" role="status">US Letter with sources and methods</span>
+      <button class="rc-btn" id="rcfg-cancel" type="button">Cancel</button>
+      <button class="rc-btn" id="rcfg-print" type="button"><i data-icon="print"></i>Print</button>
+      <button class="rc-btn rc-primary" id="rcfg-go" type="button"><i data-icon="download"></i>Download PDF</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="traffic-map.js?v=20261222"></script>
+<script src="dashboard-downloads.js?v=dash21"></script>
+<script src="dashboard-section.js?v=dash14"></script>
+<script src="dashboard-area.js?v=dash13"></script>
+<script src="dashboard-timing.js?v=dash28"></script>
+<script src="dashboard-ui.js?v=dash26"></script>
+<script src="dashboard-trends.js?v=dash16"></script>
+<script src="dashboard-rankings.js?v=dash14"></script>
+<script src="dashboard-figures.js?v=dash31"></script>
+<script src="dashboard-report.js?v=dash20"></script>
+<script src="dashboard-state.js?v=dash29"></script>
+<script src="dashboard-calculations.js?v=dash29"></script>
+<script src="dashboard-map.js?v=dash29"></script>
+<script src="dashboard-data.js?v=dash31"></script>
+<script src="dashboard-location.js?v=dash29"></script>
+<script src="dashboard-navigation.js?v=dash29"></script>
+<script src="dashboard-presentation.js?v=dash29"></script>
+<script src="dashboard-panels.js?v=dash31"></script>
+<script src="dashboard-print.js?v=dash31"></script>
+<script src="dashboard-start.js?v=dash29"></script>
+<!-- visit counter: GoatCounter (no cookies, no personal data; does not count localhost) -->
+<script data-goatcounter="https://wrenvin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

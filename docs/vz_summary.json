@@ -1,0 +1,54 @@
+{
+  "generated": "2026-10-31",
+  "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "toll": {
+    "killed": 2006,
+    "serious": 9842,
+    "ksi": 11848,
+    "crashes": 506580
+  },
+  "mode": {
+    "ped_killed": 703,
+    "bike_killed": 102,
+    "ped_ksi": 2534,
+    "bike_ksi": 523,
+    "ped_crashes": 9629,
+    "bike_crashes": 3613,
+    "vuln_killed_share": 40
+  },
+  "ksi_by_year": {
+    "2016": 1051,
+    "2017": 969,
+    "2018": 928,
+    "2019": 1103,
+    "2020": 1079,
+    "2021": 1264,
+    "2022": 1196,
+    "2023": 1215,
+    "2024": 1178,
+    "2025": 1103,
+    "2026": 762
+  },
+  "hin": {
+    "pct_streets": 6,
+    "pct_ksi": 70,
+    "pct_zero_streets": 92,
+    "ksi_on_streets": 10007
+  },
+  "equity": {
+    "median_income": 71182,
+    "ksi_lower_income_pct": 63
+  }
+}
