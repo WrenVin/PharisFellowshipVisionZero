@@ -72,7 +72,7 @@ jobs:
       - name: Install audit dependencies for the prebuilt browser engines
         run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
       - name: Check cross-browser dashboard interactions
-        run: node tests/browser.cjs ${{ matrix.engine }}
+        run: HOME="$(mktemp -d)" node tests/browser.cjs ${{ matrix.engine }}
 
   geography:
     runs-on: ubuntu-latest
