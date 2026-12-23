@@ -1,8 +1,6 @@
-"""Export segment + boundary GeoJSON for the Vision Zero dashboard (docs/).
+"""Prepare the dashboard geography and readable crash and location exports.
 
-The dashboard (docs/vision-zero.html) loads these and does all styling/filtering live
-in the browser. We keep the files lean: simplify geometry, round coordinates,
-round attribute values, and carry only display/filter-relevant columns.
+Run pack_webmap_data.py afterwards to create the files loaded by the browser.
 """
 
 import glob
@@ -18,9 +16,7 @@ from shapely.geometry import Point, LineString
 import config as cfg
 ROOT, PROCESSED, DOCS, EXTERNAL = cfg.ROOT, cfg.PROCESSED, cfg.DOCS, cfg.EXTERNAL
 
-# TxDOT on-system main lanes (state-owned roads: IH/US/SH/FM/tollway/etc.) — used
-# to drop TxDOT-owned roadways from the "city streets" network so we only show
-# what the City owns/operates (matches the crash filter Road_Cls_ID==5).
+# TxDOT on-system main lanes provide ownership labels for surface streets.
 TXDOT_URL = ("https://services.arcgis.com/KTcxiTD9dsQw4r7Z/arcgis/rest/services/"
              "TxDOT_Roadways/FeatureServer/0")
 
@@ -165,8 +161,8 @@ seg.loc[seg["highway"].str.endswith("_link"), "road_class"] = "Minor street"
 
 # Frontage roads (dashboard only; decision 2026-10-31). The analysis network leaves them
 # out (pull_osm.py), so the model is unchanged; build_frontage.py makes blocks from OSM.
-# Crashes police code as frontage road (road_part 2) leave the Freeways toggle and join
-# the default view, each assigned to its nearest frontage block within 200 ft (the same
+# Frontage crashes share the street export but have a separate road type.
+# Assign each to its nearest frontage block within 200 ft (the same
 # rule as assign_crashes.py). Frontage blocks are TxDOT-owned "Frontage road" streets.
 front_cr = None
 _fseg = cfg.processed("frontage_segments.gpkg")
@@ -342,7 +338,7 @@ seg.loc[seg["highway"].eq("frontage"), "on_txdot"] = True   # frontage roads are
 # counts still add up to the same total. ix_of maps Crash_ID -> intersection id and
 # is applied to the crash points below.
 _city_all = gpd.read_file(cfg.processed("crashes.gpkg"), layer="crashes")
-if front_cr is not None:   # frontage-road crashes join the default view
+if front_cr is not None:   # frontage records share the street file
     _fc = front_cr.to_crs(_city_all.crs)
     _city_all = gpd.GeoDataFrame(pd.concat([_city_all, _fc[[c for c in _city_all.columns if c in _fc.columns] + (["seg_id"] if "seg_id" not in _city_all.columns else [])]],
                                            ignore_index=True), crs=_city_all.crs)
@@ -614,15 +610,14 @@ pts = crash_rows(_city_all)
 cpath = DOCS / "crash_points.json"
 cpath.write_text(json.dumps(pts, separators=(",", ":")))
 print(f"Wrote {len(pts):,} crash points -> {cpath} ({cpath.stat().st_size/1e6:.1f} MB)")
-# freeway / tollway / ramp / frontage crashes for the dashboard's optional toggle
-# (off by default; loaded only when a visitor turns it on). Same 21 fields plus
-# road_type (1 = TxDOT freeway/ramp/frontage, 2 = toll-road main lanes or ramps).
+# Freeway and toll records use the street file's 25-field schema.
+# Road type 1 covers freeway sections and ramps, type 2 covers toll facilities.
 _fpath = cfg.processed("freeway_crashes.gpkg")
 if _fpath.exists():
     _fw = gpd.read_file(_fpath, layer="crashes")
-    if "road_part" in _fw.columns:   # frontage roads are in the default view now
+    if "road_part" in _fw.columns:   # frontage records already have road type 3 in the street file
         _fw = _fw[~_fw["road_part"].eq(2)].copy()
-    # Freeway sections (build_freeway.py; FREEWAY_PLAN.md): main-lane crashes go to main-lane
+    # Freeway sections (build_freeway.py): main-lane crashes go to main-lane
     # sections, ramp and connector crashes (road part 3, 4, 5) to ramps. A section on the
     # crash's own highway (CRIS Hwy_Nbr vs the section's route numbers) is preferred, so a
     # crash at an interchange lands on its own freeway; otherwise the nearest of the right
@@ -710,7 +705,7 @@ if _fpath.exists():
               f"({100*_fw['seg_id'].notna().mean():.1f}%); on their own highway's section: "
               f"{int(sum(1 for i, sid in _fw['seg_id'].items() if isinstance(sid, str) and str(nbr[i]) in _secnums[sid])):,}")
 
-        # section features for the page (loaded with the Freeways toggle), counts like the streets'
+        # section features with the same count fields as street blocks
         a = _fw[_fw["seg_id"].notna()]
         grp = a.groupby("seg_id")
         cnt = pd.DataFrame({
@@ -747,7 +742,7 @@ if _fpath.exists():
     fcp.write_text(json.dumps(fpts, separators=(",", ":")))
     print(f"Wrote {len(fpts):,} freeway crash points -> {fcp} ({fcp.stat().st_size/1e6:.1f} MB)")
 else:
-    print("WARNING: freeway_crashes.gpkg missing (rerun build_crashes.py); freeway toggle data not written")
+    print("WARNING: freeway_crashes.gpkg missing (rerun build_crashes.py); freeway data not written")
 
 # council district polygons for the dashboard dropdown + outline + zoom (city build)
 if districts_4326 is not None:

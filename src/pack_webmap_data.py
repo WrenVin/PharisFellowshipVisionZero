@@ -1,26 +1,13 @@
-"""Pack the dashboard's two large exports into compact files the page loads.
+"""Pack the five location and crash datasets after export_webmap_data.py.
 
-crash_points.json (one 24-field row per crash) and segments_vz.geojson stay the
-canonical, human-readable exports. This step writes column-oriented versions:
+The two crash files use 25 fields per row, with road type at index 24.
+The street file includes frontage roads. Freeway and toll crashes are separate.
+The three geometry files contain blocks, intersections and freeway sections.
 
-    docs/crashes.packed.json    every crash, same 24 fields, lossless
-    docs/segments.packed.json   every street segment, same properties + geometry
-    docs/intersections.packed.json   every intersection polygon (outer ring), same layout
-    docs/freeway_crashes.packed.json   freeway/tollway/ramp/frontage crashes for the
-                                optional toggle (24 fields + road_type), lossless
-
-Compaction: values are stored per column instead of per row; coordinates become
-integers (1e-5 degrees, the exports' existing precision) stored as differences
-from the previous point; dates become day numbers; yes/no flags share one
-bit-packed integer; repeated strings become dictionary indexes. Crashes are
-sorted by segment then date (order carries no meaning on the page), which makes
-the differences small. vision-zero.html rebuilds the exact original rows and
-GeoJSON features on load, so no other dashboard code changes.
-
-tests/validate_exports.py decodes both packed files and checks they match the
-canonical exports value for value. Run after export_webmap_data.py:
-
-    .venv/bin/python src/pack_webmap_data.py
+Coordinates use delta encoding at the source precision. Dates use day offsets,
+flags share an integer and repeated strings use dictionary indexes. Packing
+sorts crash rows by location and date. Run tests/validate_exports.py with
+the readable exports present to check the round trip.
 """
 
 import datetime as dt
@@ -119,7 +106,7 @@ def main():
         fw = json.loads(fp.read_text())
         n = dump(pack_crashes(fw), DOCS / "freeway_crashes.packed.json")
         print(f"Wrote {len(fw):,} freeway crashes -> freeway_crashes.packed.json ({n/1e6:.1f} MB)")
-    fsp = DOCS / "freeway_sections.geojson"   # freeway sections and ramps, loaded with the Freeways toggle
+    fsp = DOCS / "freeway_sections.geojson"   # directional sections and ramps
     if fsp.exists():
         fs = json.loads(fsp.read_text())
         n = dump(pack_segments(fs), DOCS / "freeway_sections.packed.json")

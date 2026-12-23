@@ -1,18 +1,9 @@
 #!/usr/bin/env python3
-"""Validate the published dashboard data files before they reach the live site.
+"""Validate dashboard exports using the Python standard library.
 
-The dashboard at docs/vision-zero.html is driven entirely by a handful of static
-JSON / GeoJSON files in docs/. Because the site auto-deploys from docs/ on every
-push (GitHub Pages), a malformed, empty, or internally-inconsistent export would
-go live with no human in the loop. This script is the safety net: it asserts a
-"data contract" on those files and exits non-zero if anything looks broken, so the
-GitHub Action (.github/workflows/validate.yml) turns red instead of publishing bad
-numbers.
-
-Standard library only (no pandas/geopandas) so it runs in seconds with no install.
-Run locally after an export, or let CI run it on every push / PR:
-
-    python tests/validate_exports.py
+Run python tests/validate_exports.py from the repository root. The public
+packed files are sufficient. Local builds with readable exports also check
+the round trip through the packing step.
 """
 
 import json
@@ -28,7 +19,7 @@ DOCS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pare
 LAT_MIN, LAT_MAX = 29.3, 30.4
 LON_MIN, LON_MAX = -96.2, -94.6
 
-# crash_points.json row layout (24 fields). Index -> meaning, for reference:
+# crash_points.json row layout (25 fields). Index -> meaning, for reference:
 # 0 lat, 1 lon, 2 sev(KSI flag), 3 fatal, 4 ped, 5 bike, 6 year, 7 date, 8 hour,
 # 9 yll, 10 district, 11 inc_tier, 12 on_hin, 13 on_txdot, 14 seg_id, 15 sn,
 # 16 n_k, 17 n_a, 18 n_b, 19 n_c, 20 n_noinj, 21 light (0-5), 22 factor bits (0-31),
@@ -327,7 +318,7 @@ def _undelta(a):
 
 
 def decode_crashes(pk):
-    """Mirror of the decoder in vision-zero.html: rebuild the 24-field rows."""
+    """Rebuild the 25-field rows used by the dashboard."""
     import datetime as dt
     c, n = pk["cols"], pk["n"]
     lat, lon, day, seg = (_undelta(c[k]) for k in ("lat", "lon", "day", "seg"))

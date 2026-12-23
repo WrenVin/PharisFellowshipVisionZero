@@ -26,10 +26,12 @@ Run from the repository root with Python 3.12 and Node 22.
 
 ```sh
 python tests/validate_exports.py
+python tests/verify_dashboard_math.py
 node tests/dashboard.test.cjs
+node tests/publish.test.cjs
 ```
 
-The Node suite exercises production functions, fixtures with known answers, the published packed data and edition-specific reference totals. For fixture-only work without the large data files, pass `--fixtures-only`. When manually updating the data, verify coverage and add independently reconciled totals for the next edition.
+The Python checks validate the published files, local documentation links, README dates and totals for surface streets and all roads. The Node suite exercises production functions, fixtures with known answers, the published packed data and edition-specific reference totals. For fixture-only work without the large data files, pass `--fixtures-only`. When manually updating the data, verify coverage and add independently reconciled totals for the next edition.
 
 The **browser** job in GitHub Actions uses Google Chrome. The **firefox** and **webkit** jobs repeat the critical path in the corresponding Playwright engines on Linux. These checks cover map profiles, filtered totals, keyboards, download reconciliation, rankings, old links, language switching, mobile menus, missing files, layout and accessibility. To run them after installing the common dependencies, use `npx --no-install playwright-core install --with-deps firefox webkit`, then `node tests/browser.cjs firefox` and `node tests/browser.cjs webkit`. To repeat it locally with Chrome installed, run the dependency installation command from `.github/workflows/validate.yml` followed by `node tests/browser.cjs`. The test serves repository files through request interception and excludes public tiles, analytics and network variability. It checks mobile, tablet and desktop widths, keyboard behavior, filters, exported files, shared rankings, recovery from a missing required file and automated WCAG rules. It logs time to an enabled download control with a 30-second regression limit. This is a smoke test. It cannot establish field performance, WCAG conformance or behavior on physical touch devices.
 

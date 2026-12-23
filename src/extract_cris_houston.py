@@ -14,7 +14,7 @@ writes them in the layout build_crashes.py already reads:
 All values are copied as text, unchanged. Writes to a staging folder by default
 so the current extracts in data/raw/CRIS/ are never overwritten in place.
 
-    .venv/bin/python src/extract_cris_houston.py ~/Desktop/FarmandCity/CRIS
+    .venv/bin/python src/extract_cris_houston.py /path/to/CRIS
     .venv/bin/python src/extract_cris_houston.py <statewide CRIS dir> --years 2025 2026
 """
 

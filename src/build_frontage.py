@@ -1,9 +1,7 @@
 """Frontage roads for the dashboard's street map (dashboard only; not the model network).
 
-pull_osm.py drops frontage/feeder roads from the analysis network (decision
-2026-06-12), so the research model never sees them. The dashboard now shows them
-as ordinary streets (decision 2026-10-31): crashes police code as frontage road
-(Rpt_Road_Part_ID 2) move from the Freeways toggle into the default view.
+Frontage roads form a separate coverage category. Source crashes with
+Rpt_Road_Part_ID 2 receive road type 3 in the web export.
 
 This pulls the same roads pull_osm.py removes (drivable ways named frontage,
 feeder or service road, plus ways tagged frontage_road=yes) and splits them into

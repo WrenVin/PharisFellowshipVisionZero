@@ -1,34 +1,42 @@
+# Local environments and editor settings
 .venv/
 __pycache__/
+*.py[cod]
 .DS_Store
 .ipynb_checkpoints/
+.claude/
+.vscode/
+.idea/
 cache/
-# raw pulls are reproducible via src/pull_osm.py; keep repo light
-data/raw/*.graphml
-data/raw/*_edges_raw.gpkg
-# pre-enrichment provenance snapshots — regenerable, large at city scale
-# (keep *_segments_clean.gpkg [has merged_away] and *_segments_enriched.gpkg)
-data/processed/*_segments.gpkg
-data/processed/*_segments_merged.gpkg
-# modeling layer — regenerated in seconds from enriched + published (src/model_spatial_baseline.py)
-data/processed/*_segments_model.gpkg
-# raw TxDOT CRIS crash extracts — large (~740 MB), re-downloadable from CRIS
+.env
+.env.*
+!.env.example
+
+# Browser test dependencies and outputs
+node_modules/
+visual-reference/
+visual-results/
+test-results/
+playwright-report/
+
+# Source extracts and credentials
 data/raw/CRIS/
-# secrets — never commit API keys
-data/external/.census_api_key
-*.census_api_key
-data/external/.mapillary_token
-*.mapillary_token
-# Mapillary image-point cache — 4.8M rows, re-fetchable via the API
-data/external/*_mapillary_points.parquet
 data/raw/CRIS_staging/
 data/raw/CRIS_backup_*/
-data/processed/*_freeway_crashes.gpkg
+*.census_api_key
+*.mapillary_token
+data/external/*_mapillary_points.parquet
 
-# Large regenerable files kept out of git (2026-10-31): the processed crash layer
-# rebuilds from raw CRIS (build_crashes.py + assign_crashes.py), and the readable web
-# exports rebuild with export_webmap_data.py; the page loads only the *.packed.json files.
-data/processed/houston_crashes.gpkg
+# Intermediate network and crash layers
+data/raw/*.graphml
+data/raw/*_edges_raw.gpkg
+data/processed/*_segments.gpkg
+!data/processed/houston_frontage_segments.gpkg
+data/processed/*_segments_merged.gpkg
+data/processed/*_segments_model.gpkg
+data/processed/*_crashes.gpkg
+
+# Unpacked build outputs
 docs/crash_points.json
 docs/freeway_crash_points.json
 docs/segments_vz.geojson

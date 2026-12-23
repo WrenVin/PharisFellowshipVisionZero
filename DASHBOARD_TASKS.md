@@ -1,11 +1,11 @@
-# Houston Traffic Crash Dashboard
+# Dashboard release checklist
 
 [Annual findings](https://wrenvin.github.io/PharisFellowshipVisionZero/overview.html)
 [Live dashboard](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html)
 [Data and methods](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html#methods)
 [Verification](tests/DASHBOARD.md)
 
-Work proceeds in order within each release. Each checked item represents a separate published change. A commit on a test branch is a candidate until the main branch and GitHub Pages have updated. Source data updates stay manual.
+[Repository guide](README.md) | [Release process](tests/DASHBOARD.md#release-checks)
 
 ## Interface refinements
 
@@ -19,9 +19,9 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 03. Add edition citations in APA style and BibTeX.
 - [x] 04. Publish a release and correction history with a way to report data issues.
 - [x] 05. Make methodology topics directly linkable and explain coverage, reporting lag and incomplete periods.
-- [ ] 06. Retain existing fellowship and university credits. Personal biography deferred until the public byline is approved.
+- [ ] 06. Researcher byline deferred. The fellowship and university credits remain in place.
 - [x] 07. Add readable links for streets and council districts while preserving legacy URLs.
-- [x] 08. Keep the current GitHub Pages address, as requested. No domain change planned.
+- [x] 08. Preserve the GitHub Pages address.
 
 ## 1.2  |  Comparisons
 
@@ -54,13 +54,12 @@ Work proceeds in order within each release. Each checked item represents a separ
   - [x] Validate each candidate on dashboard-verified and promote only the tested commit. See [release checks](tests/DASHBOARD.md#release-checks).
 - [x] 26. Extend browser tests to Firefox and WebKit and document physical phone and tablet testing separately.
 - [x] 27. Add repeatable visual regression checks across supported sizes.
-- [x] 28. Measure real-world loading and interaction performance with a privacy review before new telemetry.
+- [x] 28. Add in-browser load and responsiveness measurements without sending telemetry.
 - [x] 29. Separate calculation, data, navigation and presentation code into maintainable modules.
-- [x] 30. Move expensive calculations into a Web Worker and measure responsiveness.
+- [x] 30. Move crash data decoding to a Web Worker and retain a fallback.
 - [x] 31. Reduce the initial download and load geographic layers progressively.
 
-## Already delivered before this checklist
+## Maintenance
 
-- [x] Shared filters, responsive layouts, ranking pagination and PDF reports.
-- [x] Preserved view links, filtered CSV and GeoJSON, loading feedback and retry controls.
-- [x] Calculation fixtures, edition totals, automated Chrome accessibility and layout checks.
+- [x] 32. Remove left selection stripes in Trends, breakdown charts and Rankings.
+- [x] 33. Organize the citywide repository and verify documentation links and edition totals in CI.

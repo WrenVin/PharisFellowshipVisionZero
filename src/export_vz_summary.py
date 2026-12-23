@@ -1,8 +1,8 @@
-"""Export headline Vision Zero stats to docs/vz_summary.json for the VZ dashboard.
+"""Generate the build snapshot in docs/vz_summary.json.
 
-Small JSON of district-wide numbers the per-segment GeoJSON can't carry: the
-toll (killed / seriously injured), per-year KSI trend, mode breakdown, the
-High Injury Network concentration, and the income equity split.
+The year list and compilation date describe the extract. The toll fields count
+crashes by severity, including frontage records and any partial month. The
+interactive dashboard computes people counts separately from filtered records.
 """
 
 import json
@@ -14,7 +14,7 @@ import config as cfg
 ROOT, PROCESSED, DOCS = cfg.ROOT, cfg.PROCESSED, cfg.DOCS
 
 cr = gpd.read_file(cfg.processed("crashes.gpkg"), layer="crashes")
-# the dashboard's default view also includes frontage-road crashes (export_webmap_data.py)
+# Match the combined street and frontage file before dashboard filters.
 _fw = cfg.processed("freeway_crashes.gpkg")
 if _fw.exists():
     import pandas as pd
@@ -43,7 +43,7 @@ out = {
         "ped_crashes": int(cr["involves_ped"].sum()),
         "bike_crashes": int(cr["involves_bike"].sum()),
     },
-    # KSI per year (district), for the trend chart
+    # Severe crashes by source year
     "ksi_by_year": {int(y): int(n) for y, n in
                     cr[ksi].groupby("year").size().sort_index().items()},
 }

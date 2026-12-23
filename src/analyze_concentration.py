@@ -1,13 +1,7 @@
-"""Crash concentration vs. exposure: is the High-Injury concentration just traffic?
+"""Compare severe crash concentration across street miles and traffic volume.
 
-Reads the served segment file (docs/segments_vz.geojson) and measures how
-concentrated severe-crash harm (KSI = killed or seriously injured) is across the
-street network, using a Lorenz/concentration curve and a Gini coefficient, then
-asks whether that concentration survives normalizing by exposure (vehicle-miles
-traveled, VMT = ADT x length). Writes the numbers used in
-reports/concentration_exposure_note.md.
-
-Run: .venv/bin/python src/analyze_concentration.py
+Run after export_webmap_data.py. This analysis uses n_severe on street
+segments, which counts crashes rather than individual casualties.
 """
 
 import json
@@ -48,18 +42,18 @@ def main():
             rows.append((ksi, mi, float(adt)))
 
     cov_ksi = sum(r[0] for r in rows)
-    print(f"Total segments: {len(feats):,} | total KSI: {tot_ksi_all:,}")
+    print(f"Total segments: {len(feats):,} | total severe crashes: {tot_ksi_all:,}")
     print(f"Segments with ADT (traffic volume): {len(rows):,} | "
-          f"KSI on them: {cov_ksi:,.0f} ({100*cov_ksi/tot_ksi_all:.0f}% of all KSI)\n")
+          f"severe crashes on them: {cov_ksi:,.0f} ({100*cov_ksi/tot_ksi_all:.0f}% of all severe crashes)\n")
 
     V = [(ksi, mi, adt, adt * mi) for ksi, mi, adt in rows]  # vmt = adt * miles (daily)
     g_miles = gini([(mi, ksi) for ksi, mi, a, v in V])
     g_traffic = gini([(mi, v) for ksi, mi, a, v in V])
     g_vmt = gini([(v, ksi) for ksi, mi, a, v in V])
     print("On the ADT-covered arterials:")
-    print(f"  Gini(KSI across street-miles) = {g_miles:.3f}   (the dashboard's count basis)")
+    print(f"  Gini(severe crashes across street-miles) = {g_miles:.3f}")
     print(f"  Gini(VMT across street-miles) = {g_traffic:.3f}   (how concentrated traffic itself is)")
-    print(f"  Gini(KSI across VMT)          = {g_vmt:.3f}   (concentration AFTER removing exposure)")
+    print(f"  Gini(severe crashes across VMT)          = {g_vmt:.3f}   (concentration AFTER removing exposure)")
 
     # share of harm on the busiest half of VMT
     vs = sorted(V, key=lambda t: t[3], reverse=True)
@@ -73,20 +67,20 @@ def main():
         if cumv / tv >= 0.5 and busy_half_ksi is None:
             busy_half_ksi = 100 * cumk / tk
             break
-    print(f"\nThe busiest 50% of VMT carries {busy_half_ksi:.0f}% of the KSI "
+    print(f"\nThe busiest 50% of VMT carries {busy_half_ksi:.0f}% of the severe crashes "
           f"(proportional would be ~50%).")
 
     # rate-ranking instability: the 'most dangerous per VMT' list is dominated by noise
     rate = sorted(V, key=lambda t: (t[0] / t[3]) if t[3] > 0 else 0, reverse=True)
-    print("\nTop segments by KSI-per-VMT (a naive rate ranking) -- note the tiny traffic:")
+    print("\nTop segments by severe crashes-per-VMT (a naive rate ranking) -- note the tiny traffic:")
     for ksi, mi, a, v in rate[:6]:
-        print(f"  KSI={ksi:.0f}  ADT={a:,.0f}  ({mi:.2f} mi)")
+        print(f"  severe crashes={ksi:.0f}  ADT={a:,.0f}  ({mi:.2f} mi)")
 
     # citywide count Gini (all segments, incl. quiet residential) for context
     g_all = gini([((p.get("length_ft") or 0) / 5280.0, p.get("n_severe") or 0)
                   for p in (f["properties"] for f in feats)
                   if (p.get("length_ft") or 0) > 0])
-    print(f"\nFor context, citywide Gini(KSI across all street-miles) = {g_all:.3f} "
+    print(f"\nFor context, citywide Gini(severe crashes across all street-miles) = {g_all:.3f} "
           f"(includes the many zero-crash residential streets).")
 
 

@@ -21,11 +21,15 @@ jobs:
       # No dependencies: the validator uses only the Python standard library.
       - name: Validate dashboard exports
         run: python tests/validate_exports.py
+      - name: Check documentation links, coverage dates and public totals
+        run: python tests/verify_dashboard_math.py
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Test dashboard calculations, reports, links and downloads
         run: node tests/dashboard.test.cjs
+      - name: Test release safeguards offline
+        run: node tests/publish.test.cjs
 
   browser:
     runs-on: ubuntu-24.04

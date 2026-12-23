@@ -1,4 +1,4 @@
-"""Freeway sections for the dashboard's Freeways toggle (dashboard only; see FREEWAY_PLAN.md).
+"""Directional freeway sections and ramps for the dashboard.
 
 Pulls freeway and toll-road main lanes (OSM highway=motorway) and ramps and connectors
 (motorway_link) inside the city, then splits the main lanes into sections the way

@@ -1,18 +1,8 @@
-"""Central study-area configuration — the one place that knows *where* we study.
+"""Houston study boundary, coordinate systems and file locations.
 
-Retarget the entire pipeline to a different area (another council district, or
-the full City of Houston) in two steps:
-
-  1. Drop the new outline at  data/raw/<AREA>_boundary.geojson
-  2. Change AREA below to that slug
-
-…then rerun the pipeline. The clip polygon, the query bounding box, and every
-output filename all follow from here, so nothing else needs editing. Output
-files are prefixed with AREA, so several areas can be built side by side without
-colliding (e.g. houston_segments.gpkg vs district_c_segments.gpkg).
-
-Published web-app files in docs/ keep fixed names (segments_vz.geojson, crash_points.json, etc.) —
-one built site per area; that's a deployment choice, not a pipeline one.
+Analysis files use an area prefix. Website filenames stay fixed for public links.
+Changing the area alone does not retarget Houston-specific source queries,
+reference layers or the published API.
 """
 
 from pathlib import Path
