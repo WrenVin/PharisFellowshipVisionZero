@@ -12,9 +12,11 @@ The October 31, 2026 edition covers January 1, 2016 through September 30, 2026. 
 |---|---:|---:|---:|---:|
 | Surface streets | 432,860 | 8,207 | 11,688 | 241 |
 | Frontage roads | 73,647 | 4,861 | 1,891 | 129 |
-| Freeways | 165,424 | 2,828 | 4,008 | 57 |
+| Freeways | 165,424 | 2,828 | 4,007 | 57 |
 | Toll roads | 22,862 | 2,443 | 464 | 50 |
 | All | 694,793 | 18,339 | 18,050 | 477 |
+
+**December 23, 2026 correction.** One matched freeway crash has one more serious injury in the crash summary than in its individual records. The table now counts the same person records used by the dashboard. This changes the freeway row from 4,008 to 4,007 and its matched count from 3,951 to 3,950. The all-roads total remains 18,050. The published files do not resolve the source discrepancy. Cost estimates continue to use the crash-level injury fields.
 
 All nonempty location identifiers resolve to a unique feature among 106,990 published locations. A missing identifier means that the collision still contributes to overall totals, point maps and unassigned export records. It cannot be credited to a named road. Ownership filters exclude these records because a missing road match cannot establish city ownership.
 

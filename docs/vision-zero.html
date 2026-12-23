@@ -259,7 +259,7 @@
 if(new URLSearchParams(location.search).get('lang')==='es'){
   document.documentElement.lang='es';
   const catalog=document.createElement('script');
-  catalog.src='dashboard-es.js?v=dash31';
+  catalog.src='dashboard-es.js?v=dash34';
   catalog.onerror=()=>{document.documentElement.lang='en';};
   document.head.append(catalog);
 }
@@ -716,7 +716,7 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
             <tbody>
               <tr><th scope="row">Surface streets</th><td>11,447</td><td>241</td><td>11,688</td></tr>
               <tr><th scope="row">Frontage roads</th><td>1,762</td><td>129</td><td>1,891</td></tr>
-              <tr><th scope="row">Freeways</th><td>3,951</td><td>57</td><td>4,008</td></tr>
+              <tr><th scope="row">Freeways</th><td>3,950</td><td>57</td><td>4,007</td></tr>
               <tr><th scope="row">Toll roads</th><td>414</td><td>50</td><td>464</td></tr>
               <tr><th scope="row">All roads</th><td>17,573</td><td>477</td><td>18,050</td></tr>
             </tbody>
@@ -741,6 +741,8 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
           <summary>Release history</summary>
           <ol class="history">
             <li><time datetime="2026-12-23">December 23, 2026</time>
+              <h3>Freeway injury counts</h3>
+              <p>The freeway row in the location audit now counts 4,007 people killed or seriously injured. One crash summary lists one more serious injury than its individual records. The dashboard uses individual records and the all-roads total remains 18,050.</p>
               <h3>Downloads and citations</h3>
               <p>Added a field dictionary to the download dialog, a dashboard field guide, and APA and BibTeX citations for the published edition.</p>
             </li>

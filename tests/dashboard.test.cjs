@@ -218,7 +218,7 @@ async function exercise(assert,read,real,query){
     roadsFrom(unpackSegments(packed('freeway_sections')).features,true);
     pts=city.concat(unpackCrashes(packed('freeway_crashes'))).filter(covered);
     const all=recalc();
-    if(pinned)assert.equal(all.total,18050);
+    if(pinned)assert.deepEqual([pts.length,all.killed,all.injured,all.total],[694793,2947,15103,18050]);
     assert(rankFreeways().length>10);
     console.log('Houston',vz.generated,DATA_END,d.total,west.t,walk.total,all.total);
     return;

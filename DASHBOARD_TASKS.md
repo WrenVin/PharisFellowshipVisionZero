@@ -63,3 +63,4 @@
 
 - [x] 32. Remove left selection stripes in Trends, breakdown charts and Rankings.
 - [x] 33. Organize the citywide repository and verify documentation links and edition totals in CI.
+- [x] 34. Reconcile the location audit with individual records and test both coverage tables.

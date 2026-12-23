@@ -1,5 +1,6 @@
 """Independently check the geography shipped to dashboard users. No data writes."""
 import json
+import re
 import datetime as dt
 from pathlib import Path
 
@@ -64,8 +65,8 @@ def main():
     rows = [p for p in street + freeway if p[7] <= end]
     print('SPATIAL edition', read('vz_summary.json')['generated'], 'through', end)
     ix = np.array([ids[p[14]] if p[14] is not None else -1 for p in rows])
-    ksi = np.array([p[16]+p[17] for p in rows])
-    people = np.array([len(p[23].split(',')) if p[23] else 0 for p in rows])
+    # Match the dashboard's person records. Crash-level injury fields are used for costs.
+    ksi = np.array([len(p[23].split(',')) if p[23] else 0 for p in rows])
     road = np.array([p[24] for p in rows])
     assert set(road) <= {0,1,2,3}
     matched = ix >= 0
@@ -80,16 +81,32 @@ def main():
     def describe(label, mask):
         print('SPATIAL', label, int(mask.sum()), 'crashes', int(ksi[mask].sum()), 'people K+A')
 
+    # Compare both public tables with counts computed from the published records.
+    # Keep the separate pinned values below for regression detection.
+    methods = (DOCS / 'vision-zero.html').read_text(encoding='utf-8')
+    table = methods.split('class="example coverage-table">', 1)[1].split('</table>', 1)[0]
+    audit = Path(__file__).with_name('SPATIAL.md').read_text(encoding='utf-8')
+    for code, label in [(0, 'Surface streets'), (3, 'Frontage roads'), (1, 'Freeways'),
+                        (2, 'Toll roads'), (None, 'All roads')]:
+        mask = road == code if code is not None else np.ones(len(rows), dtype=bool)
+        count = ksi[mask].sum()
+        unknown = ksi[mask & ~matched].sum()
+        assert f'<th scope="row">{label}</th>' in table
+        row = table.split(f'<th scope="row">{label}</th>', 1)[1].split('</tr>', 1)[0]
+        assert re.findall(r'<td>([0-9,]+)</td>', row) == [
+            f'{value:,}' for value in (count - unknown, unknown, count)
+        ], label
+        title = label if code is not None else 'All'
+        assert f'| {title} | {mask.sum():,} | {(mask & ~matched).sum():,} | {count:,} | {unknown:,} |' in audit, label
+
     # Fixed reference table on the methods page. Keep historical snapshots intact.
     expected = {0:(432860,8207,11688,241,7973),3:(73647,4861,1891,129,535),
-                1:(165424,2828,4008,57,0),2:(22862,2443,464,50,0)}
+                1:(165424,2828,4007,57,0),2:(22862,2443,464,50,0)}
     for r,name in [(0,'surface'),(3,'frontage'),(1,'freeway'),(2,'toll')]:
         mask = road == r
         if read('vz_summary.json')['generated'] == '2026-10-31':
             assert (mask.sum(), (mask & ~matched).sum(), ksi[mask].sum(),
                     ksi[mask & ~matched].sum(), ksi[mask & crossing].sum()) == expected[r], name
-        print('PERSON', name, int(people[mask].sum()), 'unassigned', int(people[mask & ~matched].sum()),
-              'crossing', int(people[mask & crossing].sum()), 'different', int((mask & (ksi != people)).sum()))
         describe(name, mask)
         describe(name+' unmatched', mask & ~matched)
         describe(name+' intersections', mask & crossing)
@@ -109,7 +126,6 @@ def main():
     describe('unassigned to intersection but >5 ft inside one',is_street & ~crossing & missed)
     for col,attr in [(10,'district'),(15,'sn'),(13,'on_txdot')]:
         different = np.array([i>=0 and row[col]!=props[i].get(attr) for row,i in zip(rows,ix)])
-        print('PERSON',attr,int(people[different].sum()))
         describe('point versus location '+attr, different)
     for r in (0,3):
         eligible = np.array([(p['road_class']=='Frontage road')==(r==3) for p in blocks])

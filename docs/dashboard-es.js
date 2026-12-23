@@ -296,6 +296,8 @@
   "These changes affect how the dashboard displays and counts records. The underlying crash data were last compiled on October 31, 2026.": "Estos cambios afectan la presentación y el recuento de registros. Los datos se recopilaron por última vez el 31 de octubre de 2026.",
   "Release history": "Historial de versiones",
   "December 23, 2026": "23 de diciembre de 2026",
+  "Freeway injury counts": "Lesiones en autopistas",
+  "The freeway row in the location audit now counts 4,007 people killed or seriously injured. One crash summary lists one more serious injury than its individual records. The dashboard uses individual records and the all-roads total remains 18,050.": "La fila de autopistas en la auditoría de ubicación ahora registra 4,007 personas fallecidas o con lesiones graves. El resumen de un siniestro registra una lesión grave más que los registros individuales. El panel usa los registros individuales y el total de todas las vías sigue siendo 18,050.",
   "Downloads and citations": "Descargas y citas",
   "Added a field dictionary to the download dialog, a dashboard field guide, and APA and BibTeX citations for the published edition.": "Se añadieron un diccionario de campos, una guía y citas en APA y BibTeX para la edición publicada.",
   "December 22, 2026": "22 de diciembre de 2026",
