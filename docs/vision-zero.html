@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash11">
+<link rel="stylesheet" href="dashboard.css?v=dash12">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -492,6 +492,11 @@
         <label class="map-style">Map as<select id="display" aria-label="Map display"><option value="streets">Blocks &amp; intersections</option><option value="corridor">Whole streets</option><option value="points">Crash locations</option></select></label>
       </div>
     </div>
+    <section id="crossing" hidden aria-labelledby="crossing-title">
+      <div class="map-heading"><h2 id="crossing-title">Intersection history</h2><a data-page="trends" href="#trends">Explore trends</a></div>
+      <p id="crossing-scope"></p>
+      <div id="crossing-data"></div>
+    </section>
     <div id="breakdown" hidden></div>
     <details id="road-info" hidden><summary>Street details</summary><div id="info"></div></details>
   </section>
@@ -915,7 +920,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=clean1"></script>
-<script src="dashboard-ui.js?v=dash5"></script>
+<script src="dashboard-ui.js?v=dash12"></script>
 <script src="dashboard-trends.js?v=dash10"></script>
 <script src="dashboard-rankings.js?v=dash11"></script>
 <script src="dashboard-report.js?v=clean1"></script>
@@ -2094,6 +2099,36 @@ function crashModes(p){
   if(!ageSel&&!sexSel)return modes;
   return modes.filter(m=>p[PPL]?.some(c=>(c>>6)===m && (!ageSel||((c>>2)&7)===ageSel) && (!sexSel||(c&3)===sexSel)));
 }
+function crossingStats(rows){
+  const years=new Map(),hours=[0,0,0,0,0],travel=[0,0,0],factors=FACTORS.map(()=>0);
+  const end=lastDataMonth();
+  for(let m=vz.years[0]*12;m<=end;m++){
+    const y=Math.floor(m/12);
+    if(mrActive()?m<ymLo||m>ymHi:selY.size&&!selY.has(y))continue;
+    if(selM.size&&!selM.has(m%12+1))continue;
+    if(!years.has(y))years.set(y,{months:0,n:0});
+    years.get(y).months++;
+  }
+  let crashes=0;
+  for(const p of rows){
+    if(!inLens(p)||!timeOk(p))continue;
+    const [a,b]=wts(p),n=a+b;
+    if(!n)continue;
+    crashes++;
+    years.get(p[6]).n+=n;
+    hours[p[8]==null?4:Math.floor(p[8]/6)]+=n;
+    if(sev==='all'){
+      for(const k of crashModes(p))if(mode==='all'||TRAVEL_KEY[k]===mode)travel[k]++;
+    }else for(const c of p[PPL]||[]){
+      const k=c>>6;
+      if(mode!=='all'&&TRAVEL_KEY[k]!==mode)continue;
+      if(ageSel&&((c>>2)&7)!==ageSel || sexSel&&(c&3)!==sexSel)continue;
+      travel[k]++;
+    }
+    FACTORS.forEach(([bit],i)=>{if(p[FAC]&bit)factors[i]++;});
+  }
+  return {years,hours,travel,factors,crashes};
+}
 function drawMode(){
   let unique=0;
   const n={veh:0,ped:0,bike:0}, k={veh:0,ped:0,bike:0};
@@ -2414,7 +2449,6 @@ function openInfoIx(p){
     +'<div class="hd"><div class="n">'+esc(p.name)+'</div><div class="c">Intersection, '+(p.on_txdot?'on a TxDOT (state) road':'City of Houston')+'</div></div>'
     +'<div class="g"><h4>This intersection</h4>'+row('Largest street', p.top_class||'n/a')+row('High Injury Network', p.on_hin?'Yes':'No')+'</div>'
     +(b ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' intersections with '+(sev==='all'?'crashes':'people killed or seriously injured')+' in this view</div>' : '')
-    +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this intersection is available in Trends.</div>'
     +st.map((n,i)=>'<div class="g" style="padding-top:'+(i?0:2)+'px"><a href="#" class="view-ix-street" data-i="'+i+'" style="font-size:12.5px">View all of '+esc(n)+'</a></div>').join('');
   I.querySelectorAll('.view-ix-street').forEach(a=>a.onclick=e=>{ e.preventDefault(); selectStreet(st[+a.dataset.i], true); });
   const wasHidden=I.style.display!=='block'; I.style.display='block'; if(wasHidden) reveal(I);

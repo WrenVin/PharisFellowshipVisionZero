@@ -175,6 +175,18 @@ async function main(){
     await page.locator('#return-view').click();
     assert.equal(new URL(page.url()).searchParams.get('mode'),'ped');
     assert.equal(new URL(page.url()).hash,'');
+    await load('?list=intersections#rankings');
+    await page.waitForSelector('#rank-table .rank-name');
+    const count=await page.locator('#rank-table .c-t b').first().innerText();
+    await page.locator('#rank-table .rank-name').first().click();
+    await page.waitForSelector('#crossing-data dl');
+    for(const chart of (await page.locator('#crossing-data dl').all()).slice(0,3)){
+      const numbers=await chart.locator('dd b').allTextContents();
+      assert.equal(numbers.reduce((sum,n)=>sum+Number(n.replaceAll(',','')),0),Number(count.replaceAll(',','')));
+    }
+    await sizes('intersection history');await audit('intersection history');
+    await page.locator('#crossing a').click();
+    assert.match(page.url(),/seg=.*#trends$/);
     unavailable=true;
     await page.goto(app+'?y=2025');
     await page.waitForSelector('#reload-link');

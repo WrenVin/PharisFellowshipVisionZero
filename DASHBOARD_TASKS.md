@@ -27,7 +27,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 09. Compare year-to-date results through the same complete month in previous years.
 - [x] 10. Compare two selected periods with annualized counts and absolute changes.
 - [x] 11. Compare locations side by side with shared filters, consistent metrics and shareable links.
-- [ ] 12. Expand intersection profiles with crash timing, travel modes, contributing factors and history.
+- [x] 12. Expand intersection profiles with crash timing, travel modes, contributing factors and history.
 
 ## 1.3  |  Study areas
 

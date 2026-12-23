@@ -222,6 +222,30 @@ const Dashboard = (() => {
     const note=d.killed && mode==='all'?'People walking accounted for '+pct(d.ped_killed,d.killed)+'% of deaths in this view.':d.killed?'Deaths for the selected travel mode.':'No deaths recorded in this view.';
     return '<div>'+left+'</div><div><h2>Deaths by travel mode</h2>'+bars+'<p>'+note+'</p></div>';
   }
+  function intersectionHistory(){
+    const host=$('crossing');
+    host.hidden=!selSeg?._ix;
+    if(host.hidden)return;
+    const stats=crossingStats(chartRows()),allCrashes=sev==='all';
+    const extent=allCrashes?'Reported crashes':'People killed or seriously injured';
+    $('crossing-scope').textContent=extent+' on all approaches, '+timeSpan(false)+'.';
+    const bars=(label,rows,extra='')=>{
+      const top=Math.max(1,...rows.map(r=>r[1]));
+      return '<div><h3>'+label+'</h3><dl>'+rows.map(([name,n])=>
+        '<div><dt>'+name+'</dt><dd><span aria-hidden="true" style="width:'+n/top*100+'%"></span><b>'+fmt(n)+'</b></dd></div>'
+      ).join('')+'</dl>'+extra+'</div>';
+    };
+    const years=[...stats.years].map(([y,v])=>[y+(v.months===12?'':' ('+v.months+' mo)'),v.n]);
+    const hours=['Midnight to 6 AM','6 AM to noon','Noon to 6 PM','6 PM to midnight','Unknown time']
+      .map((s,i)=>[s,stats.hours[i]]).filter((r,i)=>i!==4||r[1]);
+    const modes=TRAVEL_KEY.map((k,i)=>[MODE_LAB[k],stats.travel[i]]).filter((r,i)=>mode==='all'||TRAVEL_KEY[i]===mode);
+    const factors=FACTORS.map(([,name],i)=>[name,stats.factors[i]]).sort((a,b)=>b[1]-a[1]);
+    $('crossing-data').innerHTML=stats.crashes?
+      bars('By year',years)+bars('Time of day',hours)+
+      bars('Travel mode',modes,allCrashes&&mode==='all'?'<p>A crash can involve both walking and biking.</p>':'')+
+      bars('Reported factors',factors,'<p>Based on '+count(stats.crashes,'crash','crashes')+'. Multiple factors can appear in one report.</p>'):
+      '<p>No records match the current filters.</p>';
+  }
   let overviewData=null;
   function render(t,props,keepZoom){
     const selected=selIds.size>0;
@@ -232,6 +256,7 @@ const Dashboard = (() => {
     const changed=lastLocation!==locationKey();lastLocation=locationKey();
     $('explorer').classList.toggle('selected',selected);
     $('summary').innerHTML=selected?profile(d):overview(d);
+    intersectionHistory();
     $('breakdown').hidden=!selected;
     $('breakdown').innerHTML=selected?breakdown(d):'';
     TrendCharts.headline(d);

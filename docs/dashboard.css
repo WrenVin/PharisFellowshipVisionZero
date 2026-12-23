@@ -1079,3 +1079,16 @@ body[data-page=rankings] .comparison {display:none}
   #pair-panel {padding:12px;font-size:.86rem}
   #pair-results :is(th,td) {padding:7px 4px}
 }
+
+#crossing {padding:24px var(--side);border-bottom:var(--rule)}
+#crossing .map-heading {gap:12px;flex-wrap:wrap}
+#crossing h2 {font-size:1.45rem}
+#crossing p {margin:8px 0;color:var(--muted);font-size:.92rem;line-height:1.5}
+#crossing-data {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:22px}
+#crossing-data h3 {font-size:1rem}
+#crossing-data dl {margin:12px 0}
+#crossing-data dl div {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:8px;font-size:.87rem;line-height:1.35;padding:5px 0;border-top:var(--rule)}
+#crossing-data dd {display:grid;grid-template-columns:1fr 32px;align-items:center;text-align:right;font-variant-numeric:tabular-nums;margin:0}
+#crossing-data dd span {background:#147380;height:8px}
+@media(max-width:1100px){#crossing-data{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){#crossing-data{grid-template-columns:1fr;gap:14px}}

@@ -169,6 +169,12 @@ async function exercise(assert,read,real,query){
   sev='ksi';
   assert.deepEqual(rankStreets().map(r=>[r.nm,r.t,r.L.ft]),[['Westheimer',5,10560],['Hayes',3,5280]]);
   assert.equal(rankIntersections()[0].t,3);
+  const cross=crossingStats([pts[1]]);
+  assert.equal(cross.years.get(2025).n,3);
+  assert.deepEqual(cross.hours,[0,3,0,0,0]);
+  assert.deepEqual(cross.travel,[1,1,1]);
+  assert.deepEqual(cross.factors,[1,1,0,0,0]);
+  assert.equal(cross.crashes,1);
   owner='city';assert.equal(recalc().total,4);owner='all';
   selD.add(0);selM.add(3);selH.add(8);lightSel=1;facSel=2;mode='bike';ageSel=2;sexSel=2;
   assert.equal(recalc().total,1);assert.equal(current.loss,0);
@@ -176,6 +182,7 @@ async function exercise(assert,read,real,query){
   mode='ped';assert.equal(recalc().total,0);
   ageSel=sexSel=0;mode='all';
   assert.deepEqual(crashModes(pts[1]),[1,2]);
+  assert.deepEqual(crossingStats([pts[1]]).travel,[0,1,1]);
   assert.equal(recalc().unmatched,1);
   owner='city';assert.equal(recalc().unmatched,0);
   owner='txdot';assert.equal(recalc().unmatched,0);owner='all';
