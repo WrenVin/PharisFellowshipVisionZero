@@ -1,0 +1,57 @@
+# Houston Traffic Crash Dashboard
+
+[Live dashboard](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html) · [Data and methods](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html#methods) · [Verification](tests/DASHBOARD.md)
+
+Work proceeds in order within each release. Each checked item represents a separate published change. A commit on a test branch is a candidate until the main branch and GitHub Pages have updated. Source data updates stay manual.
+
+## 1.1  |  Data quality and documentation
+
+- [ ] 01. Check spatial assignments, intersection boundaries and street mileage against published geometry. Publish results, coverage and limitations.
+- [ ] 02. Correct the dashboard codebook and provide a downloadable CSV and GeoJSON field dictionary.
+- [ ] 03. Add edition citations in APA style and BibTeX.
+- [ ] 04. Publish a release and correction history with a way to report data issues.
+- [ ] 05. Make methodology topics directly linkable and explain coverage, reporting lag and incomplete periods.
+- [ ] 06. Add a researcher profile and verified institutional credits. Confirm the public byline and biography before publishing.
+- [ ] 07. Add readable links for streets and council districts while preserving legacy URLs.
+- [ ] 08. Configure a dedicated domain after the owner selects a domain and provides DNS access.
+
+## 1.2  |  Comparisons
+
+- [ ] 09. Compare year-to-date results through the same complete month in previous years.
+- [ ] 10. Compare two selected periods with annualized counts and absolute changes.
+- [ ] 11. Compare locations side by side with shared filters, consistent metrics and shareable links.
+- [ ] 12. Expand intersection profiles with crash timing, travel modes, contributing factors and history.
+
+## 1.3  |  Study areas
+
+- [ ] 13. Draw, edit and clear a custom study area with a keyboard alternative.
+- [ ] 14. Select a street corridor between two intersections.
+- [ ] 15. Carry study areas into shared links, reports and filtered exports.
+- [ ] 16. Compare conditions before and after a project, disclose exposure and causal limitations.
+
+## 1.4  |  Publishing and access
+
+- [ ] 17. Download publication-ready SVG and PNG charts with sources and filters.
+- [ ] 18. Export high-resolution maps with a legend, attribution and scale.
+- [ ] 19. Offer responsive, embeddable maps with stable links.
+- [ ] 20. Generate council district fact sheets.
+- [ ] 21. Generate neighborhood safety profiles.
+- [ ] 22. Publish a documented, versioned public data API.
+- [ ] 23. Add Spanish navigation, labels, explanations and accessible controls.
+- [ ] 24. Organize a public landing page for the dashboard, annual findings and data resources.
+
+## Engineering and verification
+
+- [ ] 25. Require passing checks before production deployments.
+- [ ] 26. Extend browser tests to Firefox and WebKit and document physical phone and tablet testing separately.
+- [ ] 27. Add repeatable visual regression checks across supported sizes.
+- [ ] 28. Measure real-world loading and interaction performance with a privacy review before new telemetry.
+- [ ] 29. Separate calculation, data, navigation and presentation code into maintainable modules.
+- [ ] 30. Move expensive calculations into a Web Worker and measure responsiveness.
+- [ ] 31. Reduce the initial download and load geographic layers progressively.
+
+## Already delivered before this checklist
+
+- [x] Shared filters, responsive layouts, ranking pagination and PDF reports.
+- [x] Preserved view links, filtered CSV and GeoJSON, loading feedback and retry controls.
+- [x] Calculation fixtures, edition totals, automated Chrome accessibility and layout checks.
