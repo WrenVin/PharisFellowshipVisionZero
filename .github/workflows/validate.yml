@@ -1,4 +1,4 @@
-name: Validate data exports
+name: Validate dashboard and data
 
 # The dashboard auto-deploys from docs/ via GitHub Pages, so this is the CI gate:
 # it runs the data-contract checks on every push and PR. A red X here means a
@@ -8,12 +8,12 @@ on:
   push:
     paths:
       - "docs/**"
-      - "tests/validate_exports.py"
+      - "tests/**"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
       - "docs/**"
-      - "tests/validate_exports.py"
+      - "tests/**"
   workflow_dispatch: {}   # allow manual runs from the Actions tab
 
 jobs:
@@ -27,3 +27,8 @@ jobs:
       # No dependencies: the validator uses only the Python standard library.
       - name: Validate dashboard exports
         run: python tests/validate_exports.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test dashboard calculations, reports, links and downloads
+        run: node tests/dashboard.test.cjs

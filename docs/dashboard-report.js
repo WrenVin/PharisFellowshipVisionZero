@@ -142,7 +142,7 @@ const CrashReport=(()=>{
     }
     rule(695);
     text(L,710,'How to read the estimates',9.5,true);
-    para(L,723,'Years of life lost count years before age 75. Economic costs use federal injury estimates in 2024 dollars. Including changes in quality of life, the comprehensive estimate is '+d.cost+'. Unreported crashes are excluded.',8.5,11,wide);
+    para(L,723,'Years lost before 75 include all deaths in crashes with a matching death. Costs cover everyone in qualifying crashes (2024 dollars). Including changes in quality of life, the comprehensive estimate is '+d.cost+'. Unreported crashes are excluded.',8.5,11,wide);
     if(d.lists.length){
       start('Rankings');heading('Where crashes occurred');
       let y=134;

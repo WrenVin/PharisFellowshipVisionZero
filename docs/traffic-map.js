@@ -71,7 +71,7 @@ function createTrafficMap(map, geo) {
   function refreshPoints() {
     for(const cell of cells.values())cell.dots.length=0;
     if(view!=='points')return;
-    for(const p of selectedRows){
+    for(const p of chartRows()){
       if(!crashIn(p) || !inArea(p) || !ownerOkP(p) || !timeOk(p) || (sev==='ksi' && p[2]!==1))continue;
       const pos=world([p[0],p[1]]),x=Math.floor(pos.x/edge),y=Math.floor(pos.y/edge);
       minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);

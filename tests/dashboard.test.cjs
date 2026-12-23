@@ -1,0 +1,167 @@
+// Exercise the shipped calculations, with small stand-ins only for DOM and map surfaces.
+// Run with Node 20+ from any directory. CI also exercises the checked-in Houston edition.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const docs=path.join(__dirname,'../docs');
+const read=name=>fs.readFileSync(path.join(docs,name),'utf8');
+const html=read('vision-zero.html'),ui=read('dashboard-ui.js');
+function part(start,end,text=html){
+  const i=text.indexOf(start),j=text.indexOf(end,i+start.length);
+  assert(i>=0&&j>i,'Missing source section '+start);
+  return text.slice(i,j)+'\n';
+}
+for(const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script[1]);
+for(const file of fs.readdirSync(docs).filter(f=>/^(dashboard-.*|traffic-map)\.js$/.test(f)))new Function(read(file));
+const ids=[...html.matchAll(/\sid="([\w-]+)"/g)].map(m=>m[1]);
+assert.equal(ids.length,new Set(ids).size,'Duplicate element IDs');
+for(const id of html.matchAll(/aria-(?:controls|labelledby)="([\w-]+)"/g))assert(ids.includes(id[1]),id[1]);
+const query='?mode=ped&yr=2024-2025&dow=0-4&fwy=1&street=Westheimer%20Road';
+let redirected;
+new Function('location',part('<script>','</script>',read('index.html')).slice(8))({search:query,hash:'#trends',replace:url=>redirected=url});
+assert.equal(redirected,'vision-zero.html'+query+'#trends');
+const production=[
+ part('const REDS=', '// --- transition polish'),
+ part('const inDist=', 'function polyTester'),
+ part('const ownerOk=', '// ---- HIN overlay'),
+ part('function _lineMid','function tagHIN'),
+ part('const CSN=', 'function rangeStr'),
+ part('function syncDerived()', 'function ixStyle'),
+ part('function tally()', 'const renderer='),
+ part('function _undelta','// freeway crashes +'),
+ part('let rowsBySegment=', 'let coverageRequest'),
+ part('function completeMonth','function progress'),
+ part('let streetIndex=', 'function selectSeg('),
+ part('function collectStreetProps','function clearSel'),
+ part('function chartRows()', 'function scopeName'),
+ part('const PERSON_COST=', 'function drawLegend'),
+ part('function crashModes','function drawMode'),
+ part('function monthsInView','function drawEquity'),
+ part('let _lenCache=', '// year-to-date comparison'),
+ part('function inLens','// The by-year'),
+ part('function syncURL()', 'let countsFor='),
+ part('const MODE_LAB=', 'const esc='),
+ part('const FACTORS=', 'function drawFactors'),
+ part('const AGE_LAB=', 'function drawPeople'),
+ part('const LIGHT_LAB=', 'function drawLight'),
+ part('function reportData(', 'async function generateReport'),
+ part('function parsePosition','let position=',ui),
+ part('function selectedTally','function stat(',ui),
+ read('dashboard-downloads.js')
+].join('\n');
+async function exercise(assert,read,real,query){
+  let DATA_END='2026-09-30',restoring=false,current,saved;
+  const empty=()=>{},areaName=()=>null,scopeName=()=>'Houston',viewDesc=()=>({extras:[]});
+  const Dashboard={indexLocations:empty,measurement:()=>current,restoreOverlays:empty,savePosition:empty};
+  const Rankings={save:empty},TrendCharts={save:empty};
+  const document={querySelectorAll:()=>[],getElementById:()=>({checked:false}),querySelector:()=>null};
+  const location={pathname:'/vision-zero.html',search:query,hash:'#trends'},history={replaceState:(_,__,url)=>saved=url};
+  vz={years:Array.from({length:11},(_,i)=>2016+i)};
+  assert.equal(completeMonth('2024-02-29'),'2024-02-29');
+  assert.equal(completeMonth('2024-03-01'),'2024-02-29');
+  assert.equal(completeMonth('2026-01-03'),'2025-12-31');
+  assert.equal(monthsInView(),129);
+  assert.equal(weekday('2025-03-03'),0);
+  assert.equal(weekday('2025-03-02'),6);
+  assert.deepEqual(parsePosition('29.77,-95.4,12.5'),[29.77,-95.4,12.5]);
+  assert.equal(parsePosition('NaN,0,1'),null);
+  applyURL();
+  assert(wantFwy);assert.deepEqual([...selY],[2024,2025]);assert.deepEqual([...selD],[0,1,2,3,4]);
+  selStreet='Westheimer Road';syncURL();
+  assert.equal(saved,'/vision-zero.html?mode=ped&y=2024.2025&dw=0.1.2.3.4&street=Westheimer%20Road#trends');
+  selStreet=null;mode='all';selD.clear();selY.clear();
+  const features=[],layers=new Map();
+  geo={eachLayer:fn=>layers.forEach(fn)};traffic={byId:layers};
+  function roadsFrom(rows,fwy=false){
+    registerSegs(rows,fwy);
+    for(const feature of rows)layers.set(feature.properties.seg_id,{feature});
+  }
+  function recalc(){
+    indexedCoverage=null;indexRecords();selectedRows=rowsForSelection();
+    computeCounts();computeCorridorCounts();current=measure(tally(),null);
+    const rows=[...Downloads.aggregate(chartRows()).values()];
+    for(const k of ['total','killed','seriously_injured','crashes']){
+      assert.equal(rows.reduce((n,row)=>n+row[k],0),current[({seriously_injured:'injured',crashes:'crashesInMode'})[k]||k],k);
+    }
+    const report=reportData({sections:{trend:true,mode:true,people:true,light:true}});
+    assert.equal(report.periods.reduce((n,row)=>n+row[1]+row[2],0),current.total);
+    assert.equal(report.stats[0][0],fmt(current.total));
+    assert.equal(current.total,current.mid+current.at+current.unmatched);
+    return current;
+  }
+  if(real){
+    const packed=name=>JSON.parse(read(name+'.packed.json'));
+    vz=JSON.parse(read('vz_summary.json'));
+    const city=unpackCrashes(packed('crashes'));
+    DATA_END=completeMonth(city.reduce((d,p)=>p[7]>d?p[7]:d,''));
+    const pinned=vz.generated==='2026-10-31';
+    roadsFrom(unpackSegments(packed('segments')).features);
+    roadsFrom(unpackSegments(packed('intersections')).features);
+    buildStreetIndex();
+    pts=city.filter(p=>covered(p)&&p[RT]!==3);
+    const d=recalc();
+    assert.equal(d.ksi,pts.reduce((n,p)=>n+p[16]+p[17],0));
+    if(pinned)assert.deepEqual([DATA_END,d.killed,d.injured],['2026-09-30',1822,9866]);
+    const west=rankStreets().find(r=>r.nm==='Westheimer Road');
+    assert(west);
+    selStreet=west.nm;selIds=new Set(collectStreetProps().map(p=>p.seg_id));
+    const profile=recalc();
+    assert.equal(west.t,profile.total);
+    assert.equal(corrTotal['westheimer road'],profile.total);
+    if(pinned)assert.deepEqual([profile.killed,profile.injured,profile.at,profile.mid],[106,367,346,127]);
+    selStreet=null;selIds.clear();selY.add(2025);mode='ped';lightSel=1;
+    const walk=recalc();
+    if(pinned)assert.deepEqual([walk.killed,walk.injured],[14,74]);
+    mode='all';lightSel=0;selY.clear();sev='all';
+    assert.equal(recalc().total,pts.length);
+    roads='freeways';fwyOn=frontOn=true;sev='ksi';
+    roadsFrom(unpackSegments(packed('freeway_sections')).features,true);
+    pts=city.concat(unpackCrashes(packed('freeway_crashes'))).filter(covered);
+    const all=recalc();
+    if(pinned)assert.equal(all.total,18050);
+    assert(rankFreeways().length>10);
+    console.log('Houston',vz.generated,DATA_END,d.total,west.t,walk.total,all.total);
+    return;
+  }
+  for(const [id,name] of ['Westheimer','Hayes','Westheimer','Crossing'].entries()){
+    features.push({properties:{seg_id:String(id),name,length_ft:5280,on_txdot:id===2,
+      road_class:id===3?'Intersection':'Street',streets:id===3?'Westheimer|Hayes|WESTHEIMER':null},
+      geometry:{type:'LineString',coordinates:[[-95,29],[-95,30]]}});
+  }
+  roadsFrom(features);buildStreetIndex();
+  function crash(id,pp,k,a){
+    return [29,-95,+(k+a>0),+!!k,+pp.includes(101),+pp.includes(138),2025,'2025-03-03',8,
+      42*k,null,0,0,+(id==='2'),id,null,k,a,0,0,0,1,3,pp.length?pp:null];
+  }
+  pts=[crash('0',[32],1,0),crash('3',[101,138,0],1,2),crash('2',[0],0,1),crash(null,[],0,0)];
+  const d=recalc();
+  assert.deepEqual([d.total,d.crashesInMode,d.loss,d.cost.econ],[5,3,84,2*1606644+3*172179]);
+  assert.equal(corrTotal.westheimer,5);
+  assert.deepEqual(rankStreets().map(r=>[r.nm,r.t,r.L.ft]),[['Westheimer',5,10560],['Hayes',3,5280]]);
+  assert.equal(rankIntersections()[0].t,3);
+  owner='city';assert.equal(recalc().total,4);owner='all';
+  selD.add(0);selM.add(3);selH.add(8);lightSel=1;facSel=2;mode='bike';ageSel=2;sexSel=2;
+  assert.equal(recalc().total,1);assert.equal(current.loss,0);
+  sev='all';assert.equal(recalc().total,1);
+  mode='ped';assert.equal(recalc().total,0);
+  ageSel=sexSel=0;mode='all';
+  assert.deepEqual(crashModes(pts[1]),[1,2]);
+  assert.equal(recalc().unmatched,1);
+  setDateRange(2025*12+1,2025*12+2);assert.equal(monthsInView(),1);
+  assert.equal(recalc().total,4);
+  setDateRange(2025*12+3,2025*12+4);assert.equal(recalc().total,0);
+  setDateRange(2016*12,lastDataMonth());
+  layers.get('0').feature.properties.name='=A,"B"';
+  const groups=Downloads.aggregate(chartRows());
+  const csv=await Downloads.encode(groups,'csv',{edition:'test'}).text();
+  assert(csv.includes('"\'=A,""B"""'));assert.equal(csv.trim().split('\r\n').length,5);
+  const json=JSON.parse(await Downloads.encode(groups,'geojson',{edition:'test'}).text());
+  assert.equal(json.type,'FeatureCollection');assert.equal(json.features.length,4);
+  assert.equal(json.features.at(-1).geometry,null);
+  assert.deepEqual(json.features[0].geometry.coordinates[0],[-95,29]);
+  console.log('Passed links, dates, crossings, owner, demographics, modes, costs, PDF series and exports');
+}
+const run=new Function('return '+exercise.toString().replace('  let DATA_END',()=>production+'\n  let DATA_END'))();
+(async()=>{
+  await run(assert,read,false,query);
+  if(!process.argv.includes('--fixtures-only'))await run(assert,read,true,query);
+})().catch(err=>{console.error(err);process.exitCode=1;});

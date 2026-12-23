@@ -26,6 +26,24 @@ const Dashboard = (() => {
     fit:'<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><circle cx="12" cy="12" r="3"/>'
   };
   let page='map', readyForInput=false, lastLocation='', current=null, edition='', callouts=null;
+  function parsePosition(value){
+    const parts=value?.split(',').map(Number);
+    if(parts?.length!==3||!parts.every(Number.isFinite))return null;
+    const [lat,lon,z]=parts;
+    return Math.abs(lat)<=85&&Math.abs(lon)<=180&&z>=1&&z<=20?parts:null;
+  }
+  let position=parsePosition(new URLSearchParams(location.search).get('map')),fitting=false;
+  function savePosition(q){if(position)q.push('map='+position.join(','));}
+  function clearPosition(){position=null;}
+  function restorePosition(){
+    if(!position)return fit();
+    fitting=true;
+    try{
+      map.invalidateSize(false);
+      map.setView(position.slice(0,2),position[2],{animate:false});
+      placeLabels();
+    }finally{fitting=false;}
+  }
   const firstPage=location.hash.slice(1);
   const routes=['map','rankings','trends','methods'];
   const needsPanels=()=>page==='trends'||page==='rankings';
@@ -76,13 +94,17 @@ const Dashboard = (() => {
     }
     if(readyForInput){
       if(needsPanels()){ sectionHeading();flushPanels(page); }
-      if(page==='map') fit();
+      if(page==='map') restorePosition();
       syncURL();
     }
     window.scrollTo(0,0);
   }
   function openMap(){ if(page!=='map') route('map'); }
   function fit(){
+    fitting=true;
+    try{fitBounds();}finally{fitting=false;}
+  }
+  function fitBounds(){
     if(!geo||page!=='map')return;
     map.invalidateSize(false);
     let bounds;
@@ -111,16 +133,18 @@ const Dashboard = (() => {
   function measure(t,props){
     const selected=selectedTally(t);
     const data={...selected,injured:selected.ksi-selected.killed,at:0,mid:0,freeway:0,tx:0,toll:0,network:0,total:0,
-      atKilled:0,crashesInMode:0,loss:Math.round(yllTotal()),cost:costTotal(),intersections:new Map(),
+      atKilled:0,crashesInMode:0,unmatched:0,loss:0,cost:{econ:0,comp:0},intersections:new Map(),
       deaths:[['Walking',t.ped_killed],['In or on a vehicle',t.killed-t.ped_killed-t.bike_killed],['Biking',t.bike_killed]]};
-    for(const p of selectedRows){
+    for(const p of chartRows()){
       if(!inLens(p)||!timeOk(p))continue;
       const [a,b]=wts(p), n=a+b;
       if(!n)continue;
+      addImpact(data,p,sev==='all'?(p[9]&&ppl(p)[0]):a);
       data.crashesInMode++;
       data.total+=n;
       if(p[12]===1)data.network+=n;
       if(p[RT]===2)data.toll+=n;else if(p[13]===1)data.tx+=n;
+      if(!traffic.byId.has(p[SEG])){data.unmatched+=n;continue;}
       if(seg2fwy[p[SEG]])data.freeway+=n;
       if(seg2ix[p[SEG]]){
         data.at+=n;
@@ -128,6 +152,7 @@ const Dashboard = (() => {
         if(props) data.intersections.set(p[SEG],(data.intersections.get(p[SEG])||0)+n);
       }else data.mid+=n;
     }
+    data.loss=Math.round(data.loss);
     if(props){
       const blocks=props.filter(p=>!p._ix);
       const tx=blocks.filter(p=>p.on_txdot).length;
@@ -142,8 +167,8 @@ const Dashboard = (() => {
     return '<div class="stat grp"><span>'+name+' <button class="info" onclick="toggleTip(this)" aria-label="About '+name.toLowerCase()+'">i</button></span><b>'+val+'</b><div class="tip">'+help+'</div></div>';
   }
   function costs(d){
-    return '<div class="costs">'+statistic('Years of life lost',fmt(d.loss),'Years of life lost before age 75, using each person’s age from the crash report.')+
-      statistic('Estimated economic cost',money(d.cost.econ),'Medical costs, lost work, property damage and related expenses in 2024 dollars. Including quality of life, comprehensive cost is '+money(d.cost.comp)+'.')+'</div>';
+    return '<div class="costs">'+statistic('Years of life lost',fmt(d.loss),'Years before age 75 lost across entire crashes with a matching death, including other deaths in those crashes.')+
+      statistic(sev==='all'?'Estimated economic cost':'Cost of KSI crashes',money(d.cost.econ),'KSI means killed or seriously injured. Medical costs, lost work and other expenses for everyone in matching crashes, in 2024 dollars. Including quality of life, comprehensive cost is '+money(d.cost.comp)+'.')+'</div>';
   }
   function overview(d){
     const place=areaName(), share=pct(d.network,d.total), pctStreet=streetShare(d.concentration);
@@ -154,8 +179,9 @@ const Dashboard = (() => {
       return '<a href="#rankings" data-page="rankings" data-list="'+key+'" class="map-row"><span>'+label+'</span><b>'+fmt(num)+'</b><span class="row-meter"><i style="width:'+part+'%"></i></span><i class="rk-arrow" aria-hidden="true"></i></a>';
     }
     const where=comparison('streets','Between intersections',d.mid-d.freeway)+comparison('intersections','At intersections',d.at)+
-      (fwyOn?comparison('freeways','Freeways and ramps',d.freeway):'');
-    const finding=pctStreet?'Half of all '+outcome+' occurred on <b>'+pctStreet+'</b> of street miles.':
+      (fwyOn?comparison('freeways','Freeways and ramps',d.freeway):'')+
+      (d.unmatched?'<div class="map-row"><span>Unassigned</span><b>'+fmt(d.unmatched)+'</b><span class="row-meter"><i style="width:'+100*d.unmatched/d.total+'%"></i></span></div>':'');
+    const finding=pctStreet?'Half of mapped '+outcome+' occurred on <b>'+pctStreet+'</b> of street miles.':
       d.total?'At least 20 '+outcome+' are needed to measure concentration.':'No matching records. Try a wider area or date range.';
     const title=sev==='all'?fmt(d.total)+' reported crashes':fmt(d.total)+' killed or seriously injured';
     return '<div class="map-intro"><div class="place"><h1>'+esc(place||'Houston')+'</h1><p>'+cover+'</p></div>'+
@@ -214,6 +240,7 @@ const Dashboard = (() => {
       $('road-info').querySelector('.other-costs').innerHTML=costs(d);
     }else $('road-info').querySelector('.other-costs').replaceChildren();
     if(needsPanels()) sectionHeading();
+    if(changed&&!restoring)clearPosition();
     if(changed && page==='map'){
       if(keepZoom && selSeg){
         // A direct tap changes the layout. Keep the same scale and only
@@ -504,7 +531,7 @@ const Dashboard = (() => {
       if(!e.target.closest('#lookup') && (!$('suggestions').hidden || $('searchnote').textContent)){dismiss();syncSearch();}
       if(!e.target.closest('#options')){$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}
     });
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('actions').classList.contains('is-open'))$('options').focus();$('actions').classList.remove('is-open');$('options').setAttribute('aria-expanded','false');}});
     window.addEventListener('popstate',()=>route(location.hash.slice(1),false));
     $('refine').onclick=()=>{
       syncWhoWhenUI();
@@ -519,7 +546,12 @@ const Dashboard = (() => {
     setupChoice('roads',setRoads);
     setupFilterRail();
     $('display').onchange=e=>document.querySelector('input[name=view][value="'+e.target.value+'"]').click();
-    $('recenter').onclick=fit;
+    $('recenter').onclick=()=>{clearPosition();fit();syncURL();};
+    document.querySelector('.skip-content').onclick=e=>{
+      e.preventDefault();
+      $('results').focus({preventScroll:true});
+      $('results').scrollIntoView();
+    };
     new MutationObserver(()=>{
       $('roads').disabled=$('roadsel').disabled;
       $('tool-status').textContent=$('fwy-note').textContent;
@@ -534,20 +566,26 @@ const Dashboard = (() => {
     };
     searchInit();
     TrendCharts.init();
-    map.on('moveend',placeLabels);
+    map.on('moveend',()=>{
+      placeLabels();
+      if(!readyForInput||restoring||fitting||page!=='map'||$('rcfg').open)return;
+      const center=map.getCenter();
+      position=[+center.lat.toFixed(6),+center.lng.toFixed(6),map.getZoom()];
+      syncURL();
+    });
 
     const widthQuery=matchMedia('(max-width: 1280px)');
     const adapt=()=>{$('search').placeholder=widthQuery.matches?'Find a street or area':'Search streets, intersections or areas';};
     adapt();widthQuery.addEventListener('change',adapt);
     let timer;
-    window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(readyForInput&&page==='map')fit();},200);});
+    window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(readyForInput&&page==='map')restorePosition();},200);});
     if(routes.includes(firstPage)) route(firstPage,false);
   }
   function ready(){
     readyForInput=true;
     setupDates();
     $('fields').inert=false;
-    $('share').disabled=$('report-btn').disabled=false;
+    $('export-btn').disabled=$('share').disabled=$('report-btn').disabled=false;
     if(vz.generated){
       edition=new Date(vz.generated+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
       $('release').textContent=edition+' edition';
@@ -562,8 +600,9 @@ const Dashboard = (() => {
   }
   function failed(){
     readyForInput=false;
+    $('summary').removeAttribute('aria-busy');
     $('fields').inert=true;
-    $('share').disabled=$('report-btn').disabled=true;
+    $('export-btn').disabled=$('share').disabled=$('report-btn').disabled=true;
     $('panel-loading').querySelector('.spinner').hidden=true;
     $('panel-loading').querySelector('span').textContent='Houston crash data could not be loaded.';
     const retry=$('panel-loading').querySelector('button');
@@ -580,5 +619,5 @@ const Dashboard = (() => {
       if(key==='hin') hinLayer.addTo(map); else setOverlay(key,true);
     }
   }
-  return {init,ready,failed,shortDate,indexLocations,render,legend,openMap,restore,restoreOverlays,selectedTally,needsPanels,fit,restoreView:route,measurement:()=>current};
+  return {init,ready,failed,savePosition,clearPosition,shortDate,indexLocations,render,legend,openMap,restore,restoreOverlays,selectedTally,needsPanels,fit,restoreView:route,measurement:()=>current};
 })();

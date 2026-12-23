@@ -26,6 +26,14 @@ const Rankings=(()=>{
   }
   const matches=r=>r.street!=null?r.street===selStreet:r.id===selSeg?.seg_id;
   const order=rows=>sort==='t'?rows:[...rows].sort((a,b)=>(b[sort]??-1)-(a[sort]??-1)||b.t-a.t||b.f-a.f);
+  const initial=new URLSearchParams(location.search);
+  let restore=initial.has('list');
+  function save(q){
+    if(document.body.dataset.page!=='rankings')return;
+    q.push('list='+kind);
+    if(sort!=='t')q.push('sort='+sort);
+    if(page)q.push('page='+(page+1));
+  }
   function draw(){
     const before=signature, lists=model();
     const focus=selStreet||selSeg?.seg_id||'';
@@ -33,12 +41,24 @@ const Rankings=(()=>{
       (selSeg?._fwy || selStreet&&!selectedSurfaceStreet()?'freeways':selSeg?._ix?'intersections':'streets') : '');
     requested='';
     if(select&&select!==kind){kind=select;sort='t';page=0;}
+    if(restore){
+      const list=initial.get('list'),field=initial.get('sort');
+      if(Object.hasOwn(names,list))kind=list;
+      sort=Object.hasOwn(fields(),field)&&!(kind==='intersections'&&field==='rate')?field:'t';
+    }
     if(!fwyOn&&kind==='freeways'){kind='streets';page=0;sort='t';}
     const rows=order(lists[kind]);
     if(before!==signature||lastFocus!==focus){
       page=focus?Math.max(0,Math.floor(rows.findIndex(matches)/size)):0;
       lastFocus=focus;
     }
+    if(restore){
+      restore=false;
+      const requestedPage=Number(initial.get('page'));
+      page=Number.isSafeInteger(requestedPage)?Math.max(0,requestedPage-1):0;
+    }
+    page=Math.min(page,Math.max(0,Math.ceil(rows.length/size)-1));
+    syncURL();
     const max=Math.max(1,...lists[kind].slice(0,1).map(r=>r.t));
     const first=page*size, count=rows.length, shown=rows.slice(first,first+size);
     const ix=kind==='intersections',street=kind==='streets',labels=fields();
@@ -66,7 +86,7 @@ const Rankings=(()=>{
         const tags=(r.owner&&r.owner!=='City'?'<span class="road-tag">'+r.owner+'</span>':'')+(r.network?'<span class="road-tag hin">'+r.network+'</span>':'');
         const mobile='<small>'+fmt(r.f)+' '+labels.f.toLowerCase()+' · '+fmt(r.s)+' '+labels.s.toLowerCase()+
           (sort==='rate'?' · '+(r.rate==null?'N/A':r.rate.toFixed(1))+' per mile':'')+'</small>';
-        return '<tr data-entry="'+i+'"'+(matches(r)?' class="selected-row"':'')+'><td>'+fmt(first+i+1)+'</td><td><button class="rank-name" title="Show on map">'+esc(r.name)+'</button>'+tags+mobile+'</td>'+
+        return '<tr data-entry="'+i+'"'+(matches(r)?' class="selected-row"':'')+'><td>'+fmt(first+i+1)+'</td><td><button class="rank-name" title="Show on map" aria-label="Show '+esc(r.name)+' on map">'+esc(r.name)+'</button>'+tags+mobile+'</td>'+
           '<td class="c-chart">'+bar+'</td><td class="c-f">'+fmt(r.f)+'</td><td class="c-s">'+fmt(r.s)+'</td><td class="c-t"><b>'+fmt(r.t)+'</b></td>'+
           (ix?'':'<td class="c-length">'+r.mi.toFixed(street?1:2)+'</td><td class="c-rate">'+(r.rate==null?'–':r.rate.toFixed(1))+'</td>')+
           '<td><i aria-hidden="true" class="rk-arrow"></i></td></tr>';
@@ -100,5 +120,5 @@ const Rankings=(()=>{
     };
   }
   function request(next){requested=next;pendingPanels.add('rankings');}
-  return {draw,init,model,request,reset:()=>{kind='streets';page=0;sort='t';requested='';}};
+  return {save,draw,init,model,request,reset:()=>{restore=false;kind='streets';page=0;sort='t';requested='';}};
 })();

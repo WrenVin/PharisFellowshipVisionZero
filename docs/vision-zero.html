@@ -257,6 +257,7 @@
 <link rel="stylesheet" href="dashboard.css">
 </head>
 <body data-page="map">
+<a class="skip-content" href="#results">Skip to results</a>
 <header class="masthead">
   <div class="topline">
     <a class="identity" href="#map" data-page="map">
@@ -266,7 +267,8 @@
     <button id="options" aria-label="Dashboard menu" aria-controls="actions" aria-expanded="false"><i data-icon="menu"></i></button>
     <div id="actions">
       <a class="method-link" href="#methods" data-page="methods"><i data-icon="book"></i>Data &amp; methods</a>
-      <button id="share" aria-label="Share" disabled><i data-icon="share"></i><span class="lbl">Share</span></button>
+      <button id="export-btn" aria-haspopup="dialog" aria-controls="downloads" disabled><i data-icon="download"></i>Download</button>
+      <button id="share"  aria-label="Share" disabled><i data-icon="share"></i><span class="lbl">Share</span></button>
       <button id="report-btn" aria-haspopup="dialog" aria-controls="rcfg" disabled><i data-icon="doc"></i>Create report</button>
     </div>
   </div>
@@ -479,8 +481,9 @@
 
     <div class="drawer-bottom"><button id="reset" aria-label="Reset all filters">Reset all</button><button data-done class="primary">Done</button></div>
   </dialog>
+  <div id="results" tabindex="-1"></div>
   <section id="explorer" aria-label="Map and findings">
-    <div id="summary" aria-live="polite"><div class="eyebrow">Citywide overview</div><h1>Houston</h1><p>Loading the latest available records…</p></div>
+    <div id="summary" aria-busy="true" aria-live="polite"><div class="eyebrow">Citywide overview</div><h1>Houston</h1><p>Loading the latest available records…</p></div>
     <div id="geography">
       <div id="mapwrap">
         <div id="map" role="region" aria-label="Interactive Houston crash map"></div>
@@ -601,12 +604,13 @@
         <p>Each street and crash is labeled <span class="lbl">city-owned or TxDOT-owned</span>, using TxDOT's roadway inventory. A street counts as TxDOT-owned only where it runs <span class="lbl">along</span> a state road. A city street that crosses over a freeway stays city-owned.</p>
       </details>
       <details><summary>How crashes map to streets</summary>
+        <p>Totals include records without a matched road. Block and intersection rankings require a mapped location, and geographic filters check both the crash point and the location midpoint for those rankings.</p>
         <p>A crash inside an <span class="lbl">intersection</span> counts for that intersection. Each intersection covers the area where its streets cross, reaching <span class="lbl">75 ft</span> down each local street or collector and <span class="lbl">125 ft</span> down each arterial or frontage road, stopping halfway when the next intersection is closer. This follows the method Vision Zero Austin uses. The distances come from Houston crash reports: police stop recording crashes as intersection crashes about 50 to 75 ft from the crossing, and arterial crossings are wider. On the map, at city-wide zoom only the top fifth of intersections by count in the current view are drawn, so streets stay readable; zoomed out they are dots, and from zoom 15 each intersection is drawn as its area and each block as a band that stops at the intersections' edges.</p>
         <p>Every other crash is assigned to its <span class="lbl">nearest block within 200 ft</span> (median 4 ft). Street totals combine these blocks with the intersections along the street.</p>
       </details>
       <details><summary>Definitions</summary>
-        <p><span class="lbl">Killed or seriously injured</span> = the K and A levels on the KABCO injury scale. <span class="lbl">Counts are of people</span>: a crash that kills two people counts as two. Travel mode, age and sex describe each person, so "walking" means people who were walking. With <span class="lbl">All crashes</span> selected, counts are of crashes.</p>
-        <p><span class="lbl">Years of life lost</span> = years before age 75, added up for everyone killed (the CDC method), using each person's age from the crash report.</p>
+        <p><span class="lbl">Killed or seriously injured</span> = the K and A levels on the KABCO injury scale. <span class="lbl">Counts are of people</span>: a crash that kills two people counts as two. Travel mode, age and sex describe each person, so "walking" means people who were walking. With <span class="lbl">All crashes</span> selected, walking and biking indicate involvement and may overlap. Driving or riding covers crashes involving neither. Each crash counts once in the total. With age or sex selected, a single killed or seriously injured person must match those filters and the chosen mode.</p>
+        <p><span class="lbl">Years of life lost</span> = years before age 75, added up for everyone killed (the CDC method), using each person's age from the crash report. A death must match the selected person filters for its crash to qualify. The source provides years lost for the whole crash, including any other deaths in that crash.</p>
         <p><span class="lbl">Age and sex</span> = from the crash report for each person killed or seriously injured. As a filter, they keep crashes where at least one person in that group was killed or seriously injured.</p>
         <p><span class="lbl">Lighting</span> = the light condition the officer recorded. Dawn or dusk is twilight, just before sunrise or just after sunset. Dark, with street lights means it was dark and the road was lit by street lights. Dark, no street lights means it was dark and unlit. A few dark crashes have no lighting recorded; they count under Dark (all).</p>
         <p><span class="lbl">Contributing factors</span> = factors the officer recorded for any driver or vehicle in the crash. Speeding includes unsafe speed, speeding over the limit and failing to control speed. Failed to yield covers all right-of-way violations by a driver. Alcohol or drugs includes had been drinking and under the influence. Distracted includes inattention and phone use.</p>
@@ -619,7 +623,7 @@
       <details><summary>Crash costs</summary>
         <p>Each person hurt in a crash is given the <span class="lbl">FHWA per-person cost</span> for their injury level (FHWA-SA-25-021, 2024 dollars). <span class="lbl">Economic cost</span> covers medical care, lost work, property damage, and emergency, legal and insurance costs. Victims, insurers, employers and government all pay part of it.</p>
         <p>The <span class="lbl">comprehensive</span> cost also puts a dollar value on lost quality and length of life. It overlaps with years of life lost, so the two should not be added together.</p>
-        <p>A crash that hurts several people counts each person. Injuries with no recorded severity have no cost, and some crashes are never reported, so these figures are a <span class="lbl">minimum</span>. Costs are national averages.</p>
+        <p>Costs include all people in matching crashes, including those outside the selected demographic group. The people measure includes only crashes with a matching death or serious injury. Injuries with no recorded severity have no cost, and some crashes are never reported, so these figures are a <span class="lbl">minimum</span>. Costs are national averages.</p>
       </details>
       <details><summary>Data sources</summary>
         <p>All data is public.</p>
@@ -649,6 +653,17 @@
     </aside>
   </article>
 </main>
+<dialog id="downloads" aria-labelledby="download-title">
+  <form method="dialog"><button aria-label="Close downloads" autofocus><i data-icon="close"></i></button></form>
+  <div class="eyebrow">Filtered data</div>
+  <h2 id="download-title">Download locations</h2>
+  <p id="download-scope"></p>
+  <p>One record per block, intersection or freeway section. Shared crossings count once. Unassigned records have no geometry. Sum the <b>total</b> column to match the dashboard.</p>
+  <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
+  <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features · WGS 84</span></button>
+  <p id="download-status" role="status"></p>
+  <small>Source · TxDOT CRIS · <span id="download-edition"></span></small>
+</dialog>
 <footer class="credits">
   <strong id="data-asof">TxDOT crash records (CRIS)</strong>
   <span>Independent analysis. Figures may differ from City of Houston counts.</span>
@@ -773,6 +788,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js"></script>
+<script src="dashboard-downloads.js"></script>
 <script src="dashboard-ui.js"></script>
 <script src="dashboard-trends.js"></script>
 <script src="dashboard-rankings.js"></script>
@@ -783,8 +799,6 @@
 // cream, so a 1-crash block is still easy to spot against the light basemap.
 const REDS=['#eea25f','#eb7341','#d7412c','#90172b'];
 const ZERO='#bbcbd1', HINCOLOR='#634484';
-const FIELD={all:{ksi:'n_severe',all:'n_crash'},ped:{ksi:'n_ped_severe',all:'n_ped'},
-  bike:{ksi:'n_bike_severe',all:'n_bike'}};
 let mode='all', sev='ksi', year=null, month=null, district=null, sn=null, owner='all', view='streets', vz=null, geo=null, hinLayer=null, hinCasing=null, hinCore=null, traffic=null, blinkLayer=null, blinkTimer=null, selStreet=null, selSeg=null, selIds=new Set();
 // temporal range filters (year/hour/day-of-week). yrLo..yrHi default to the full span (set once data loads);
 // hour 0..23, day-of-week 0..6 (Mon=0 .. Sun=6). year is DERIVED from the year range below.
@@ -799,7 +813,7 @@ const DARK=[2,4,5];   // lighting codes that are dark (street lights, none, not 
 const BLINK_MAX=800;    // manual "Blink" button works up to this many (not the huge citywide view)
 let _shownCount=0;      // total crashes/KSI in the current view (sum of activeCounts), for the Blink button
 let pts=[], activeCounts={}, _breaks=[], seg2dist={}, seg2tx={}, seg2sn={}, distLayer=null, distFeats=[], snLayer=null, snFeats=[];
-let seg2corr={}, corrTotal={}, _cbreaks=[];   // corridor view: seg -> (name+owner) key, key -> total count
+let seg2corr={}, corrTotal=Object.create(null), _cbreaks=[];   // corridor view: seg -> (street name) key, key -> total count
 let _segCap=2, _segMax=0, _corrCap=2, _corrMax=0;   // color-ramp cap (p97) + true max, for the legend
 const fmt=n=>Number(n).toLocaleString();
 // --- transition polish helpers -----------------------------------------------
@@ -941,7 +955,7 @@ function timeSpan(short){
   }
   const yl=facetLabel('year'), ml=facetLabel('month');   // arc-aware (handles wrap), null when the axis is "all"
   const yStr = yl!==null ? yl : (vz.years[0]+'–'+vz.years[vz.years.length-1]);   // all-years totals include the partial current year
-  if(ml!==null) return yl!==null ? (ml+' '+yStr) : ml;
+  if(ml!==null) return ml+' '+yStr;
   return yStr;
 }
 function timeSuffix(short){ return (mrActive()||selY.size||selM.size) ? (', '+timeSpan(short)) : ''; }
@@ -973,7 +987,7 @@ function timeOk(p, skip){
   if(!sk('fac') && facSel && !(p[FAC]&facSel)) return false;
   const a=ageSel && !sk('age'), x=sexSel && !sk('sex');
   if(a || x){ const pp=p[PPL]; if(!pp) return false;   // only people killed or seriously injured carry age/sex
-    if(!pp.some(c=> (!a || ((c>>2)&7)===ageSel) && (!x || (c&3)===sexSel))) return false; }
+    if(!pp.some(c=> (sk('mode') || mode==='all' || (c>>6)===TRAVEL[mode]) && (!a || ((c>>2)&7)===ageSel) && (!x || (c&3)===sexSel))) return false; }
   return true;
 }
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1001,27 +1015,20 @@ function ppl(p, skip){   // [killed, seriously injured] people in this crash mat
 function wts(p, skip){ if(sev==='all') return p[2]?[1,0]:[0,1]; return ppl(p, skip); }   // [top, bottom] this crash adds to a chart
 const modeOkP=p=> sev==='all' ? modeMatch(p[4],p[5]) : true;   // people mode: ppl() applies the travel mode
 function crashIn(p){ if(sev==='all') return modeMatch(p[4],p[5]); const w=ppl(p); return w[0]+w[1]>0; }   // is this crash part of the view
-// per-segment count for the all-years view (vehicle = total minus ped minus bike)
-function segCount(pr){
-  if(mode==='veh'){
-    const tot=(sev==='ksi'?pr.n_severe:pr.n_crash)||0;
-    const p=(sev==='ksi'?pr.n_ped_severe:pr.n_ped)||0;
-    const b=(sev==='ksi'?pr.n_bike_severe:pr.n_bike)||0;
-    return Math.max(0, tot-p-b);
-  }
-  return pr[FIELD[mode][sev]]||0;
-}
+// Per-segment counts use the same records and point-level filters as the profile.
+let segmentTotals=new Map();
 function computeCounts(){
   activeCounts={};
-  // any narrowed temporal filter -> count straight from crash points (they carry seg_id + date + hour)
-  const narrowed = sev==='ksi' || selY.size || selM.size || selD.size || selH.size || mrActive() || lightSel || ageSel || sexSel || facSel;   // people are counted from crash points
-  if(narrowed){
-    for(const p of (sev==='ksi'?injuryRows:pts)){ if(!timeOk(p)) continue;
-      const seg=p[SEG]; if(seg==null || !segIdOk(seg)) continue;
-      let v=1; if(sev==='all'){ if(!modeMatch(p[4],p[5])) continue; } else { const w=ppl(p); v=w[0]+w[1]; if(!v) continue; }
-      activeCounts[seg]=(activeCounts[seg]||0)+v; }
-  } else {   // all crashes, no narrowing: use the fast per-segment crash counts
-    geo.eachLayer(l=>{const p=l.feature.properties; if(segOk(p)) activeCounts[p.seg_id]=segCount(p);});
+  segmentTotals=new Map();
+  for(const p of (sev==='ksi'?injuryRows:pts)){
+    const seg=p[SEG];
+    if(seg==null || !modeOkP(p) || !inArea(p) || !ownerOkP(p) || !timeOk(p) || !segIdOk(seg))continue;
+    const [a,b]=wts(p);
+    if(!a&&!b)continue;
+    let bucket=segmentTotals.get(seg);
+    if(!bucket){bucket={f:0,s:0};segmentTotals.set(seg,bucket);}
+    bucket.f+=a;bucket.s+=b;
+    activeCounts[seg]=bucket.f+bucket.s;
   }
   const r=buildRamp(activeCounts); if(sev==="ksi") r.breaks=[1,3,5]; _breaks=r.breaks; _segCap=r.cap; _segMax=r.max;
   { const iv=[]; for(const k in activeCounts) if(seg2ix[k] && activeCounts[k]>0) iv.push(activeCounts[k]);   // zoomed out, only the top fifth of intersections show as dots
@@ -1041,9 +1048,9 @@ function buildRamp(counts){
   for(let i=1;i<REDS.length;i++) br.push(Math.pow(M,i/REDS.length));
   return {breaks:br, cap, max};
 }
-// corridor view: roll the per-segment counts up to whole streets (name+owner)
+// corridor view: roll the per-segment counts up to whole streets (street name)
 function computeCorridorCounts(){
-  corrTotal={};
+  corrTotal=Object.create(null);
   for(const sid in activeCounts){
     if(seg2ix[sid]){ for(const k of ix2corr[sid]) corrTotal[k]=(corrTotal[k]||0)+activeCounts[sid]; continue; }   // part of each street that meets there
     const k=seg2corr[sid]; if(k==null) continue; corrTotal[k]=(corrTotal[k]||0)+activeCounts[sid]; }
@@ -1099,7 +1106,7 @@ function styleFor(f){
 // fields 16-20 are per-crash person counts by injury severity (killed K, serious A, minor B, possible C, no-injury) for the cost metric
 function tally(){   // people killed / seriously injured by travel mode (age and sex filters apply), plus crash counts
   const K=[0,0,0], A=[0,0,0]; let crashes=0, pa=0, ba=0;
-  for(const p of selectedRows){ if(!inArea(p) || !ownerOkP(p) || !selOk(p) || !timeOk(p)) continue;
+  for(const p of chartRows()){ if(!modeOkP(p) || !inArea(p) || !ownerOkP(p) || !selOk(p) || !timeOk(p)) continue;
     crashes++; if(p[4]) pa++; if(p[5]) ba++;
     const pp=p[PPL]; if(!pp) continue;
     for(const c of pp){ if(ageSel && ((c>>2)&7)!==ageSel) continue; if(sexSel && (c&3)!==sexSel) continue;
@@ -1199,13 +1206,13 @@ function registerSegs(features, fwy){
   for(const f of features){ const p=f.properties; if(fwy) p._fwy=true;
     if(p.road_class==='Intersection'){ p._ix=true; seg2ix[p.seg_id]=true; ixProps[p.seg_id]=p;
       ix2streets[p.seg_id]=p.streets ? p.streets.split('|') : [];
-      ix2corr[p.seg_id]=ix2streets[p.seg_id].flatMap(n=>[n+'|0',n+'|1']).filter(k=>_corrKeys.has(k)); }   // the whole streets it is part of
+      ix2corr[p.seg_id]=[...new Set(ix2streets[p.seg_id].map(n=>n.toLowerCase()).filter(k=>_corrKeys.has(k)))]; }   // the whole streets it is part of
     seg2mid[p.seg_id]=_lineMid(f.geometry); seg2dist[p.seg_id]=p.district; seg2tx[p.seg_id]=!!p.on_txdot; seg2sn[p.seg_id]=(p.sn==null?null:+p.sn);
     if(fwy){ seg2fwy[p.seg_id]=true; if(p.road_class==='Toll road') seg2toll[p.seg_id]=true; }
     if(p.road_class==='Frontage road') seg2front[p.seg_id]=true;
-    // corridor key: a whole street, split where ownership changes (Westheimer city vs TxDOT).
+    // corridor key: one name across owners. Owner filtering happens before aggregation.
     // unnamed segments are their own corridor (no name to group on).
-    seg2corr[p.seg_id]=(!p._ix && p.name && p.name.trim()) ? p.name+'|'+(p.on_txdot?1:0) : '\u0000'+p.seg_id;
+    seg2corr[p.seg_id]=(!p._ix && p.name && p.name.trim()) ? p.name.toLowerCase() : '\u0000'+p.seg_id;
     if(!p._ix) _corrKeys.add(seg2corr[p.seg_id]); }
 }
 const _corrKeys=new Set();
@@ -1214,9 +1221,9 @@ let _fwyLoad=null;
 function loadFwy(){
   if(fwyPts) return Promise.resolve();
   if(!_fwyLoad) _fwyLoad=Promise.all([
-      fetch('freeway_crashes.packed.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch('freeway_sections.packed.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })])
-    .then(([pk,sk])=>{ const fc=unpackSegments(sk); registerSegs(fc.features, true); geo.addData(fc); traffic.indexRoads(); fwyPts=unpackCrashes(pk); buildStreetIndex(); })
+      loadRecordFile('freeway_crashes.packed.json'),
+      loadRecordFile('freeway_sections.packed.json')])
+    .then(([pk,sk])=>{ const fc=unpackSegments(sk); registerSegs(fc.features, true); geo.addData(fc); traffic.indexRoads(); fwyPts=unpackCrashes(pk).filter(covered); buildStreetIndex(); })
     .catch(e=>{ _fwyLoad=null; throw e; });
   return _fwyLoad;
 }
@@ -1243,7 +1250,7 @@ function rowsForSelection(){
   for(const id of selIds)for(const row of rowsBySegment.get(id)||[])rows.push(row);
   return rows;
 }
-let coverageRequest=0;
+let coverageRequest=0, allRoadRows=null;
 function applyRoads(v){
   coverageRequest++; // Invalidate an earlier download if filters were reset while loading.
   document.getElementById('roadsel').disabled=false;
@@ -1253,7 +1260,7 @@ function applyRoads(v){
   frontOn = roads!=='streets'; fwyOn = roads==='freeways';
   if(!streetPts) streetPts=cityPts.filter(p=>p[RT]!==3);
   pts = (frontOn ? cityPts : streetPts);
-  if(fwyOn) pts = pts.concat(fwyPts);
+  if(fwyOn) pts = (allRoadRows??=pts.concat(fwyPts));
   const rs=document.getElementById('roadsel'); if(rs) rs.value=roads;
   indexRecords();
 }
@@ -1289,31 +1296,64 @@ async function loadRecordFile(file,retry=true){
     return loadRecordFile(file,false);
   }
 }
-Promise.all([
-  loadRecordFile('vz_summary.json'),
-  loadRecordFile('boundary.geojson'),
-  loadRecordFile('segments.packed.json').then(unpackSegments),
-  loadRecordFile('hin.geojson'),
-  loadRecordFile('crashes.packed.json').then(unpackCrashes),
-  loadRecordFile('intersections.packed.json').then(unpackSegments).catch(()=>null),
-  loadRecordFile('districts.geojson').catch(()=>null),
-  loadRecordFile('superneighborhoods.geojson').catch(()=>null)
-]).then(([summary,bnd,seg,hin,points,ixs,dists,sns])=>{
-  vz=summary; cityPts=points; pts=points;
+let restoring=true, populationFailed=false, populationReady;
+function completeMonth(last){
+  const date=new Date(last+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()+1);
+  date.setUTCDate(0);
+  return date.toISOString().slice(0,10);
+}
+const covered=p=>p[7]<=DATA_END;
+function progress(message){
+  if(!restoring || document.getElementById("loading").classList.contains("err"))return;
+  document.querySelector('#loading div:last-child').textContent=message;
+  document.querySelector('#panel-loading span').textContent=message;
+}
+async function population(){
+  populationFailed=false;
+  try{
+    const b=await loadRecordFile('blockgroups.json');
+    if(!b.rows?.length)throw Error('Empty population file');
+    BG=b.rows;
+  }catch{populationFailed=true;}
+  if(document.body.dataset.page==='trends'&&!restoring)drawEquity();
+}
+let completed=0;
+const requiredFiles=['vz_summary.json','boundary.geojson','segments.packed.json','hin.geojson',
+  'crashes.packed.json','intersections.packed.json','districts.geojson','superneighborhoods.geojson'];
+Promise.all(requiredFiles.map(async file=>{
+  const raw=await loadRecordFile(file);
+  progress('Loading Houston records · '+(++completed)+' of '+requiredFiles.length+' files');
+  if(file==='crashes.packed.json')return unpackCrashes(raw);
+  if(file.endsWith('.packed.json'))return unpackSegments(raw);
+  return raw;
+})).then(async ([summary,bnd,seg,hin,points,ixs,dists,sns])=>{
+  progress('Preparing streets and intersections…');
+  await new Promise(resolve=>setTimeout(resolve,24));
+  vz=summary;
+  DATA_END=completeMonth(points.reduce((last,p)=>p[7]>last?p[7]:last,''));
+  cityPts=points.filter(covered);
   applyRoads('streets');
   if(yrLo===null){ yrLo=vz.years[0]; yrHi=vz.years[vz.years.length-1]; }   // full span by default (overridden by applyURL)
   registerSegs(seg.features, false);
   if(dists && dists.features && dists.features.length) setupDistricts(dists);
   if(sns && sns.features && sns.features.length) setupSN(sns);
   L.geoJSON(bnd,{interactive:false,style:{color:'#758e99',weight:1.3,fill:false,opacity:.8}}).addTo(map);
-  // tag each HIN segment with the area its midpoint falls in, so the overlay can be
-  // clipped to the selected district / super neighborhood (the geojson carries no tags)
-  tagHIN(hin.features);
-  // white casing under a crisp purple core so the HIN reads clearly over the shaded streets;
-  // per-feature styles hide segments outside the active area (clipped via refreshHinClip)
-  hinCasing=L.geoJSON(hin,{interactive:false,style:_hinCasingStyle});
-  hinCore  =L.geoJSON(hin,{interactive:false,style:_hinCoreStyle});
-  hinLayer=L.layerGroup([hinCasing, hinCore]);
+  // Delay optional overlay work until it is first used.
+  hinLayer=L.layerGroup();
+  hinLayer.once('add',()=>{
+    // tag each HIN segment with the area its midpoint falls in, so the overlay can be
+    // clipped to the selected district / super neighborhood (the geojson carries no tags)
+    tagHIN(hin.features);
+    // white casing under a crisp purple core so the HIN reads clearly over the shaded streets;
+    // per-feature styles hide segments outside the active area (clipped via refreshHinClip)
+    hinCasing=L.geoJSON(hin,{interactive:false,style:_hinCasingStyle});
+    hinCore  =L.geoJSON(hin,{interactive:false,style:_hinCoreStyle});
+    hinLayer.addLayer(hinCasing);
+    hinLayer.addLayer(hinCore);
+  });
+  progress('Building the interactive map…');
+  await new Promise(resolve=>setTimeout(resolve,24));
   // Keep the original geometry for reports and lookups without mounting
   // 100,000 separate interactive layers on Leaflet's event loop.
   geo=L.geoJSON(seg);
@@ -1324,23 +1364,29 @@ Promise.all([
   traffic=createTrafficMap(map,geo);
   try{fitCity();}catch(e){}
   buildStreetIndex();
-  { const last=cityPts.reduce((m,p)=>p[7]&&p[7]>m?p[7]:m,''), d=new Date(last+'T12:00:00');   // last complete month of data
-    if(last){ d.setDate(d.getDate()+1); d.setDate(0); DATA_END=d.toISOString().slice(0,10); } }   // day after the last date, back to the end of the prior month
   setupWhenUI();
   { const sp=fullSpan(); if(sp) document.querySelectorAll('.data-span').forEach(e=>e.textContent=sp); }   // date range from the data, never typed
-  fetch('blockgroups.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(b=>{ if(b){ BG=b.rows; drawEquity(); } }).catch(()=>{});
-  document.getElementById('loading').style.display='none';
+  populationReady=population();
   map.invalidateSize();
   if(window.ResizeObserver) new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById('mapwrap'));   // the map stretches with the sidebar
+  progress('Applying your filters…');
+  const deferredSel=applyURL();
+  if(wantFwy){
+    progress('Loading freeway sections…');
+    await loadFwy();
+    applyRoads('freeways');
+  }
+  if(wantArea){
+    await selectPoly(...wantArea);
+    if(!poly)throw Error('Area could not be restored');
+  }
   Dashboard.ready();
-  const deferredSel=applyURL();   // set globals + UI from the URL; returns street/seg selection to run after render
-  render();
-  // shared link with freeways on: load them after the first render, then any selection
-  // (a freeway section only exists once its file has loaded)
-  if(wantFwy) setRoads('freeways',deferredSel);
-  else if(deferredSel) deferredSel();   // selectStreet/selectSeg need streetIndex + geo, and call render() themselves
-  if(wantArea) selectPoly(wantArea[0], wantArea[1]);
+  if(deferredSel)deferredSel();
+  if(!deferredSel || !selIds.size)render();
+  restoring=false;
   Dashboard.restore();
+  document.getElementById('loading').style.display='none';
+  document.getElementById('summary').removeAttribute('aria-busy');
 }).catch(err=>{   // a data file failed to load: show a message instead of hanging on the spinner forever
   console.error('Dashboard data failed to load', err);
   Dashboard.failed();
@@ -1406,7 +1452,7 @@ function faintStyle(f){ if(!segOk(f.properties)) return {opacity:0, fillOpacity:
 // returns null if there are none or more than cap.
 function filteredCrashes(cap){
   const hits=[];
-  for(const p of selectedRows){
+  for(const p of chartRows()){
     if(!crashIn(p) || !inArea(p) || !ownerOkP(p) || !selOk(p) || !timeOk(p)) continue;
     if(sev==='ksi' && p[2]!==1) continue;
     hits.push(p); if(hits.length>cap) return null;
@@ -1431,15 +1477,17 @@ function doBlink(){
 }
 // enable the Blink button only when the view is filtered down to a workable size
 function updateBlinkBtn(){
+  const count=Dashboard.measurement().crashesInMode;
   const btn=document.getElementById('blink'), note=document.getElementById('blink-note');
-  if(_shownCount===0){ btn.disabled=true; note.textContent='No crashes in this view.'; }
-  else if(_shownCount>BLINK_MAX){ btn.disabled=true; note.textContent='Too many crashes to highlight. Narrow the filters first.'; }
-  else { btn.disabled=false; note.textContent='Flash the '+fmt(_shownCount)+' crash'+(_shownCount===1?'':'es')+'.'; }
+  if(count===0){ btn.disabled=true; note.textContent='No crashes in this view.'; }
+  else if(count>BLINK_MAX){ btn.disabled=true; note.textContent='Too many crashes to highlight. Narrow the filters first.'; }
+  else { btn.disabled=false; note.textContent='Flash the '+fmt(count)+' crash'+(count===1?'':'es')+'.'; }
 }
 // --- shareable URL state -----------------------------------------------------
 // write the current non-default state into the URL (replaceState, so filter
 // clicks don't spam browser history). read back by applyURL() on load.
 function syncURL(){
+  if(restoring)return;
   const q=[];
   if(mode!=='all') q.push('mode='+mode);
   if(sev!=='ksi') q.push('sev='+sev);
@@ -1465,6 +1513,9 @@ function syncURL(){
     else q.push('street='+encodeURIComponent(selStreet));
   }
   for(const key of ['hin','schools','parks']) if(document.getElementById(key).checked) q.push(key+'=1');
+  Dashboard.savePosition(q);
+  Rankings.save(q);
+  TrendCharts.save(q);
   const url=location.pathname+(q.length?'?'+q.join('&'):'')+location.hash;
   try{ history.replaceState(null,'',url); }catch(e){}
 }
@@ -1489,14 +1540,14 @@ function applyURL(){
   // facet selections: "y/mo/hr/dw" are dot-separated lists; legacy "yr"/"dow" ranges (a-b) still parse
   const decSet=(str, lo, hi)=>{ const S=new Set(); if(!str) return S;
     if(/^\d+-\d+$/.test(str)){ let [a,b]=str.split('-').map(Number); if(a>b)[a,b]=[b,a]; for(let i=Math.max(lo,a);i<=Math.min(hi,b);i++) S.add(i); }
-    else str.split('.').forEach(x=>{ const v=+x; if(!isNaN(v)&&v>=lo&&v<=hi) S.add(v); }); return S; };
+    else str.split('.').forEach(x=>{ const v=+x; if(x!==''&&Number.isInteger(v)&&v>=lo&&v<=hi) S.add(v); }); return S; };
   const Ylo=(vz&&vz.years)?vz.years[0]:2000, Yhi=(vz&&vz.years)?vz.years[vz.years.length-1]:2030;
   const yp=p.get('y')||p.get('yr'); if(yp) selY=decSet(yp,Ylo,Yhi);
-  else { const y1=p.get('year'); if(y1!=null && y1!=='' && !isNaN(+y1)) selY=new Set([+y1]); }   // legacy single-year link
+  else { const y1=p.get('year'); if(y1)selY=decSet(y1,Ylo,Yhi); }   // legacy single-year link
   const mp=p.get('mo')||p.get('month'); if(mp) selM=decSet(mp,1,12);
   const hp=p.get('hr'); if(hp) selH=decSet(hp,0,23);
   const dp=p.get('dw')||p.get('dow'); if(dp) selD=decSet(dp,0,6);
-  const ip=(k,hi)=>{ const v=+p.get(k); return v>=1&&v<=hi?v:0; };
+  const ip=(k,hi)=>{ const v=+p.get(k); return Number.isInteger(v)&&v>=1&&v<=hi?v:0; };
   { const v=+p.get('lt'); lightSel=[1,2,3,4,9].includes(v)?v:0; }
   ageSel=ip('age',5); sexSel=ip('sex',2);
   { const v=+p.get('cf'); facSel=[1,2,4,8,16].includes(v)?v:0; }
@@ -1515,8 +1566,7 @@ function applyURL(){
   }
   const seg=p.get('seg'), street=p.get('street');
   if(seg!=null){
-    return ()=>{ let props=null;
-      geo.eachLayer(l=>{ if(String(l.feature.properties.seg_id)===String(seg)) props=l.feature.properties; });
+    return ()=>{ const props=traffic.byId.get(seg)?.feature.properties;
       if(props) selectSeg(props,true,false); };
   }
   if(street!=null){ return ()=>selectStreet(streetCase[street.toLowerCase()]||street, false); }
@@ -1548,8 +1598,9 @@ function render(keepZoom=false){
   selectedRows=rowsForSelection();
   traffic.update();
   const _t=selIds.size?tally():(overviewTally??=tally());
-  updateBlinkBtn(); syncWhoWhenUI();
+  syncWhoWhenUI();
   Dashboard.render(_t,selProps,keepZoom===true);
+  updateBlinkBtn();
   drawLegend(); schedulePanels();
   // map popup: road makeup for the active selection (crash data lives in the panels)
   if(selStreet!==null) openInfoStreet(selStreet, selProps);
@@ -1779,6 +1830,7 @@ function clearView(){
 }
 // reset EVERY filter/selection back to the default citywide view in one click
 function resetAll(){
+  Dashboard.clearPosition();
   mode='all'; sev='ksi'; view='streets'; owner='all'; ymLo=ymHi=null;
   selY.clear(); selM.clear(); selD.clear(); selH.clear(); syncDerived();   // all time facets back to full
   lightSel=ageSel=sexSel=facSel=0; Rankings.reset();
@@ -1824,18 +1876,19 @@ function toggleTip(btn){
 document.addEventListener('click',e=>{ if(_tipBtn && !e.target.closest('#tipbox') && !e.target.closest('.info')) closeTip(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeTip(); });
 document.addEventListener('scroll',e=>{ if(_tipBtn && e.target!==document && e.target.contains && e.target.contains(_tipBtn)) closeTip(); }, true);   // the sidebar scrolled under the box
-function yllTotal(){ let s=0; for(const p of selectedRows){ if(p[9] && inArea(p)&&ownerOkP(p)&&selOk(p)&&timeOk(p) && (mode==='all' || ppl(p)[0]>0)) s+=p[9]; } return s; }   // crashes where a matching person was killed
 // FHWA-SA-25-021 (Oct 2025) per-PERSON KABCO costs, 2024 dollars: [economic, comprehensive].
 // Applied to each crash's person counts pts[16..20] = [killed K, serious A, minor B, possible C, no-injury].
 // Economic = societal economic loss (medical, lost productivity, property damage, emergency/legal services).
 // Comprehensive adds the monetized value of lost quality + length of life (its fatal share overlaps Years of life lost).
 // Unknown-severity persons carry no FHWA cost and are not counted, making the total a conservative floor.
 const PERSON_COST={ K:[1606644,11258495], A:[172179,1089524], B:[44490,224597], C:[25933,111281], O:[6269,10196] };
-function costTotal(){ let e=0,c=0; const K=PERSON_COST.K,A=PERSON_COST.A,B=PERSON_COST.B,C=PERSON_COST.C,O=PERSON_COST.O;
-  for(const p of selectedRows){ if(modeMatch(p[4],p[5])&&inArea(p)&&ownerOkP(p)&&selOk(p)&&timeOk(p)){
-    e += p[16]*K[0] + p[17]*A[0] + p[18]*B[0] + p[19]*C[0] + p[20]*O[0];
-    c += p[16]*K[1] + p[17]*A[1] + p[18]*B[1] + p[19]*C[1] + p[20]*O[1]; } }
-  return {econ:e, comp:c}; }
+// Apply costs to every person in each eligible crash, including non-KSI injuries.
+function addImpact(data,p,killed){
+  if(killed)data.loss+=p[9]||0;
+  const {K,A,B,C,O}=PERSON_COST;
+  data.cost.econ+=p[16]*K[0]+p[17]*A[0]+p[18]*B[0]+p[19]*C[0]+p[20]*O[0];
+  data.cost.comp+=p[16]*K[1]+p[17]*A[1]+p[18]*B[1]+p[19]*C[1]+p[20]*O[1];
+}
 function fmtMoney(v){ if(v>=1e9) return '$'+(v/1e9).toFixed(1)+'B'; if(v>=1e6) return '$'+(v/1e6).toFixed(1)+'M'; if(v>=1e3) return '$'+Math.round(v/1e3)+'k'; return '$'+Math.round(v); }
 
 function drawLegend(){ Dashboard.legend(); }
@@ -1894,14 +1947,25 @@ function pickSex(v){ sexSel = sexSel===v ? 0 : v; render(); }
 function pickFac(v){ facSel = facSel===v ? 0 : v; render(); }
 
 // Travel mode comparison
+// A crash can involve both a pedestrian and a cyclist.
+function crashModes(p){
+  const modes=p[4]?(p[5]?[1,2]:[1]):p[5]?[2]:[0];
+  if(!ageSel&&!sexSel)return modes;
+  return modes.filter(m=>p[PPL]?.some(c=>(c>>6)===m && (!ageSel||((c>>2)&7)===ageSel) && (!sexSel||(c&3)===sexSel)));
+}
 function drawMode(){
+  let unique=0;
   const n={veh:0,ped:0,bike:0}, k={veh:0,ped:0,bike:0};
-  for(const p of chartRows()){ if(!inArea(p)||!ownerOkP(p)||!selOk(p)||!timeOk(p)) continue;
-    if(sev==='all'){ const m=p[4]?'ped':p[5]?'bike':'veh'; n[m]++; if(p[3]) k[m]++; continue; }
+  for(const p of chartRows()){ if(!inArea(p)||!ownerOkP(p)||!selOk(p)||!timeOk(p,'mode')) continue;
+    if(sev==='all'){
+      unique++;
+      for(const index of crashModes(p)){const m=TRAVEL_KEY[index];n[m]++;if(p[3])k[m]++;}
+      continue;
+    }
     const pp=p[PPL]; if(!pp) continue;   // people, by how each was traveling
     for(const c of pp){ if(ageSel && ((c>>2)&7)!==ageSel) continue; if(sexSel && (c&3)!==sexSel) continue;
       const m=TRAVEL_KEY[c>>6]; n[m]++; if((c>>5)&1) k[m]++; } }
-  TrendCharts.travel(n,k);
+  TrendCharts.travel(n,k,unique);
 }
 function drawWhen(){
   const g=new Array(168).fill(0);
@@ -1973,7 +2037,15 @@ function drawEquity(){
   if(!el.childElementCount) el._hbKey=null;
   const who=sev==='all'?'Crashes':'People killed or seriously injured';
   document.getElementById('eq-sub').textContent=who+' per 100,000 residents per year.';
-  if(!BG){ el.innerHTML=''; note.textContent='Loading population data…'; return; }
+  if(!BG){
+    el.replaceChildren();
+    note.textContent=populationFailed?'Population data unavailable. ':'Loading population data…';
+    if(populationFailed){
+      const retry=document.createElement('button');
+      retry.textContent='Retry';retry.onclick=()=>{populationReady=population();drawEquity();};note.append(retry);
+    }
+    return;
+  }
   if(selIds.size){ el.innerHTML=''; note.textContent='Rates require an area population. Clear the selected location to see area rates.'; return; }
   const pop=[0,0,0,0]; let popAll=0;
   for(const b of BG){ if(!inDist(b[4])||!snOk(b[5])||(poly&&!poly.test(b[1],b[0]))) continue; popAll+=b[2]; if(b[3]!=null) pop[b[3]]+=b[2]; }
@@ -2011,16 +2083,7 @@ function rankStreets(){
   // Count records once per segment, then use the same segment membership as
   // the profile. Shared crossings contribute once to each street, never to
   // an aggregate used for the citywide or area-wide totals.
-  const bySegment=new Map();
-  for(const p of (sev==='ksi'?injuryRows:pts)){
-    const id=p[SEG];
-    if(id==null || !modeOkP(p) || !inArea(p) || !ownerOkP(p) || !timeOk(p))continue;
-    const [f,s]=wts(p);
-    if(!f&&!s)continue;
-    let counts=bySegment.get(id);
-    if(!counts){counts={f:0,s:0};bySegment.set(id,counts);}
-    counts.f+=f;counts.s+=s;
-  }
+  const bySegment=segmentTotals;
   const rows=[];
   for(const [nm,L] of Object.entries(streetLengths())){
     let f=0,s=0;
@@ -2037,17 +2100,17 @@ function rankStreets(){
 function streetRankNow(name){
   if(!name || name.startsWith('__seg__')) return null;
   const rows=rankStreets(), i=rows.findIndex(r=>r.nm===name); if(i<0) return null;
-  let rank=i+1; while(rank>1 && rows[rank-2].t===rows[i].t) rank--;   // ties share a rank
+  const rank=i+1; // same ordered position as the default table
   return {rank, total:rows.length};
 }
 // freeway sections one at a time, ramps by interchange or exit; shown when freeways are included
 function rankFreeways(){
   const units={}, props={};
   geo.eachLayer(l=>{ const p=l.feature.properties; if(p._fwy) props[p.seg_id]=p; });
-  for(const p of (sev==='ksi'?injuryRows:pts)){ const sg=p[SEG]; if(sg==null || !seg2fwy[sg] || !segIdOk(sg) || !modeOkP(p) || !timeOk(p)) continue;
-    const w=wts(p); if(!w[0]&&!w[1]) continue; const pr=props[sg]; if(!pr) continue;
+  for(const [sg,w] of segmentTotals){
+    const pr=props[sg]; if(!pr)continue;
     const key = pr.road_class==='Ramp' ? 'g:'+pr.name : 's:'+sg;
-    const u=units[key]||(units[key]={f:0,s:0,pr}); u.f+=w[0]; u.s+=w[1]; }
+    const u=units[key]||(units[key]={f:0,s:0,pr}); u.f+=w.f; u.s+=w.s; }
   const len={}; for(const sg in props){ const pr=props[sg]; if(!segOk(pr)) continue; const key=pr.road_class==='Ramp'?'g:'+pr.name:'s:'+sg; len[key]=(len[key]||0)+(pr.length_ft||0); }
   return Object.keys(units).map(k=>({k, ...units[k], t:units[k].f+units[k].s, ft:len[k]||0}))
     .sort((a,b)=>b.t-a.t||b.f-a.f||a.k.localeCompare(b.k));
@@ -2060,15 +2123,13 @@ let _ixRank={sig:null,rows:null};
 function rankIntersections(){   // within the current filters (not the selection), like the street table
   const sig=viewSig(); if(_ixRank.sig===sig) return _ixRank.rows;
   const agg={};
-  for(const p of (sev==='ksi'?injuryRows:pts)){ const sg=p[SEG]; if(sg==null || !seg2ix[sg]) continue;
-    if(!segIdOk(sg)||!modeOkP(p)||!inArea(p)||!ownerOkP(p)||!timeOk(p)) continue;
-    const w=wts(p); if(!w[0]&&!w[1]) continue; const r=agg[sg]||(agg[sg]={f:0,s:0}); r.f+=w[0]; r.s+=w[1]; }
+  for(const [sg,w] of segmentTotals)if(seg2ix[sg])agg[sg]=w;
   const rows=Object.keys(agg).map(id=>({id, f:agg[id].f, s:agg[id].s, t:agg[id].f+agg[id].s, p:ixProps[id]})).sort((a,b)=>b.t-a.t||b.f-a.f);
   _ixRank={sig, rows}; return rows;
 }
 function ixRankNow(id){
   const rows=rankIntersections(), i=rows.findIndex(r=>r.id===id); if(i<0) return null;
-  let rank=i+1; while(rank>1 && rows[rank-2].t===rows[i].t) rank--;   // ties share a rank
+  const rank=i+1; // same ordered position as the default table
   return {rank, total:rows.length};
 }
 // year-to-date comparison for the latest (partial) year
@@ -2465,7 +2526,7 @@ function reportData(cfg){
     const add=row=>{if(row){row[1]+=f;row[2]+=s;}};
     add(periods.get(monthly?+p[7]?.slice(5,7):p[6]));add(lighting[p[LT]||0]);
     if(p[7]&&p[8]!=null)times[dowOf(p[7])*24+p[8]]+=n;
-    if(all)add(travel[p[4]?1:p[5]?2:0]);
+    if(all)for(const m of crashModes(p))if(mode==='all'||TRAVEL[mode]===m)add(travel[m]);
     FACTORS.forEach(([bit],i)=>{if(p[FAC]&bit)factors[i][1]++;});
     for(const c of p[PPL]||[]){
       const m=c>>6,ag=(c>>2)&7,sx=c&3,slot=(c>>5)&1?1:2;
@@ -2490,18 +2551,19 @@ function reportData(cfg){
     if(S.ix)lists.push(['Intersections',ranked.intersections.slice(0,8)]);
     if(fwyOn&&S.freeways)lists.push(['Freeway sections and ramps',ranked.freeways.slice(0,5)]);
   }
-  const scope=d.total?share?'Half of all '+metric+' occurred on '+share+' of street miles.':
+  const scope=d.total?share?'Half of mapped '+metric+' occurred on '+share+' of street miles.':
     selectedSurfaceStreet()?fmt(d.at)+' '+metric+' occurred at intersections and '+fmt(d.mid)+' between intersections.':fmt(d.crashesInMode)+' matching '+(d.crashesInMode===1?'crash.':'crashes.'):'No records matched this selection.';
   const insight=scope+(d.total?' '+pct(d.network)+' of '+metric+' occurred on the 2022 High Injury Network.':'');
   const cards=[];
-  if(S.mode)cards.push(['Travel mode',positive(travel),units]);
+  if(S.mode)cards.push(['Travel mode',positive(travel),all?'Crashes. Modes can overlap.':units]);
   if(S.factors)cards.push(['Contributing factors',factors.sort((a,b)=>b[1]-a[1]).map(([label,n])=>[label,n,0,d.crashesInMode?Math.round(n/d.crashesInMode*100)+'%':'–']),'Share of crashes. Factors can overlap.']);
   if(S.people){
     cards.push(['Age',positive([...age.slice(1),age[0]]),'People killed or seriously injured']);
     cards.push(['Sex',positive([...sex.slice(1),sex[0]]),'People killed or seriously injured']);
   }
   if(S.light)cards.push(['Lighting',positive(lighting),units]);
-  if(S.eq&&!selIds.size){
+  if(S.eq&&!BG&&!selIds.size)cards.push(['Neighborhood income',[],'Population data unavailable.']);
+  if(S.eq&&BG&&!selIds.size){
     drawEquity();
     const eq=[...document.querySelectorAll('#eqbars .hb')].map(row=>{
       const v=row.querySelector('.hb-v').textContent;
@@ -2521,6 +2583,7 @@ function reportData(cfg){
     cost:fmtMoney(d.cost.comp),snapshot:null};
 }
 async function generateReport(cfg){
+  if(cfg.sections.eq&&!selIds.size)await populationReady;
   const data=reportData(cfg);
   if(cfg.sections.map){
     const panel=document.getElementById('mapwrap'),style=panel.getAttribute('style')||'';
@@ -2768,6 +2831,7 @@ document.querySelector('.below').addEventListener('keydown',e=>{
 })();
 
 Dashboard.init();
+Downloads.init();
 </script>
 <!-- visit counter: GoatCounter (no cookies, no personal data; does not count localhost) -->
 <script data-goatcounter="https://wrenvin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

@@ -6,7 +6,7 @@ const TrendCharts=(()=>{
   const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const ramp=['#edf4f6','#d5ebee','#acdce0','#76c4cb','#3d9faa','#147380','#06445a'];
   const labels=()=>sev==='all'?['Fatal or serious injury crashes','Other crashes']:['Killed','Seriously injured'];
-  let period='year';
+  let period=new URLSearchParams(location.search).get('period')==='month'?'month':'year';
   const totalLabel=n=>sev==='all'?n===1?'crash':'crashes':n===1?'person':'people';
   const exact=(set,n)=>set.size===1 && set.has(n);
   const toggle=(set,n)=>{const matched=exact(set,n);set.clear();if(!matched)set.add(n);};
@@ -19,7 +19,7 @@ const TrendCharts=(()=>{
   function choosePeriod(dim){
     period=dim;
     for(const b of $('time-grain').children) b.setAttribute('aria-pressed',b.dataset.period===period);
-    time();
+    time();syncURL();
   }
   function time(){
     const year=period==='year', keys=year?vz.years:MONTHS.map((_,i)=>i+1);
@@ -75,13 +75,13 @@ const TrendCharts=(()=>{
     drawYTD();
     $('ytd-note').hidden=!year;
   }
-  function travel(counts,deaths){
+  function travel(counts,deaths,unique){
     const keys=['veh','ped','bike'], el=$('mode-bars');
     if(!el.children.length){
       el.innerHTML=keys.map(k=>'<button class="mode-row" data-mode="'+k+'"><span>'+MODE_LAB[k]+'</span><strong></strong><span class="mode-share"></span><span class="mode-track"><i></i></span></button>').join('');
       for(const b of el.children) b.onclick=()=>pickMode(b.dataset.mode);
     }
-    const sum=keys.reduce((n,k)=>n+counts[k],0);
+    const sum=sev==='all'?unique:keys.reduce((n,k)=>n+counts[k],0);
     for(const b of el.children){
       const k=b.dataset.mode,n=counts[k],share=sum?n/sum:0;
       b.querySelector('strong').textContent=fmt(n);
@@ -91,7 +91,7 @@ const TrendCharts=(()=>{
       b.setAttribute('aria-label',MODE_LAB[k]+', '+fmt(n)+' '+totalLabel(n));
       b.title=MODE_LAB[k]+' · '+fmt(deaths[k])+(sev==='all'?' fatal crashes':' killed');
     }
-    $('mode-sub').textContent=(sev==='all'?'Share of crashes':'Share of people killed or seriously injured')+' across all modes.';
+    $('mode-sub').textContent=sev==='all'?'Share of crashes. Walking and biking can overlap.':'Share of people killed or seriously injured across all modes.';
   }
   function buildHeat(){
     const grid=$('hour-grid');
@@ -120,7 +120,7 @@ const TrendCharts=(()=>{
       const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-24,ArrowDown:24}[e.key];
       if(!delta)return;
       e.preventDefault();const next=cells[cells.indexOf(e.target)+delta];
-      if(next){setTab(next);next.focus({preventScroll:true});}
+      if(next){setTab(next);next.focus({preventScroll:true});next.scrollIntoView({block:'nearest',inline:'nearest'});}
     };
     grid.onpointerover=grid.onfocusin=e=>{
       $('heat-value').textContent=e.target.matches('.tile')?e.target.getAttribute('aria-label'):grid.dataset.caption;
@@ -148,7 +148,8 @@ const TrendCharts=(()=>{
 
   }
   function init(){
+    for(const b of $('time-grain').children)b.setAttribute('aria-pressed',b.dataset.period===period);
     for(const b of $('time-grain').children) b.onclick=()=>choosePeriod(b.dataset.period);
   }
-  return {init,headline,time,travel,heat};
+  return {save(q){if(period==='month')q.push('period=month');},init,headline,time,travel,heat};
 })();
