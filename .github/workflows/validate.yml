@@ -63,6 +63,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install spatial audit tools
-        run: python -m pip install --only-binary=:all: shapely==2.1.2 pyproj==3.7.2 numpy==2.3.5
+        run: |
+          python -m pip install --only-binary=:all: shapely==2.1.2 pyproj==3.7.2 numpy==2.3.5
       - name: Reconcile locations, road lengths and crash assignments
         run: python -u tests/spatial_audit.py
