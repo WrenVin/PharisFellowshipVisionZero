@@ -781,7 +781,7 @@
       <p>* The analysis covers the City’s full-purpose area. The default view excludes frontage roads, freeways and ramps.</p>
       <h2>About this research</h2><p>This independent Pharis Fellowship project at the University of Houston uses public records. This is not an official City of Houston website. Figures are estimates and may differ from official City counts.</p>
       <h2>Using the downloads</h2>
-      <p>Each row describes a location. Sum <b>total</b> for the dashboard count. CSV repeats the source and filters on each row. GeoJSON stores them once for the collection.</p>
+      <p>Each row describes a location. Sum <b>total</b> for the dashboard count. CSV repeats the source and filters on each row. GeoJSON stores them once for the collection and includes the drawn boundary when present.</p>
       <a href="dashboard-fields.csv" download>Download field dictionary (CSV)</a>
       <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md">Read the dashboard field guide</a>
       <a href="https://github.com/WrenVin/PharisFellowshipVisionZero">View the source code</a>
@@ -941,13 +941,13 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
-<script src="dashboard-downloads.js?v=clean1"></script>
+<script src="dashboard-downloads.js?v=dash15"></script>
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
 <script src="dashboard-ui.js?v=dash14"></script>
 <script src="dashboard-trends.js?v=dash10"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
-<script src="dashboard-report.js?v=clean1"></script>
+<script src="dashboard-report.js?v=dash15"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
 // warm sequential ramp (low -> high). The low end is a clear orange, not a pale
@@ -2806,7 +2806,10 @@ function reportData(cfg){
   }
   const end=lastDataMonth(), partial=end%12!==11&&years.includes(Math.floor(end/12));
   const yearNote=partial?Math.floor(end/12)+' is partial. '+MONTHS[end%12]+' is the last complete month.':'';
-  const zones=selIds.size?[d.meta,areaName()].filter(Boolean).join(', '):'';
+  const section=StreetSection.current;
+  const study=poly?.type==='custom'?'Drawn boundary with '+poly.id.split(';').length+' corners':'';
+  const endpoints=section?'Crossings '+section.from+' to '+section.to:'';
+  const zones=[selIds.size?d.meta:'',selIds.size?areaName():'',study,endpoints].filter(Boolean).join(', ');
   const mapKey=selIds.size&&view!=='points'?'Selected location in blue':view==='points'?'Each dot marks one crash':units+(view==='corridor'?' by street':' by block or intersection');
   return {title:cfg.title,place,filters,stats,metric,all,lists,cards,yearNote,zones,mapKey,
     url:cfg.sourceURL||location.href,stamp:new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}),

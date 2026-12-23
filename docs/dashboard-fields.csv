@@ -12,4 +12,8 @@ through,date,Edition,"Final complete day of dashboard coverage (YYYY-MM-DD), ind
 edition,date,Edition,Date the source files were compiled (YYYY-MM-DD).
 source,text,Edition,TxDOT Crash Records Information System (CRIS).
 view,URL,Edition,Opens the selection against the currently published edition. Retain your file to preserve its values.
+study_area,text,Selection,Name of the geographic scope. The view link includes custom boundary coordinates.
+section_start,text,Selection,First intersection ID for a selected street section. Empty for other views.
+section_end,text,Selection,Last intersection ID for a selected street section. Empty for other views.
+study_boundary,Polygon,GeoJSON collection only,Custom study boundary in WGS 84 when present. It does not add a location row.
 geometry,GeoJSON geometry,GeoJSON feature only,"LineString for road sections, Polygon for intersections, null for unassigned. WGS 84 longitude then latitude."

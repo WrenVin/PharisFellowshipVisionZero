@@ -110,7 +110,7 @@ const CrashReport=(()=>{
     let y=para(L,94,d.title,titleSize,titleSize+2,wide,ink,true);
     text(L,y-3,d.place,14,true,blue,'left',wide);
     y=para(L,y+13,d.filters,9.6,12,wide)+3;
-    if(d.zones){text(L,y+7,d.zones,9,false,muted,'left',wide);y+=15;}
+    if(d.zones)y=para(L,y+7,d.zones,9,11,wide,muted)+1;
     rect(L,y,wide,61,tint);rect(L,y,3,61,teal);
     const offsets=[0,145,234,339,440,wide];
     d.stats.forEach(([value,name],i)=>{

@@ -10,6 +10,14 @@
 
 Old links with encoded spaces or the district parameter still work. Street names ignore capitalization. A hyphen can stand for a space if the name is unambiguous. Exact names take priority.
 
+## Study areas and street sections
+
+Choose **More filters**, then **Area** and **Draw study area**. Click corners in order or enter latitude and longitude pairs. Each corner is rounded to five decimal places. The boundary is part of the shared URL. Anyone with a copy of that link can recover the coordinates.
+
+A drawn area filters crashes by point and road lengths by segment midpoint. A downloaded road shape may extend beyond the boundary. GeoJSON includes the original polygon as **study_boundary** on the collection, separate from counted features.
+
+For a street profile, select two intersections to follow the shortest connected path on that named street. Both endpoint intersections count, including all approaches. Check the highlight on divided roads. Separate paths can describe different sides of a street. The street ranking still covers the entire street within the selected geography.
+
 ## Reproduce a published figure
 
 1. Choose the date range, geography, road coverage, measure and any additional filters.
@@ -35,9 +43,10 @@ Unmatched crashes share an unassigned row with an empty identifier and no geomet
 | killed, seriously_injured | Count people matching the selected travel and demographic criteria. |
 | serious_or_fatal_crashes | Matching crashes in which anyone was killed or seriously injured. |
 | through, edition | The end of complete-month coverage and the date of compilation. Neither is the selected date range. |
+| study_area, section_start, section_end | Geographic scope and the intersection IDs at each end of a selected section. |
 | source, view | The underlying record source and a link to the selected view. |
 
-CSV repeats the final four metadata fields on each row. GeoJSON stores them once on the FeatureCollection. Location fields are under each feature’s properties. Shapes use WGS 84 longitude followed by latitude. Blocks and freeway sections have line geometry, intersections have polygons and unassigned records have null geometry. Validate published geometries before performing spatial joins.
+CSV repeats the edition, source, view, study area and section identifiers on each row. GeoJSON stores them once on the FeatureCollection. Location fields are under each feature’s properties. Shapes use WGS 84 longitude followed by latitude. Blocks and freeway sections have line geometry, intersections have polygons and unassigned records have null geometry. Validate published geometries before performing spatial joins.
 
 ## Interpretation limits
 

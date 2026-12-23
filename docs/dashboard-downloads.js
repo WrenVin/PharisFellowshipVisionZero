@@ -48,13 +48,20 @@ const Downloads=(()=>{
     chunks.push(buffer+(csv?'':']}'));
     return new Blob(chunks,{type:csv?'text/csv;charset=utf-8':'application/geo+json'});
   }
+  function metadata(format){
+    const section=StreetSection.current;
+    const context={through:DATA_END,edition:vz.generated,source:'TxDOT CRIS',view:location.href,
+      study_area:areaName()||'Houston',section_start:section?.from||'',section_end:section?.to||''};
+    if(format==='geojson'&&poly?.type==='custom')context.study_boundary=StudyArea.feature(poly.id).geometry;
+    return context;
+  }
   function init(){
     const dialog=$('downloads'),status=$('download-status'),buttons=[...dialog.querySelectorAll('[data-format]')];
     $('export-btn').onclick=()=>{
       if(document.body.dataset.page==='rankings')flushPanels('rankings');
       const {total}=Dashboard.measurement();
       const desc=viewDesc();
-      $('download-scope').textContent=[scopeName(),desc.when,desc.modeTxt,...desc.extras].filter(Boolean).join(', ')+'. '+fmt(total)+(sev==='all'?' crashes':' people killed or seriously injured');
+      $('download-scope').textContent=[scopeName(),selIds.size?areaName():null,desc.when,desc.modeTxt,...desc.extras].filter(Boolean).join(', ')+'. '+fmt(total)+(sev==='all'?' crashes':' people killed or seriously injured');
       $('download-edition').textContent='Through '+DATA_END+', compiled '+vz.generated;
       status.textContent=total?'':'No matches. Adjust your filters to download data.';
       buttons.forEach(b=>b.disabled=!total);
@@ -72,7 +79,7 @@ const Downloads=(()=>{
         let total=0;
         for(const row of groups.values())total+=row.total;
         if(!total||total!==Dashboard.measurement().total)throw Error('Selection changed');
-        const blob=encode(groups,format,{through:DATA_END,edition:vz.generated,source:'TxDOT CRIS',view:location.href});
+        const blob=encode(groups,format,metadata(format));
         const a=document.createElement('a');
         a.download='houston-'+(sev==='all'?'crashes':'ksi')+'-'+vz.generated+'.'+format;
         a.href=URL.createObjectURL(blob);
@@ -85,5 +92,5 @@ const Downloads=(()=>{
       }finally{buttons.forEach(b=>b.disabled=false);}
     };
   }
-  return {init,aggregate,encode};
+  return {init,aggregate,encode,metadata};
 })();

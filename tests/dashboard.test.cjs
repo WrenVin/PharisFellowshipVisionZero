@@ -208,8 +208,12 @@ async function exercise(assert,read,real,query){
   setDateRange(2016*12,lastDataMonth());
   layers.get('0').feature.properties.name='=A,"B"';
   const groups=Downloads.aggregate(chartRows());
-  const csv=await Downloads.encode(groups,'csv',{through:DATA_END,edition:'test',source:'TxDOT CRIS',view:'https://example.org/'}).text();
-  assert.deepEqual(csv.split('\r\n')[0].split(','),fields.slice(0,-1));
+  poly={type:'custom',id:polygon.properties.id};
+  assert.deepEqual(Downloads.metadata('geojson').study_boundary,polygon.geometry);
+  assert(!Object.hasOwn(Downloads.metadata('csv'),'study_boundary'));
+  poly=null;
+  const csv=await Downloads.encode(groups,'csv',Downloads.metadata('csv')).text();
+  assert.deepEqual(csv.split('\r\n')[0].split(','),fields.slice(0,-2));
   assert(csv.includes('"\'=A,""B"""'));assert.equal(csv.trim().split('\r\n').length,5);
   const json=JSON.parse(await Downloads.encode(groups,'geojson',{edition:'test'}).text());
   assert.equal(json.type,'FeatureCollection');assert.equal(json.features.length,4);
