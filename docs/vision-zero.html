@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash5">
+<link rel="stylesheet" href="dashboard.css?v=dash9">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -534,7 +534,11 @@
       <div class="sub" id="trend-sub"></div>
       <div id="time-bars" role="group" aria-label="Filter by period"></div>
       <div class="chart-foot"><div class="bleg" id="trend-leg"></div><span id="time-readout"></span></div>
-      <div class="note" id="ytd-note"></div>
+      <div id="ytd-note" hidden>
+        <div><strong id="ytd-heading"></strong><p id="ytd-result" aria-live="polite"></p></div>
+        <button type="button" id="ytd-filter" aria-describedby="ytd-scope"></button>
+        <span id="ytd-scope">The month filter applies across views, reports and downloads.</span>
+      </div>
     </div>
     <div class="card" data-card="mode">
       <h3>Travel mode</h3>
@@ -882,7 +886,7 @@
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=clean1"></script>
 <script src="dashboard-ui.js?v=dash5"></script>
-<script src="dashboard-trends.js?v=clean1"></script>
+<script src="dashboard-trends.js?v=dash9"></script>
 <script src="dashboard-rankings.js?v=clean1"></script>
 <script src="dashboard-report.js?v=clean1"></script>
 <script>
@@ -2237,18 +2241,18 @@ function ixRankNow(id){
   const rank=i+1; // same ordered position as the default table
   return {rank, total:rows.length};
 }
-// year-to-date comparison for the latest (partial) year
-function drawYTD(){
-  const el=document.getElementById('ytd-note'); if(!el) return;
-  if(!DATA_END || selM.size || selY.size || mrActive()){ el.textContent=''; return; }
-  const ly=+DATA_END.slice(0,4), lm=+DATA_END.slice(5,7); if(lm>=12){ el.textContent=''; return; }
-  let a=0, b=0;
-  for(const p of chartRows()){ if(!p[7]||(p[6]!==ly&&p[6]!==ly-1)) continue; if(+p[7].slice(5,7)>lm) continue;
-    if(!timeOk(p,'year')||!inLens(p)) continue; const w=wts(p), v=w[0]+w[1]; if(!v) continue; if(p[6]===ly) a+=v; else b+=v; }
-  const span='January to '+MONTHS[lm-1];
-  if(!b){ el.textContent=''; return; }
-  const ch=Math.round(100*(a-b)/b);
-  el.innerHTML=span+' '+ly+': <b>'+fmt(a)+'</b>. Same months of '+(ly-1)+': '+fmt(b)+' ('+(ch>0?'up '+ch+'%':ch<0?'down '+(-ch)+'%':'no change')+').';
+// year-to-date comparison uses the same complete months for every year.
+function matchingMonths(){
+  return Array.from({length:lastDataMonth()%12+1},(_,i)=>i+1);
+}
+function sameMonths(){
+  const months=matchingMonths();
+  return selM.size===months.length && months.every(m=>selM.has(m));
+}
+function toggleMatchedMonths(){
+  const clear=sameMonths();
+  selM.clear();
+  if(!clear)for(const m of matchingMonths())selM.add(m);
 }
 // --- stacked-bar charts (killed + seriously injured), all mode/year aware -----
 function inLens(p){ return modeOkP(p) && inArea(p) && ownerOkP(p) && selOk(p); }   // lens + district + owner + selection (no severity filter)

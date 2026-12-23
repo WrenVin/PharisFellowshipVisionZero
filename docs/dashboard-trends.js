@@ -21,12 +21,29 @@ const TrendCharts=(()=>{
     for(const b of $('time-grain').children) b.setAttribute('aria-pressed',b.dataset.period===period);
     time();syncURL();
   }
+  function showComparison(counts){
+    const end=lastDataMonth(), month=end%12;
+    const year=selY.size?Math.max(...selY):Math.floor(end/12);
+    const active=sameMonths();
+    const box=$('ytd-note');
+    box.hidden=period!=='year'||month===11||mrActive()||!!(selM.size&&!active)||counts.size<2;
+    if(box.hidden)return;
+    const span=month?'January to '+MONTHS[month]:'January';
+    const latest=counts.get(year), earlier=counts.get(year-1);
+    const difference=latest-earlier;
+    const change=difference===0?'No change':fmt(Math.abs(difference))+(difference>0?' more':' fewer');
+    $('ytd-heading').textContent=span+' each year';
+    $('ytd-result').textContent=earlier===undefined?fmt(latest)+' '+totalLabel(latest)+' in '+year+'.':fmt(latest)+' '+totalLabel(latest)+' in '+year+' and '+fmt(earlier)+' in '+(year-1)+'. '+change+'.';
+    $('ytd-filter').textContent=active?'Show all months':'Compare '+span;
+  }
   function time(){
     const year=period==='year', keys=year?vz.years:MONTHS.map((_,i)=>i+1);
     const active=year?selY:selM;
     const hasRange=year && mrActive();
     const selected=value=>hasRange?value*12<=ymHi && value*12+11>=ymLo:!active.size || active.has(value);
     const groups=new Map(keys.map(x=>[x,[0,0]]));
+    const cutoff=lastDataMonth()%12+1;
+    const matched=new Map(vz.years.map(y=>[y,0]));
     for(const p of chartRows()){
       if(!inLens(p)||!timeOk(p,period))continue;
       const value=year?p[6]:p[7] && +p[7].slice(5,7);
@@ -36,6 +53,7 @@ const TrendCharts=(()=>{
       // entirely outside the range remain available as muted comparisons.
       if(hasRange && selected(value) && !timeOk(p)) continue;
       const [f,s]=wts(p);tally[0]+=f;tally[1]+=s;
+      if(year && +p[7].slice(5,7)<=cutoff)matched.set(value,matched.get(value)+f+s);
     }
     const top=Math.max(1,...[...groups.values()].map(([a,b])=>a+b));
     const series=$('time-bars'), key=period+'-'+keys.length;
@@ -51,7 +69,7 @@ const TrendCharts=(()=>{
       }
     }
     const last=lastDataMonth(),partial=last%12!==11?Math.floor(last/12):null;
-    const caption=year?(hasRange?'Boundary years include only the selected months.':partial?partial+' is partial. '+MONTHS[last%12]+' is the last complete month.':'Select a year to focus the dashboard.'):
+    const caption=year?(sameMonths()&&!hasRange?'Every bar includes the same months.':hasRange?'Boundary years include only the selected months.':partial?partial+' is partial. '+MONTHS[last%12]+' is the last complete month.':'Select a year to focus the dashboard.'):
       'Each month combines records across the selected years.';
     series.dataset.caption=caption;
     $('time-readout').textContent=caption;
@@ -72,8 +90,7 @@ const TrendCharts=(()=>{
     $('trend-title').textContent=year?'By year':'By month of year';
     $('trend-leg').innerHTML=legKS();
     $('trend-sub').textContent=year?'Select a bar to focus on one year.':'Select a month to compare it across years.';
-    drawYTD();
-    $('ytd-note').hidden=!year;
+    showComparison(matched);
   }
   function travel(counts,deaths,unique){
     const keys=['veh','ped','bike'], el=$('mode-bars');
@@ -148,6 +165,7 @@ const TrendCharts=(()=>{
 
   }
   function init(){
+    $('ytd-filter').onclick=()=>{toggleMatchedMonths();render();};
     for(const b of $('time-grain').children)b.setAttribute('aria-pressed',b.dataset.period===period);
     for(const b of $('time-grain').children) b.onclick=()=>choosePeriod(b.dataset.period);
   }

@@ -46,6 +46,7 @@ const production=[
  part('function crashModes','function drawMode'),
  part('function monthsInView','function drawEquity'),
  part('let _lenCache=', '// year-to-date comparison'),
+ part('function matchingMonths()', '// --- stacked-bar charts'),
  part('function inLens','// The by-year'),
  part('function syncURL()', 'let countsFor='),
  part('const MODE_LAB=', 'const esc='),
@@ -69,6 +70,12 @@ async function exercise(assert,read,real,query){
   assert.equal(completeMonth('2024-03-01'),'2024-02-29');
   assert.equal(completeMonth('2026-01-03'),'2025-12-31');
   assert.equal(monthsInView(),129);
+  toggleMatchedMonths();
+  assert.deepEqual([...selM],[1,2,3,4,5,6,7,8,9]);
+  assert(sameMonths());assert.equal(monthsInView(),99);
+  assert(timeOk([,,,,,,2024,'2024-09-30']));
+  assert(!timeOk([,,,,,,2024,'2024-10-01']));
+  toggleMatchedMonths();assert.equal(monthsInView(),129);
   assert.equal(weekday('2025-03-03'),0);
   assert.equal(weekday('2025-03-02'),6);
   assert.deepEqual(parsePosition('29.77,-95.4,12.5'),[29.77,-95.4,12.5]);
