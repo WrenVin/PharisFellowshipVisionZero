@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "edition": "2026-10-31",
+  "source": "TxDOT CRIS",
+  "coverage": "Houston surface streets",
+  "through": "2026-09-30",
+  "from": "2016-01-01",
+  "datasets": {
+    "annual": "annual.json",
+    "districts": "districts.json",
+    "neighborhoods": "neighborhoods.json"
+  },
+  "documentation": "https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_API.md",
+  "totals": {
+    "crashes": 432860,
+    "killed": 1822,
+    "seriously_injured": 9866,
+    "ksi": 11688
+  }
+}

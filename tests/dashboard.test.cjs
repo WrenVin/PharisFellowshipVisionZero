@@ -152,7 +152,26 @@ async function exercise(assert,read,real,query){
       return Object.fromEntries([...sums].sort(([a],[b])=>String(a).localeCompare(String(b))));
     }
     const areas={annual:grouped(6),districts:grouped(10),neighborhoods:grouped(CSN)};
-    for(const [group,values] of Object.entries(areas))console.log('Profile totals',group,JSON.stringify(values));
+    const catalog=JSON.parse(read('api/v1/index.json'));
+    assert.equal(catalog.version,1);
+    assert.equal(catalog.edition,vz.generated);
+    assert.equal(catalog.through,DATA_END);
+    assert.deepEqual(catalog.totals,{crashes:pts.length,killed:d.killed,seriously_injured:d.injured,ksi:d.total});
+    for(const [group,values] of Object.entries(areas)){
+      const dataset=JSON.parse(read('api/v1/'+catalog.datasets[group]));
+      assert.equal(dataset.edition,catalog.edition);
+      assert.equal(dataset.version,catalog.version);
+      assert.equal(dataset.through,DATA_END);
+      assert.equal(dataset.dataset,group);
+      assert.equal(dataset.rows.length,Object.keys(values).length);
+      const ids=new Set();
+      for(const row of dataset.rows){
+        assert(!ids.has(row.id));ids.add(row.id);
+        assert.deepEqual([row.crashes,row.killed,row.seriously_injured],values[row.id??'unknown']);
+        assert.equal(row.ksi,row.killed+row.seriously_injured);
+        if(row.id!=null)assert.equal([...new URL(row.view).searchParams.values()][0],row.id);
+      }
+    }
     sn=Number(Object.keys(areas.neighborhoods)[0]);
     const neighborhood=recalc(), expected=areas.neighborhoods[sn];
     assert.deepEqual([neighborhood.killed,neighborhood.injured],expected.slice(1));
