@@ -62,7 +62,7 @@ const Dashboard = (() => {
     return ymStr(lo,true)+' – '+ymStr(hi,true);
   }
   const metric=()=>sev==='all'?'crashes':'people killed or seriously injured';
-  const locationKey=()=>[district,sn,poly?.key,selStreet,selSeg?.seg_id,roads].join('|');
+  const locationKey=()=>[district,sn,poly?.key,selStreet,StreetSection.current?.from,StreetSection.current?.to,selSeg?.seg_id,roads].join('|');
   const money=n=>fmtMoney(n).replace(/B$/,' billion').replace(/M$/,' million');
   const pct=(n,d)=>d?Math.round(100*n/d):0;
   const count=(n,one,many=one+'s')=>fmt(n)+' '+(n===1?one:many);
@@ -205,7 +205,7 @@ const Dashboard = (() => {
       (d.total?'<div class="stacked" aria-hidden="true"><i style="width:'+share+'%"></i></div><div class="split"><b>'+share+'% on network</b><b>'+(100-share)+'% outside</b></div>':'')+'</div>';
   }
   function profile(d){
-    const type=selStreet?'Street':selSeg._ix?'Intersection':'Block';
+    const type=StreetSection.current?'Street section':selStreet?'Street':selSeg._ix?'Intersection':'Block';
     const meta=d.meta||[selSeg.road_class,selSeg.on_txdot?'TxDOT':'Houston',selSeg.on_hin?'High Injury Network':''].filter(Boolean).join(', ');
     return '<div class="place"><div class="crumb"><button id="back-area">Back to '+esc(areaName()||'Houston')+'</button> <span>'+type+' profile</span></div><h1>'+esc(scopeName())+'</h1><p>'+esc(meta)+'</p></div>'+
       '<div class="numbers">'+stat(d.total,sev==='all'?'Reported crashes':'Killed or seriously injured')+stat(d.killed,'People killed')+stat(d.injured,'Seriously injured')+'</div>';
@@ -256,6 +256,7 @@ const Dashboard = (() => {
     const changed=lastLocation!==locationKey();lastLocation=locationKey();
     $('explorer').classList.toggle('selected',selected);
     $('summary').innerHTML=selected?profile(d):overview(d);
+    StreetSection.display(props);
     intersectionHistory();
     $('breakdown').hidden=!selected;
     $('breakdown').innerHTML=selected?breakdown(d):'';

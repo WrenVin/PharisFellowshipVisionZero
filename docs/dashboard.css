@@ -1106,3 +1106,12 @@ body[data-page=rankings] .comparison {display:none}
 #study-editor #study-apply:disabled {opacity:.55}
 #study-undo {margin-right:auto}
 .study-handle {border-radius:50%;border:2px solid white;background:var(--act);text-align:center;font:700 14px/22px var(--sans);color:white;box-shadow:0 1px 5px #102e4566}
+
+#section-picker {padding:14px var(--side);background:var(--panel);border-bottom:var(--rule)}
+#section-picker summary {color:var(--act);font-weight:650;cursor:pointer}
+#section-picker p {color:var(--muted);line-height:1.5;margin-top:10px;max-width:88ch;font-size:.93rem}
+#section-picker>div {display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-top:14px}
+#section-picker label {flex:1 1 230px;min-width:0;max-width:380px;font-size:.88rem;font-weight:600}
+#section-picker :is(select,button) {background:white;border:1px solid #94aeb9;border-radius:4px;color:var(--ink);min-height:42px;padding:7px 10px;font-size:1rem}
+#section-picker select {display:block;width:100%;margin-top:4px}
+#section-picker #section-use {background:var(--act);color:white;border-color:var(--act)}

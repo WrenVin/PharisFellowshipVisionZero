@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash13">
+<link rel="stylesheet" href="dashboard.css?v=dash14">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -503,6 +503,17 @@
         <label class="map-style">Map as<select id="display" aria-label="Map display"><option value="streets">Blocks &amp; intersections</option><option value="corridor">Whole streets</option><option value="points">Crash locations</option></select></label>
       </div>
     </div>
+    <details id="section-picker" hidden>
+      <summary>Choose a section between two intersections</summary>
+      <p>The shortest connected path along this street includes both end intersections and all their approaches. On divided roads, check the highlighted path for the intended side. Other active filters still apply.</p>
+      <div>
+        <label>From<select id="section-from"></select></label>
+        <label>To<select id="section-to"></select></label>
+        <button id="section-use">Show section</button>
+        <button id="section-whole">Show full street</button>
+      </div>
+      <p id="section-status" role="status"></p>
+    </details>
     <section id="crossing" hidden aria-labelledby="crossing-title">
       <div class="map-heading"><h2 id="crossing-title">Intersection history</h2><a data-page="trends" href="#trends">Explore trends</a></div>
       <p id="crossing-scope"></p>
@@ -931,10 +942,11 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=clean1"></script>
+<script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
-<script src="dashboard-ui.js?v=dash12"></script>
+<script src="dashboard-ui.js?v=dash14"></script>
 <script src="dashboard-trends.js?v=dash10"></script>
-<script src="dashboard-rankings.js?v=dash11"></script>
+<script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-report.js?v=clean1"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
@@ -1564,9 +1576,11 @@ function buildStreetIndex(){   // rebuilt when freeway sections load, so it star
 // every panel for the selection, and opens the road-makeup popup.
 function selectSeg(p,fitView=false,showMap=true){
   if(showMap) Dashboard.openMap();
-  selStreet=null; selSeg=p; render(!fitView);
+  StreetSection.clear();selStreet=null; selSeg=p; render(!fitView);
 }
-function selectStreet(name, fitView){
+function selectStreet(name, fitView, ends=null){
+  StreetSection.clear();
+  if(ends&&!StreetSection.select(name,...ends))return [];
   selStreet=name; selSeg=null;
   const props=collectStreetProps();
   if(!props.length){ selStreet=null; selIds=new Set(); render(); return []; }
@@ -1659,6 +1673,8 @@ function syncURL(){
   else if(selStreet!=null){
     if(selStreet.startsWith('__seg__')) q.push('seg='+encodeURIComponent(selStreet.slice(7)));
     else q.push(new URLSearchParams({street:selStreet}).toString());
+    const section=StreetSection.current;
+    if(section)q.push('between='+section.from+','+section.to);
   }
   for(const key of ['hin','schools','parks']) if(document.getElementById(key).checked) q.push(key+'=1');
   Dashboard.savePosition(q);
@@ -1725,7 +1741,7 @@ function applyURL(){
       const matches=Object.keys(streetCase).filter(s=>s.replace(/ +/g,'-')===key);
       if(matches.length===1)name=streetCase[matches[0]];
     }
-    if(name) selectStreet(name,false);
+    if(name) selectStreet(name,false,p.has('between')?p.get('between').split(','):null);
   };
   return null;
 }
@@ -1746,12 +1762,15 @@ function render(keepZoom=false){
   let selProps=null;
   if(selStreet!==null){
     selProps=collectStreetProps();
+    const section=StreetSection.current;
+    if(section)selProps=selProps.filter(p=>section.ids.has(p.seg_id));
     if(selProps.length){ selIds=new Set(selProps.map(p=>p.seg_id)); }
     else { selStreet=null; selProps=null; selIds=new Set(); }
   } else if(selSeg!==null){
     if(segOk(selSeg)) selIds=new Set([selSeg.seg_id]);
     else { selSeg=null; selIds=new Set(); }
   } else selIds=new Set();
+  if(!selStreet)StreetSection.clear();
   selectedRows=rowsForSelection();
   traffic.update();
   const _t=selIds.size?tally():(overviewTally??=tally());
@@ -1798,6 +1817,7 @@ function chartRows(){
 }
 // name of what the numbers cover: a selected street or block, else the area, else Houston
 function scopeName(){
+  if(selStreet&&StreetSection.current)return StreetSection.current.label;
   if(selStreet!==null) return selStreet.startsWith('__seg__') ? 'the selected block' : selStreet;
   if(selSeg!==null) return selSeg._ix ? selSeg.name : (selSeg.name||'the selected block')+' (one '+pieceWord(selSeg)+')';
   return areaName()||'Houston';
@@ -2534,7 +2554,7 @@ function openInfoStreet(name, allProps){
       +row('Posted speed',range('posted_speed_mph',' mph'))
       +row('Sidewalks',sw)
       +row('Traffic volume',range('adt',' veh/day'))+'</div>'))
-    +(()=>{ const b=streetRankNow(name); return b
+    +(()=>{ const b=StreetSection.current?null:streetRankNow(name); return b
       ? '<div class="g" style="padding-top:0;font-size:12px"><b>#'+fmt(b.rank)+'</b> of '+fmt(b.total)+' streets with '+(sev==='all'?'crashes':'people killed or seriously injured')+' in this view, including intersections</div>'
       : ''; })()
     +'<div class="g" style="padding-top:0;font-size:11.5px;color:var(--muted)">Crash data for this '+groupWord(name,props)+(nIx?', including its intersections,':'')+' is available in Trends.</div>';
@@ -2700,7 +2720,7 @@ function viewDesc(){
   const region = areaName()||'City of Houston';
   const when = !mrActive()&&!selY.size&&!selM.size&&fullSpan() ? fullSpan() : timeSpan(false);
   const modeTxt=mode==='all'?null:MODE_LAB[mode];
-  const sel = selStreet!==null ? (selStreet.startsWith('__seg__')?'a selected block':selStreet) : (selSeg!==null ? (selSeg.name||'a selected block') : null);
+  const sel = selStreet!==null ? (selStreet.startsWith('__seg__')?'a selected block':scopeName()) : (selSeg!==null ? (selSeg.name||'a selected block') : null);
   const extras=[];
   if(hrNarrow()){ extras.push(timeChoice(HOUR_BANDS,selH,'hour')); }
   if(dowNarrow()){ extras.push(timeChoice(DOW_OPTS,selD,'dow')); }
@@ -3053,6 +3073,7 @@ document.querySelector('.below').addEventListener('keydown',e=>{
 
 Dashboard.init();
 StudyArea.init();
+StreetSection.init();
 Downloads.init();
 </script>
 <!-- visit counter: GoatCounter (no cookies, no personal data; does not count localhost) -->

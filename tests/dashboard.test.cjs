@@ -56,6 +56,8 @@ const production=[
  part('function reportData(', 'async function generateReport'),
  part('function parsePosition','let position=',ui),
  part('function selectedTally','function stat(',ui),
+ read('dashboard-section.js'),
+ part('function _ringHas','function _areaOf'),
  read('dashboard-area.js'),
  read('dashboard-downloads.js')
 ].join('\n');
@@ -70,6 +72,11 @@ async function exercise(assert,read,real,query){
   assert.equal(completeMonth('2024-02-29'),'2024-02-29');
   assert.equal(completeMonth('2024-03-01'),'2024-02-29');
   assert.equal(completeMonth('2026-01-03'),'2025-12-31');
+  const crossing=(id,x)=>({properties:{_ix:true,seg_id:id},geometry:{type:'Polygon',coordinates:[[[x-0.1,-1],[x+0.1,-1],[x+0.1,1],[x-0.1,1],[x-0.1,-1]]]}});
+  const block=(id,x,y)=>({properties:{seg_id:id,length_ft:100},geometry:{type:'LineString',coordinates:[[x,0],[y,0]]}});
+  const network=[crossing('A',1),crossing('B',2),crossing('C',3),block('AB',1,2),block('BC',2,3),block('CD',3,4)];
+  assert.deepEqual(StreetSection.trace(network,'A','C'),new Set(['A','B','C','AB','BC']));
+  assert.equal(StreetSection.trace(network,'A','D'),null);
   assert(StudyArea.parse('29.7,-95.5;29.8,-95.4;29.8,-95.5;29.7,-95.4').error);
   assert(StudyArea.parse('29.7,-95.5;29.7,-95.5;29.8,-95.5').error);
   assert.equal(StudyArea.feature('abc'),null);
@@ -130,6 +137,9 @@ async function exercise(assert,read,real,query){
     if(pinned)assert.deepEqual([DATA_END,d.killed,d.injured],['2026-09-30',1822,9866]);
     const west=rankStreets().find(r=>r.nm==='Westheimer Road');
     assert(west);
+    const westFeatures=streetIndex[west.nm.toLowerCase()].map(l=>l.feature);
+    const ends=westFeatures.filter(f=>f.properties._ix).map(f=>f.properties.seg_id);
+    assert(ends.some(id=>StreetSection.trace(westFeatures,ends[0],id))||ends.slice(1).some(id=>StreetSection.trace(westFeatures,ends[1],id)));
     selStreet=west.nm;selIds=new Set(collectStreetProps().map(p=>p.seg_id));
     const profile=recalc();
     assert.equal(west.t,profile.total);

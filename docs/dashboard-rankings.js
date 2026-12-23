@@ -7,7 +7,7 @@ const Rankings=(()=>{
   let kind='streets',sort='t',page=0,cache=null,signature='',lastFocus='',requested='';
   const fields=()=>({t:'Total',f:sev==='all'?'Fatal or serious':'Killed',s:sev==='all'?'Other crashes':'Seriously injured',rate:'Per mile'});
   function model(){
-    const key=viewSig()+'|'+(selectedSurfaceStreet()?selStreet:'');
+    const key=viewSig()+'|'+(selectedSurfaceStreet()?scopeName():'');
     if(cache&&key===signature)return cache;
     signature=key;
     const streets=rankStreets().map(r=>{
@@ -110,7 +110,7 @@ const Rankings=(()=>{
       .map(([k,s])=>'<option value="'+k+'">'+s+'</option>').join('');
     $('rank-order').value=sort;
     $('rank-sub').textContent=street?(selectedSurfaceStreet()&&!rows.some(matches)?'No ranked records on '+selStreet+' with these filters.':'Street totals include intersections. Shared crossings count toward each street.')
-      :ix?(selectedSurfaceStreet()?'Intersections along '+selStreet+', including all approaches.':'Each intersection includes all approaches.')
+      :ix?(selectedSurfaceStreet()?'Intersections along '+scopeName()+', including all approaches.':'Each intersection includes all approaches.')
       :'Main lanes are split by direction between ramps. Ramps are grouped by exit or interchange.';
     $('rank-tip').innerHTML=ix?'Intersection areas extend 75 feet along local streets and collectors and 125 feet along arterials and frontage roads. HIN identifies the 2022 High Injury Network.':
       street?'Each intersection includes all approaches. Citywide totals count each person or crash once. Per mile uses the street length within the filtered area. HIN identifies streets on the 2022 High Injury Network. Part HIN means only part of a street is on the network.':'The per-mile figure divides the count by the section or ramp length. Very short sections have no rate.';

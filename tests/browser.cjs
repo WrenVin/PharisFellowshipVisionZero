@@ -53,6 +53,11 @@ async function main(){
     await load('?street=westheimer-road&view=corridor&map=29.74,-95.46,13');
     assert.equal(await page.locator('#summary').innerText(),profile);
     await sizes('profile');await audit('profile');
+    await page.locator('#section-picker summary').click();
+    await page.locator('#section-from').selectOption({index:1});
+    await page.locator('#section-to').selectOption({index:1});
+    await page.locator('#section-use').click();
+    assert.match(await page.locator('#section-status').innerText(),/different crossings/);
     await page.locator('#reset-views').click();
     assert(!new URL(page.url()).searchParams.has('map'));
     await page.locator('#hin-shortcut').check();
