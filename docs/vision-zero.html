@@ -252,9 +252,14 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash18">
+<link rel="stylesheet" href="dashboard.css?v=dash19">
 </head>
 <body data-page="map">
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embedded');</script>
+<header id="embed-bar">
+  <div><strong id="embed-title">Houston Traffic Crash Dashboard</strong><p id="embed-caption" role="status">Loading crash data…</p></div>
+  <div><button id="embed-reset" hidden>Original view</button><a id="embed-full" target="_blank" rel="noopener" href="vision-zero.html">Open dashboard</a></div>
+</header>
 <a class="skip-content" href="#results">Skip to results</a>
 <header class="masthead">
   <div class="topline">
@@ -839,6 +844,12 @@
   <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
   <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features (WGS 84)</span></button>
   <button id="map-image"><i data-icon="download"></i>Map image <span>PNG with legend and scale</span></button>
+  <details id="embed-options">
+    <summary>Embed this map</summary>
+    <label for="embed-code">Copy this HTML into a website. It includes the selected filters and map position.</label>
+    <textarea id="embed-code" readonly rows="4"></textarea>
+    <button id="embed-copy">Copy embed code</button>
+  </details>
   <p id="download-status" role="status"></p>
   <p><a href="dashboard-fields.csv" download>Field definitions (CSV)</a></p>
   <small>Source: TxDOT CRIS<br><span id="download-edition"></span></small>
@@ -967,10 +978,10 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
-<script src="dashboard-downloads.js?v=dash15"></script>
+<script src="dashboard-downloads.js?v=dash19"></script>
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
-<script src="dashboard-ui.js?v=dash18"></script>
+<script src="dashboard-ui.js?v=dash19"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-figures.js?v=dash18"></script>
@@ -1707,8 +1718,14 @@ function syncURL(){
   Dashboard.savePosition(q);
   Rankings.save(q);
   TrendCharts.save(q);
+  const embedded=new URLSearchParams(location.search).get('embed')==='1';
+  if(embedded)q.push('embed=1');
   const url=location.pathname+(q.length?'?'+q.join('&'):'')+location.hash;
   try{ history.replaceState(null,'',url); }catch(e){}
+  if(embedded){
+    const full=new URL(url,location.origin);full.searchParams.delete('embed');
+    document.getElementById('embed-full').href=full.href;
+  }
 }
 // read the URL on load: set globals + sync the UI controls, then return a
 // deferred street/segment selection to run AFTER the load's render() (those

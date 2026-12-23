@@ -60,12 +60,23 @@ const Downloads=(()=>{
     $('export-btn').onclick=()=>{
       if(document.body.dataset.page==='rankings')flushPanels('rankings');
       const {total}=Dashboard.measurement();
+      const target=new URL(location.href);target.hash='';target.searchParams.set('embed','1');
+      const frame=document.createElement('iframe');
+      frame.title='Houston Traffic Crash Dashboard, '+scopeName();
+      frame.src=target.href;frame.loading='lazy';
+      frame.style.cssText='width:100%;height:clamp(520px,65vh,850px);border:0;display:block';
+      $('embed-code').value=frame.outerHTML;
+      $('embed-options').open=false;
       const desc=viewDesc();
       $('download-scope').textContent=[scopeName(),selIds.size?areaName():null,desc.when,desc.modeTxt,...desc.extras].filter(Boolean).join(', ')+'. '+fmt(total)+(sev==='all'?' crashes':' people killed or seriously injured');
       $('download-edition').textContent='Through '+DATA_END+', compiled '+vz.generated;
       status.textContent=total?'':'No matches. Adjust your filters to download data.';
       buttons.forEach(b=>b.disabled=!total);
       dialog.showModal();
+    };
+    $('embed-copy').onclick=async()=>{
+      try{await navigator.clipboard.writeText($('embed-code').value);status.textContent='Embed code copied.';}
+      catch{ $('embed-code').select();status.textContent='The code is selected. Use the copy command.'; }
     };
     dialog.onclose=()=>{if($('options').offsetWidth)$('options').focus();};
     for(const button of buttons)button.onclick=async()=>{

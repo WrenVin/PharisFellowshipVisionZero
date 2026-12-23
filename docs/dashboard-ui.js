@@ -44,6 +44,7 @@ const Dashboard = (() => {
       placeLabels();
     }finally{fitting=false;}
   }
+  const embedded=document.body.classList.contains('embedded'),originView=location.href;
   const firstPage=location.hash.slice(1);
   const topics=new Map(all('#method-page [id^="methods-"]').map(el=>[el.id,el]));
   const routes=['map','rankings','trends','methods'];
@@ -256,6 +257,12 @@ const Dashboard = (() => {
     const changed=lastLocation!==locationKey();lastLocation=locationKey();
     $('explorer').classList.toggle('selected',selected);
     $('summary').innerHTML=selected?profile(d):overview(d);
+    if(embedded){
+      const desc=viewDesc();
+      $('embed-title').textContent=scopeName()+', '+fmt(d.total)+' '+metric();
+      $('embed-caption').textContent=[selected?areaName():null,desc.when,desc.modeTxt,...desc.extras,'TxDOT CRIS'].filter(Boolean).join(', ');
+      $('embed-reset').hidden=!selected;
+    }
     StreetSection.display(props);
     intersectionHistory();
     $('breakdown').hidden=!selected;
@@ -587,6 +594,10 @@ const Dashboard = (() => {
     setupChoice('roads',setRoads);
     setupFilterRail();
     $('display').onchange=e=>document.querySelector('input[name=view][value="'+e.target.value+'"]').click();
+    if(embedded){
+      map.scrollWheelZoom.disable();
+      $('embed-reset').onclick=()=>location.replace(originView);
+    }
     $('recenter').onclick=()=>{clearPosition();fit();syncURL();};
     document.querySelector('.skip-content').onclick=e=>{
       e.preventDefault();
@@ -682,6 +693,7 @@ const Dashboard = (() => {
   }
   function failed(){
     readyForInput=false;
+    if(embedded)$('embed-caption').textContent='Crash data unavailable.';
     $('citation-loading').textContent='Edition information unavailable. Reload to retry.';
     $('summary').removeAttribute('aria-busy');
     $('fields').inert=true;
