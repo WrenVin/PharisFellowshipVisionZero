@@ -43,6 +43,11 @@ async function main(){
     async function sizes(view){
       for(const width of [320,390,768,820,1024,1366]){
         await page.setViewportSize({width,height:850});
+        // WebKit can deliver the viewport dimensions before recalculating media queries.
+        await page.evaluate(async()=>{
+          await document.fonts.ready;
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        });
         const bad=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.topline,#fields,#ranking-board,#rank-table,.section-heading')]
           .filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+2).map(el=>[el.id||el.className||el.tagName,el.clientWidth,el.scrollWidth]));
         if(bad.length)errors.push([view,width,bad]);
@@ -94,7 +99,7 @@ async function main(){
       await page.goto(app);
       await page.waitForSelector('#reload-link');
       assert(await page.locator('#export-btn').isDisabled());
-      console.log('Layout and script errors',errors);
+      console.log('Layout and script errors',JSON.stringify(errors));
       assert.deepEqual(errors,[]);assert.deepEqual(issues,[]);
       return;
     }
@@ -379,7 +384,7 @@ async function main(){
     await page.goto(app+'?y=2025');
     await page.waitForSelector('#reload-link');
     assert(await page.locator('#export-btn').isDisabled());
-    console.log('Layout and script errors',errors);
+    console.log('Layout and script errors',JSON.stringify(errors));
     assert.deepEqual(errors,[]);assert.deepEqual(issues,[]);
   }finally{await browser.close();}
 }
