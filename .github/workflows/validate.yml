@@ -32,3 +32,20 @@ jobs:
           node-version: "22"
       - name: Test dashboard calculations, reports, links and downloads
         run: node tests/dashboard.test.cjs
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser audit dependencies
+        run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
+      - name: Check layouts, shared links, accessibility, performance and downloads
+        run: node tests/browser.cjs

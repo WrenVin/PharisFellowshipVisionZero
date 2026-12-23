@@ -1,0 +1,88 @@
+// Browser checks use the files under test. No live analytics, tiles or external data.
+'use strict';
+const {chromium}=require('playwright-core');
+const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+const docs=path.resolve(__dirname,'../docs');
+const app='https://dashboard.test/vision-zero.html';
+async function main(){
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+    const errors=[],issues=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    let unavailable=false;
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      const name=path.basename(url.pathname);
+      if(url.host==='unpkg.com'&&['leaflet.css','leaflet.js'].includes(name))
+        return route.fulfill({path:require.resolve('leaflet/dist/'+name)});
+      if(url.host!=='dashboard.test')return route.abort();
+      if(unavailable&&name==='intersections.packed.json')return route.fulfill({status:503,body:''});
+      const file=path.join(docs,name);
+      return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''});
+    });
+    async function load(query){
+      await page.goto(app+query);
+      await page.waitForSelector('#export-btn:enabled',{state:'attached',timeout:60000});
+      await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+      const elapsed=await page.evaluate(()=>Math.round(performance.now()));
+      console.log('Local dashboard ready in',elapsed,'ms',query);
+      assert(elapsed<30000,'Excessive dashboard load time');
+    }
+    async function audit(view){
+      const failures=await page.evaluate(async()=>{
+        const a=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},resultTypes:['violations']});
+        return a.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].target,v.nodes[0].failureSummary]);
+      });
+      console.log(view,'WCAG violations',JSON.stringify(failures));
+      issues.push(...failures.filter(x=>['critical','serious'].includes(x[1])));
+    }
+    async function sizes(view){
+      for(const width of [320,390,768,820,1024,1366]){
+        await page.setViewportSize({width,height:850});
+        const bad=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.topline,#fields,#ranking-board,#rank-table,.section-heading')]
+          .filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+2).map(el=>[el.id||el.className||el.tagName,el.clientWidth,el.scrollWidth]));
+        if(bad.length)errors.push([view,width,bad]);
+      }
+    }
+    await load('?street=Westheimer%20Road&view=corridor&map=29.74,-95.46,13');
+    assert.match(await page.locator('#summary').innerText(),/Westheimer Road/);
+    await sizes('profile');await audit('profile');
+    await page.locator('#reset-views').click();
+    await sizes('overview');await audit('overview');
+    await page.locator('#export-btn').click();await audit('downloads');
+    await page.keyboard.press('Escape');
+    await page.locator('#refine').click();await audit('filters');
+    await page.keyboard.press('Escape');
+    await load('?mode=ped&y=2025&lt=1&period=month#trends');
+    await page.waitForSelector('[data-period=month][aria-pressed=true]');
+    await sizes('trends');await audit('trends');
+    const total=Number((await page.locator('#trend-stats b').first().innerText()).replaceAll(',',''));
+    await page.locator('#export-btn').click();
+    for(const format of ['csv','geojson']){
+      const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-format='+format+']').click()]);
+      const file=fs.readFileSync(await download.path(),'utf8');
+      if(format==='geojson'){
+        const rows=JSON.parse(file).features;
+        assert.equal(rows.reduce((n,r)=>n+r.properties.total,0),total);
+        assert(rows.some(r=>r.geometry?.coordinates?.length));
+      }else assert(file.includes('segment_id,location,type,measure,total,crashes'));
+    }
+    await page.keyboard.press('Escape');
+    await page.locator('#hour-grid .tile').first().focus();await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#hour-grid .tile').nth(1).evaluate(el=>el===document.activeElement),true);
+    await load('?fwy=1&list=freeways&sort=f&page=2#rankings');
+    await page.waitForSelector('#rank-table tr[data-entry]');
+    assert.match(await page.locator('#rank-range').innerText(),/^11 to 20/);
+    await page.locator('#rank-next').click();assert.match(page.url(),/page=3/);
+    await sizes('rankings');await audit('rankings');
+    await page.locator('.method-link').click();await audit('methods');
+    unavailable=true;
+    await page.goto(app+'?y=2025');
+    await page.waitForSelector('#reload-link');
+    assert(await page.locator('#export-btn').isDisabled());
+    console.log('Layout and script errors',errors);
+    assert.deepEqual(errors,[]);assert.deepEqual(issues,[]);
+  }finally{await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});
