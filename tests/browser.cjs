@@ -26,6 +26,7 @@ async function main(){
     const errors=[],issues=[];
     page.on('pageerror',error=>errors.push(error.message));
     let unavailable=false;
+    const optional={'hin.geojson':0,'blockgroups.json':0};
     await page.route('**/*',route=>{
       const url=new URL(route.request().url());
       const name=path.basename(url.pathname);
@@ -34,6 +35,7 @@ async function main(){
       if(url.origin!==new URL(app).origin)return route.abort();
       if(name==='dashboard-worker.js')return route.continue();
       if(unavailable&&name==='intersections.packed.json')return route.fulfill({status:503,body:''});
+      if(Object.hasOwn(optional,name))optional[name]++;
       const file=path.join(docs,name);
       return fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404,body:''});
     });
@@ -147,7 +149,18 @@ async function main(){
     assert.match(await page.locator('#section-status').innerText(),/different crossings/);
     await page.locator('#reset-views').click();
     assert(!new URL(page.url()).searchParams.has('map'));
+    assert.deepEqual(optional,{'hin.geojson':0,'blockgroups.json':0});
+    console.log('Deferred uncompressed bytes',Object.keys(optional).reduce((n,f)=>n+fs.statSync(path.join(docs,f)).size,0));
+    // A missing optional overlay must leave the base data usable and retryable.
+    await page.route('**/hin.geojson',r=>r.fulfill({status:404,body:''}),{times:1});
+    await page.locator('#hin-shortcut').click();
+    await page.waitForSelector('#network-status:text("Network unavailable")');
+    assert(!await page.locator('#hin-shortcut').isChecked());
+    assert(!new URL(page.url()).searchParams.has('hin'));
+    assert(await page.locator('#export-btn').isEnabled());
     await page.locator('#hin-shortcut').check();
+    await page.waitForFunction(()=>document.querySelector('#network-status').textContent===''&&document.querySelector('#hin').checked);
+    assert.equal(optional['hin.geojson'],1);
     assert.equal(new URL(page.url()).searchParams.get('hin'),'1');
     await page.locator('#hin-shortcut').uncheck();
     await page.waitForFunction(()=>document.getElementById('timing-action').textContent.endsWith(' ms'));
@@ -166,6 +179,8 @@ async function main(){
     await page.keyboard.press('Escape');
     await load('?mode=ped&y=2025&lt=1&period=month#trends');
     await page.waitForSelector('[data-period=month][aria-pressed=true]');
+    await page.waitForFunction(()=>document.querySelector('#eqbars').childElementCount>0);
+    assert.equal(optional['blockgroups.json'],1);
     await sizes('trends');await audit('trends');
     await page.setViewportSize({width:390,height:844});
     await audit('phone trends');

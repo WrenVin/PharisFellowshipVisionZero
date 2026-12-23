@@ -252,14 +252,14 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash28">
+<link rel="stylesheet" href="dashboard.css?v=dash31">
 </head>
 <body data-page="map">
 <script>
 if(new URLSearchParams(location.search).get('lang')==='es'){
   document.documentElement.lang='es';
   const catalog=document.createElement('script');
-  catalog.src='dashboard-es.js?v=dash28';
+  catalog.src='dashboard-es.js?v=dash31';
   catalog.onerror=()=>{document.documentElement.lang='en';};
   document.head.append(catalog);
 }
@@ -286,6 +286,7 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
     </div>
   </div>
 </header>
+<div id="network-status" role="status"></div>
 <div id="share-notice" role="status" aria-live="polite"></div>
 <main class="wrap">
   <div id="toolbar">
@@ -1008,17 +1009,17 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
 <script src="dashboard-ui.js?v=dash26"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
-<script src="dashboard-figures.js?v=dash18"></script>
+<script src="dashboard-figures.js?v=dash31"></script>
 <script src="dashboard-report.js?v=dash20"></script>
 <script src="dashboard-state.js?v=dash29"></script>
 <script src="dashboard-calculations.js?v=dash29"></script>
 <script src="dashboard-map.js?v=dash29"></script>
-<script src="dashboard-data.js?v=dash30"></script>
+<script src="dashboard-data.js?v=dash31"></script>
 <script src="dashboard-location.js?v=dash29"></script>
 <script src="dashboard-navigation.js?v=dash29"></script>
 <script src="dashboard-presentation.js?v=dash29"></script>
-<script src="dashboard-panels.js?v=dash29"></script>
-<script src="dashboard-print.js?v=dash29"></script>
+<script src="dashboard-panels.js?v=dash31"></script>
+<script src="dashboard-print.js?v=dash31"></script>
 <script src="dashboard-start.js?v=dash29"></script>
 <!-- visit counter: GoatCounter (no cookies, no personal data; does not count localhost) -->
 <script data-goatcounter="https://wrenvin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

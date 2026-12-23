@@ -140,7 +140,8 @@ function reportData(cfg){
     cost:fmtMoney(d.cost.comp),snapshot:null};
 }
 async function generateReport(cfg){
-  if(cfg.sections.eq&&!selIds.size)await populationReady;
+  if(cfg.sections.eq&&!selIds.size)await (populationReady??=population());
+  if(cfg.sections.map&&map.hasLayer(hinLayer))await ensureNetwork();
   const data=reportData(cfg);
   if(cfg.sections.map){
     const panel=document.getElementById('mapwrap'),style=panel.getAttribute('style')||'';

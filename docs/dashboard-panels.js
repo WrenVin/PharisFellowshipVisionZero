@@ -159,7 +159,9 @@ function drawEquity(){
   if(!el.childElementCount) el._hbKey=null;
   const who=sev==='all'?'Crashes':'People killed or seriously injured';
   document.getElementById('eq-sub').textContent=who+' per 100,000 residents per year.';
+  if(selIds.size){ el.innerHTML=''; note.textContent='Rates require an area population. Clear the selected location to see area rates.'; return; }
   if(!BG){
+    populationReady??=population();
     el.replaceChildren();
     note.textContent=populationFailed?'Population data unavailable. ':'Loading population data…';
     if(populationFailed){
@@ -168,7 +170,6 @@ function drawEquity(){
     }
     return;
   }
-  if(selIds.size){ el.innerHTML=''; note.textContent='Rates require an area population. Clear the selected location to see area rates.'; return; }
   const pop=[0,0,0,0]; let popAll=0;
   for(const b of BG){ if(!inDist(b[4])||!snOk(b[5])||(poly&&!poly.test(b[1],b[0]))) continue; popAll+=b[2]; if(b[3]!=null) pop[b[3]]+=b[2]; }
   const cnt=[0,0,0,0]; let cAll=0;

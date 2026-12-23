@@ -57,7 +57,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 28. Measure real-world loading and interaction performance with a privacy review before new telemetry.
 - [x] 29. Separate calculation, data, navigation and presentation code into maintainable modules.
 - [x] 30. Move expensive calculations into a Web Worker and measure responsiveness.
-- [ ] 31. Reduce the initial download and load geographic layers progressively.
+- [x] 31. Reduce the initial download and load geographic layers progressively.
 
 ## Already delivered before this checklist
 

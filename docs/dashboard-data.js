@@ -205,9 +205,39 @@ async function population(){
   }catch{populationFailed=true;}
   if(document.body.dataset.page==='trends'&&!restoring)drawEquity();
 }
+// Overlay geometry is separate from the HIN flags used for citywide totals.
+let hinReady=null;
+function ensureNetwork(){
+  if(!hinReady){
+    const status=document.getElementById('network-status');
+    status.textContent='Loading the High Injury Network…';
+    hinReady=loadRecordFile('hin.geojson').then(hin=>{
+      if(!hin.features?.length)throw Error('Missing network geometry');
+      tagHIN(hin.features);
+      hinCasing=L.geoJSON(hin,{interactive:false,style:_hinCasingStyle});
+      hinCore=L.geoJSON(hin,{interactive:false,style:_hinCoreStyle});
+      hinLayer.addLayer(hinCasing);
+      hinLayer.addLayer(hinCore);
+      status.textContent='';
+    }).catch(error=>{
+      hinReady=null;
+      hinLayer.clearLayers();
+      if(map.hasLayer(hinLayer)){
+        map.removeLayer(hinLayer);
+        document.getElementById('hin').checked=false;
+        const shortcut=document.getElementById('hin-shortcut');
+        if(shortcut)shortcut.checked=false;
+        status.textContent='Network unavailable. Switch it on again to retry.';
+        drawLegend();updateResetBtn();syncWhoWhenUI();syncURL();
+      }else status.textContent='';
+      throw error;
+    });
+  }
+  return hinReady;
+}
 function loadDashboard(){
 let completed=0;
-const requiredFiles=['vz_summary.json','boundary.geojson','segments.packed.json','hin.geojson',
+const requiredFiles=['vz_summary.json','boundary.geojson','segments.packed.json',
   'crashes.packed.json','intersections.packed.json','districts.geojson','superneighborhoods.geojson'];
 return Promise.all(requiredFiles.map(async file=>{
   const raw=await loadRecordFile(file);
@@ -215,7 +245,7 @@ return Promise.all(requiredFiles.map(async file=>{
   if(file==='crashes.packed.json')return raw;
   if(file.endsWith('.packed.json'))return unpackSegments(raw);
   return raw;
-})).then(async ([summary,bnd,seg,hin,points,ixs,dists,sns])=>{
+})).then(async ([summary,bnd,seg,points,ixs,dists,sns])=>{
   progress('Preparing streets and intersections…');
   await new Promise(resolve=>setTimeout(resolve,24));
   vz=summary;
@@ -229,17 +259,8 @@ return Promise.all(requiredFiles.map(async file=>{
   L.geoJSON(bnd,{interactive:false,style:{color:'#758e99',weight:1.3,fill:false,opacity:.8}}).addTo(map);
   // Delay optional overlay work until it is first used.
   hinLayer=L.layerGroup();
-  hinLayer.once('add',()=>{
-    // tag each HIN segment with the area its midpoint falls in, so the overlay can be
-    // clipped to the selected district / super neighborhood (the geojson carries no tags)
-    tagHIN(hin.features);
-    // white casing under a crisp purple core so the HIN reads clearly over the shaded streets;
-    // per-feature styles hide segments outside the active area (clipped via refreshHinClip)
-    hinCasing=L.geoJSON(hin,{interactive:false,style:_hinCasingStyle});
-    hinCore  =L.geoJSON(hin,{interactive:false,style:_hinCoreStyle});
-    hinLayer.addLayer(hinCasing);
-    hinLayer.addLayer(hinCore);
-  });
+  hinLayer.on('add',()=>{ensureNetwork().then(refreshHinClip).catch(()=>{});});
+  hinLayer.on('remove',()=>{document.getElementById('network-status').textContent='';});
   progress('Building the interactive map…');
   await new Promise(resolve=>setTimeout(resolve,24));
   // Keep the original geometry for reports and lookups without mounting
@@ -255,7 +276,6 @@ return Promise.all(requiredFiles.map(async file=>{
   setupWhenUI();
   TrendCharts.setupPeriods();
   { const sp=fullSpan(); if(sp) document.querySelectorAll('.data-span').forEach(e=>e.textContent=sp); }   // date range from the data, never typed
-  populationReady=population();
   map.invalidateSize();
   if(window.ResizeObserver) new ResizeObserver(()=>requestAnimationFrame(()=>map.invalidateSize())).observe(document.getElementById('mapwrap'));   // the map stretches with the sidebar
   progress('Applying your filters…');

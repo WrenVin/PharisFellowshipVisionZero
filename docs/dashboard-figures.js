@@ -72,6 +72,7 @@ const Figures=(()=>{
     }finally{URL.revokeObjectURL(url);}
   }
   async function mapImage(){
+    if(map.hasLayer(hinLayer))await ensureNetwork();
     const panel=$('map'),style=panel.getAttribute('style')||'',center=map.getCenter(),zoom=map.getZoom();
     const bounds=map.getBounds(),width=2048,height=1200;
     const data=reportData({sourceURL:location.href,sections:{}});

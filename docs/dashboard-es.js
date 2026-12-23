@@ -4,6 +4,8 @@
   'use strict';
   if(document.documentElement.lang!=='es')return;
   const terms={
+  "Loading the High Injury Network…": "Cargando la red de alta incidencia de lesiones graves…",
+  "Network unavailable. Switch it on again to retry.": "Red no disponible. Activa la capa de nuevo para reintentar.",
   "Performance on this device": "Rendimiento en este dispositivo",
   "These timings stay in this tab and reset on reload. No search terms or locations are recorded by this tool.": "Las mediciones se conservan en esta pestaña hasta volver a cargarla. Esta herramienta no guarda búsquedas ni ubicaciones.",
   "Time until the dashboard was ready": "Tiempo de carga del panel",
