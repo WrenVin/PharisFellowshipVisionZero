@@ -5,7 +5,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 require('./publish.test.cjs');
 const docs=path.join(__dirname,'../docs');
 const read=name=>fs.readFileSync(path.join(docs,name),'utf8');
-const html=read('vision-zero.html'),ui=read('dashboard-ui.js');
+const shell=read('vision-zero.html'),ui=read('dashboard-ui.js');
+// Assemble production sources in their actual script order for the fixture harness.
+const modules=[...shell.matchAll(/<script src="(dashboard-[a-z-]+\.js)\?v=[^"]+"><\/script>/g)].map(m=>m[1]);
+assert.equal(new Set(modules).size,modules.length);
+const html=[shell,...modules.slice(modules.indexOf('dashboard-state.js')).map(read)].join('\n');
 function part(start,end,text=html){
   const i=text.indexOf(start),j=text.indexOf(end,i+start.length);
   assert(i>=0&&j>i,'Missing source section '+start);

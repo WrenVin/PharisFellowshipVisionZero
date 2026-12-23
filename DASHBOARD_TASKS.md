@@ -55,7 +55,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 26. Extend browser tests to Firefox and WebKit and document physical phone and tablet testing separately.
 - [x] 27. Add repeatable visual regression checks across supported sizes.
 - [x] 28. Measure real-world loading and interaction performance with a privacy review before new telemetry.
-- [ ] 29. Separate calculation, data, navigation and presentation code into maintainable modules.
+- [x] 29. Separate calculation, data, navigation and presentation code into maintainable modules.
 - [ ] 30. Move expensive calculations into a Web Worker and measure responsiveness.
 - [ ] 31. Reduce the initial download and load geographic layers progressively.
 
