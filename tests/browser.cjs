@@ -210,6 +210,13 @@ async function main(){
     await page.locator('#return-view').click();
     assert.equal(new URL(page.url()).searchParams.get('mode'),'ped');
     assert.equal(new URL(page.url()).hash,'');
+    await page.locator('#export-btn').click();
+    const [fact]=await Promise.all([page.waitForEvent('download'),page.locator('#area-sheet').click()]);
+    const contents=fs.readFileSync(await fact.path()).toString('latin1');
+    assert(contents.includes('Houston City Council District C'));
+    assert(contents.includes('council-district=C'));
+    assert(contents.includes('1 of 1'));
+    await page.keyboard.press('Escape');
     await load('?list=intersections#rankings');
     await page.waitForSelector('#rank-table .rank-name');
     const count=await page.locator('#rank-table .c-t b').first().innerText();

@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash19">
+<link rel="stylesheet" href="dashboard.css?v=dash20">
 </head>
 <body data-page="map">
 <script>if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embedded');</script>
@@ -843,6 +843,7 @@
   <p>One record per block, intersection or freeway section. Shared crossings count once. Unassigned records have no geometry. Sum the <b>total</b> column to match the dashboard.</p>
   <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
   <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features (WGS 84)</span></button>
+  <button id="area-sheet" hidden><i data-icon="download"></i><span id="sheet-label"></span> PDF</button>
   <button id="map-image"><i data-icon="download"></i>Map image <span>PNG with legend and scale</span></button>
   <details id="embed-options">
     <summary>Embed this map</summary>
@@ -978,14 +979,14 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
-<script src="dashboard-downloads.js?v=dash19"></script>
+<script src="dashboard-downloads.js?v=dash20"></script>
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
 <script src="dashboard-ui.js?v=dash19"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-figures.js?v=dash18"></script>
-<script src="dashboard-report.js?v=dash15"></script>
+<script src="dashboard-report.js?v=dash20"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
 // warm sequential ramp (low -> high). The low end is a clear orange, not a pale

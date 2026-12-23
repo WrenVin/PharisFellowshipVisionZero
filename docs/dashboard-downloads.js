@@ -60,6 +60,8 @@ const Downloads=(()=>{
     $('export-btn').onclick=()=>{
       if(document.body.dataset.page==='rankings')flushPanels('rankings');
       const {total}=Dashboard.measurement();
+      $('area-sheet').hidden=!!selIds.size||district==null;
+      $('sheet-label').textContent='District '+district+' fact sheet';
       const target=new URL(location.href);target.hash='';target.searchParams.set('embed','1');
       const frame=document.createElement('iframe');
       frame.title='Houston Traffic Crash Dashboard, '+scopeName();
@@ -73,6 +75,19 @@ const Downloads=(()=>{
       status.textContent=total?'':'No matches. Adjust your filters to download data.';
       buttons.forEach(b=>b.disabled=!total);
       dialog.showModal();
+    };
+    $('area-sheet').onclick=()=>{
+      const button=$('area-sheet');
+      button.disabled=true;
+      try{
+        const data=reportData({sourceURL:location.href,sections:{trend:true,summary:true,worst:true,ix:true}});
+        data.sheet='Council district fact sheet';
+        data.place='Houston City Council District '+district;
+        const pdf=CrashReport.compose(data).pdf();
+        Figures.download(new Blob([pdf],{type:'application/pdf'}),'houston-district-'+district+'-'+vz.generated+'.pdf');
+        status.textContent='District fact sheet prepared.';
+      }catch(error){console.error(error);status.textContent='The fact sheet could not be prepared. Try again.';}
+      finally{button.disabled=false;}
     };
     $('embed-copy').onclick=async()=>{
       try{await navigator.clipboard.writeText($('embed-code').value);status.textContent='Embed code copied.';}

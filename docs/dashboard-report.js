@@ -105,6 +105,40 @@ const CrashReport=(()=>{
       }
       if(d.yearNote)text(L,bottom-1,d.yearNote,8.3,false,muted);
     }
+    if(d.sheet){
+      start(d.sheet);
+      text(L,97,d.place,24,true,ink,'left',wide);
+      const y=para(L,117,d.filters,10,13,wide,muted)+8;
+      rect(L,y,wide,63,tint);rect(L,y,4,63,teal);
+      const step=wide/3;
+      d.stats.slice(0,3).forEach(([number,label],i)=>{
+        const x=L+step*i;
+        if(i)rect(x,y+11,.8,41,line);
+        text(x+14,y+29,number,21,true,i?ink:blue,'left',step-24);
+        text(x+14,y+46,label,9.5,false,muted,'left',step-24);
+      });
+      const bottom=y+251;
+      periodChart(y+88,bottom);
+      rule(bottom+14);
+      const rows=d.lists.map(([,entries])=>entries.slice(0,5));
+      for(const [i,heading] of ['Streets','Intersections'].entries()){
+        const x=L+i*282,w=262;
+        text(x,bottom+39,heading,13,true);
+        text(x+w,bottom+39,'Total',9,true,muted,'right');
+        const list=rows[i]||[],max=list[0]?.t||1;
+        if(!list.length)text(x,bottom+64,'No matching records.',9,false,muted);
+        list.forEach((entry,j)=>{
+          const top=bottom+61+j*27;
+          text(x,top,entry.name,9.3,true,ink,'left',w-48);
+          text(x+w,top,fmt(entry.t),10,true,ink,'right');
+          rect(x,top+5,w,4,tint);rect(x,top+5,w*entry.t/max,4,teal);
+        });
+      }
+      rule(bottom+199);
+      text(L,bottom+219,'How to read the counts',12,true);
+      const next=para(L,bottom+237,d.insight,10,13,wide,ink,true);
+      para(L,next+7,'Rankings show up to five locations of each type. All approaches count at each intersection. Shared crossings count toward both streets, so street totals cannot be added. Counts do not adjust for traffic volume. Use the filtered dashboard link below to review the selection.',9.3,12,wide);
+    }else{
     start('Overview');
     const titleSize=length(d.title,23,true)>2*wide?17:23;
     let y=para(L,94,d.title,titleSize,titleSize+2,wide,ink,true);
@@ -215,6 +249,7 @@ const CrashReport=(()=>{
       key(696);
       text(L,696,'Counts use the filters shown above.',8.4,false,muted);
       para(L,715,'Travel mode and lighting use the selected measure. Demographics describe people killed or seriously injured. Contributing factors are recorded by police. Income rates use Census population estimates and are annualized.',8.6,11,wide);
+    }
     }
     pages.forEach((page,i)=>{
       p=page;rule(747);

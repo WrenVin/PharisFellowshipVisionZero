@@ -931,9 +931,9 @@ body[data-page=rankings] .section-heading p {font-size:.925rem}
   #downloads h2 {margin:8px 0 14px}
   #download-scope {font-weight:600;color:var(--navy);overflow-wrap:anywhere}
   #downloads p {font-size:.925rem;line-height:1.5;margin-bottom:14px}
-  #downloads :is([data-format],#map-image) {display:flex;width:100%;gap:9px;align-items:center;flex-wrap:wrap;min-height:52px;border:1px solid #aac3cf;background:#f6fafc;color:var(--act-dk);border-radius:6px;font-weight:650;margin-top:10px;padding:12px}
-  #downloads :is([data-format],#map-image):hover {background:#e6f4f9}
-  #downloads :is([data-format],#map-image) span {margin-left:auto;color:var(--muted);font-size:.82rem;font-weight:500}
+  #downloads :is([data-format],#map-image,#area-sheet) {display:flex;width:100%;gap:9px;align-items:center;flex-wrap:wrap;min-height:52px;border:1px solid #aac3cf;background:#f6fafc;color:var(--act-dk);border-radius:6px;font-weight:650;margin-top:10px;padding:12px}
+  #downloads :is([data-format],#map-image,#area-sheet):hover {background:#e6f4f9}
+  #downloads :is([data-format],#map-image,#area-sheet) span {margin-left:auto;color:var(--muted);font-size:.82rem;font-weight:500}
   #downloads small {color:var(--muted)}
   #download-status {min-height:1.5em;margin-top:12px;color:var(--act-dk)}
   #eqnote button {color:var(--act);text-decoration:underline;min-height:36px}
@@ -1149,3 +1149,5 @@ body.embedded[data-page=map] {display:flex;flex-direction:column;min-height:100d
 .embedded[data-page=map] :is(.wrap,#explorer,#geography) {display:flex;flex-direction:column;flex:1 0 auto;width:100%}
 .embedded[data-page=map] #explorer #mapwrap {height:auto;min-height:300px;flex:1 1 300px}
 .embedded[data-page=map] #explorer .keybar {padding:9px 14px}
+
+#downloads #area-sheet #sheet-label {margin:0 auto 0 0;color:inherit;font-size:1rem;font-weight:650;overflow-wrap:anywhere}
