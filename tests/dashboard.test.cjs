@@ -83,6 +83,11 @@ async function exercise(assert,read,real,query){
   const polygon=StudyArea.feature('29.7,-95.5;29.8,-95.5;29.8,-95.4');
   assert.deepEqual(polygon.geometry.coordinates[0],[[-95.5,29.7],[-95.5,29.8],[-95.4,29.8],[-95.5,29.7]]);
   assert.equal(monthsInView(),129);
+  const opening=2025*12+8;
+  assert.deepEqual(projectPeriods(opening,12),[opening-12,opening-1,opening+1,opening+12]);
+  assert.equal(projectPeriods(opening+1,12),null);
+  assert.equal(projectPeriods(2016*12,12),null);
+  assert.equal(projectPeriods(opening,0),null);
   toggleMatchedMonths();
   assert.deepEqual([...selM],[1,2,3,4,5,6,7,8,9]);
   assert(sameMonths());assert.equal(monthsInView(),99);

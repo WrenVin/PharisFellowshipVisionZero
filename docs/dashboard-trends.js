@@ -166,7 +166,7 @@ const TrendCharts=(()=>{
 
   }
   const periodBox=$('period-compare');
-  const periodFields=Array.from(periodBox.querySelectorAll('select'));
+  const periodFields=Array.from(periodBox.querySelectorAll('#manual-dates select'));
   const periodValues=()=>periodFields.map(el=>Number(el.value));
   const monthCode=m=>Math.floor(m/12)+'-'+String(m%12+1).padStart(2,'0');
   function setupPeriods(){
@@ -182,13 +182,33 @@ const TrendCharts=(()=>{
       el.value=String(Math.max(start,defaults[i]));
       el.onchange=()=>{drawPeriods();syncURL();};
     }
-    periodBox.open=valid;
+    const project=new URLSearchParams(location.search).get('project')?.split(',');
+    const restoringProject=project?.length===2&&codes.has(project[0])&&[12,24,36].includes(Number(project[1]));
+    $('project-open').innerHTML=options;
+    $('project-open').value=String(restoringProject?codes.get(project[0]):Math.max(start,end-12));
+    $('project-length').value=restoringProject?project[1]:'12';
+    $('project-mode').checked=!!restoringProject;
+    for(const key of ['project-mode','project-open','project-length'])$(key).onchange=()=>{drawPeriods();syncURL();};
+    periodBox.open=!!(valid||restoringProject);
     periodBox.ontoggle=()=>{drawPeriods();syncURL();};
   }
   function drawPeriods(){
     if(!periodBox.open)return;
-    const [a,b,c,d]=periodValues(),table=$('period-results'),feedback=$('period-feedback');
+    const table=$('period-results'),feedback=$('period-feedback');
     table.hidden=true;
+    const project=$('project-mode').checked;
+    $('project-dates').hidden=!project;$('manual-dates').hidden=project;
+    const ranges=project?projectPeriods(+$('project-open').value,+$('project-length').value):periodValues();
+    $('project-window').textContent='';
+    if(!ranges){
+      feedback.textContent='Both periods must fit within '+fullSpan()+'. Pick a different opening month or a shorter period.';
+      return;
+    }
+    const [a,b,c,d]=ranges;
+    if(project)$('project-window').textContent='Before covers '+ymStr(a,false)+' through '+ymStr(b,false)+'. After covers '+ymStr(c,false)+' through '+ymStr(d,false)+'. The opening month is excluded.';
+    const headers=table.tHead.rows[0].cells;
+    headers[1].textContent=project?'Before':'First';
+    headers[2].textContent=project?'After':'Second';
     if(a>b||c>d){
       feedback.textContent='The start month must come before or equal the end month in each period.';
       return;
@@ -219,7 +239,9 @@ const TrendCharts=(()=>{
   }
   function save(q){
     if(period==='month')q.push('period=month');
-    if(periodBox.open)q.push('compare='+periodValues().map(monthCode).join(','));
+    if(!periodBox.open)return;
+    if($('project-mode').checked)q.push('project='+monthCode(+$('project-open').value)+','+$('project-length').value);
+    else q.push('compare='+periodValues().map(monthCode).join(','));
   }
   return {save,setupPeriods,init,headline,time,travel,heat};
 })();

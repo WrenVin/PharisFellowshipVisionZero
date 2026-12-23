@@ -1115,3 +1115,7 @@ body[data-page=rankings] .comparison {display:none}
 #section-picker :is(select,button) {background:white;border:1px solid #94aeb9;border-radius:4px;color:var(--ink);min-height:42px;padding:7px 10px;font-size:1rem}
 #section-picker select {display:block;width:100%;margin-top:4px}
 #section-picker #section-use {background:var(--act);color:white;border-color:var(--act)}
+
+.project-option {display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--act);font-weight:650;min-height:42px;margin-bottom:12px}
+#project-mode {accent-color:var(--act);width:19px;height:19px;flex:none}
+#project-window {font-weight:600;color:var(--ink)}

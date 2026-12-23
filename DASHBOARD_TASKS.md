@@ -34,7 +34,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 13. Draw, edit and clear a custom study area with a keyboard alternative.
 - [x] 14. Select a street corridor between two intersections.
 - [x] 15. Carry study areas into shared links, reports and filtered exports.
-- [ ] 16. Compare conditions before and after a project, disclose exposure and causal limitations.
+- [x] 16. Compare conditions before and after a project, disclose exposure and causal limitations.
 
 ## 1.4  |  Publishing and access
 

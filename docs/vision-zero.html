@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash14">
+<link rel="stylesheet" href="dashboard.css?v=dash16">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -582,9 +582,20 @@
       <div id="mode-bars"></div>
     </div>
     <details id="period-compare" class="wide comparison">
-      <summary>Compare two periods</summary>
+      <summary>Compare two periods or evaluate a project</summary>
       <p>These dates replace the date range for this table only. All other filters apply, including the month of year. Share saves both periods.</p>
-      <div class="period-fields">
+      <label class="project-option"><input id="project-mode" type="checkbox" aria-controls="project-dates"> Compare before and after a project</label>
+      <div id="project-dates" hidden>
+        <div class="period-fields">
+          <label>Opening month<select id="project-open"></select></label>
+          <label>Time on each side<select id="project-length">
+            <option value="12">One year</option><option value="24">Two years</option><option value="36">Three years</option>
+          </select></label>
+        </div>
+        <p id="project-window"></p>
+        <p>These counts do not account for changes in traffic volume or the number of people walking and biking. Changes in reporting, other projects and unusually high counts before construction can also affect the difference. This comparison alone cannot establish what the project caused.</p>
+      </div>
+      <div id="manual-dates" class="period-fields">
         <fieldset><legend>First period</legend>
           <label>From<select id="first-from"></select></label>
           <label>Through<select id="first-to"></select></label>
@@ -945,7 +956,7 @@
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
 <script src="dashboard-ui.js?v=dash14"></script>
-<script src="dashboard-trends.js?v=dash10"></script>
+<script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-report.js?v=dash15"></script>
 <script>
@@ -2362,6 +2373,11 @@ function toggleMatchedMonths(){
   const clear=sameMonths();
   selM.clear();
   if(!clear)for(const m of matchingMonths())selM.add(m);
+}
+function projectPeriods(opening,length){
+  if(![12,24,36].includes(length)||!Number.isInteger(opening))return null;
+  if(opening-length<vz.years[0]*12||opening+length>lastDataMonth())return null;
+  return [opening-length,opening-1,opening+1,opening+length];
 }
 function periodTotals(windows,rows){
   const totals=windows.map(([from,to])=>{

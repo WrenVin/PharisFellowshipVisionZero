@@ -125,6 +125,17 @@ async function main(){
     await load(link.slice(app.length));
     await page.waitForSelector('#period-results');
     assert.equal(await comparison.locator('td').first().innerText(),value);
+    await page.locator('#project-mode').check();
+    assert.match(await page.locator('#project-window').innerText(),/September 2024 through August 2025/);
+    assert.deepEqual(await page.locator('#period-results tbody tr:first-child td').allTextContents(),['12','12','0']);
+    const projectURL=page.url();
+    assert.match(projectURL,/project=2025-09,12/);
+    await page.locator('#project-open').selectOption(String(2026*12+1));
+    assert(await page.locator('#period-results').isHidden());
+    await load(projectURL.slice(app.length));
+    await page.waitForSelector('#period-results');
+    assert(await page.locator('#project-mode').isChecked());
+    await sizes('project dates');
     await load('?fwy=1&list=freeways&sort=f&page=2#rankings');
     await page.waitForSelector('#rank-table tr[data-entry]');
     assert.match(await page.locator('#rank-range').innerText(),/^11 to 20/);
