@@ -35,11 +35,6 @@ jobs:
         run: node tests/dashboard.test.cjs
 
   browser:
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [browser, firefox, webkit]
-    name: ${{ matrix.engine }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -53,10 +48,30 @@ jobs:
           node-version: "22"
       - name: Install browser audit dependencies
         run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
-      - name: Install selected browser engine
-        if: matrix.engine != 'browser'
-        run: npx --no-install playwright-core install --with-deps ${{ matrix.engine }}
       - name: Check layouts, shared links, accessibility, performance and downloads
+        run: node tests/browser.cjs
+
+  cross-browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    name: ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.55.0-noble
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install audit dependencies for the prebuilt browser engines
+        run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
+      - name: Check cross-browser dashboard interactions
         run: node tests/browser.cjs ${{ matrix.engine }}
 
   geography:
