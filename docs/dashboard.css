@@ -1092,3 +1092,17 @@ body[data-page=rankings] .comparison {display:none}
 #crossing-data dd span {background:#147380;height:8px}
 @media(max-width:1100px){#crossing-data{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){#crossing-data{grid-template-columns:1fr;gap:14px}}
+
+#study-editor {margin:auto;width:min(690px,96vw);max-height:94dvh;border:none;border-radius:10px;color:var(--ink);background:white;padding:clamp(15px,3vw,26px);overscroll-behavior:contain}
+#study-editor::backdrop {background:#112f4080}
+#study-editor p {font-size:.92rem;line-height:1.45;color:var(--muted);margin:6px 0 12px}
+#study-editor label {font-weight:650}
+#study-map {height:clamp(180px,34dvh,390px);margin-bottom:14px;cursor:crosshair}
+#study-editor textarea {display:block;width:100%;font-size:1rem;padding:7px;border:1px solid #92a9b4;border-radius:4px}
+#study-editor>div:last-child {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#study-open,#study-editor button {background:white;color:var(--act);font-weight:650;border:1px solid #92a9b4;border-radius:4px;padding:8px 12px;min-height:42px}
+#study-open {margin-top:12px;width:100%}
+#study-editor #study-apply {background:var(--act);color:white}
+#study-editor #study-apply:disabled {opacity:.55}
+#study-undo {margin-right:auto}
+.study-handle {border-radius:50%;border:2px solid white;background:var(--act);text-align:center;font:700 14px/22px var(--sans);color:white;box-shadow:0 1px 5px #102e4566}

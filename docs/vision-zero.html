@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash12">
+<link rel="stylesheet" href="dashboard.css?v=dash13">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -344,6 +344,16 @@
       </div>
     </div>
   </div>
+  <dialog id="study-editor" aria-labelledby="study-heading">
+    <h2 id="study-heading">Draw a study area</h2>
+    <p>Click the map to add corners in order. Drag a corner to move it, or enter coordinates below. Only crashes within Houston are counted.</p>
+    <div id="study-map" aria-label="Study area map" role="region"></div>
+    <label for="corners">Latitude, longitude</label>
+    <p id="study-format">One pair per line, up to 32 corners. For example, 29.7604, -95.3698. Coordinates appear in the dashboard link.</p>
+    <textarea id="corners" rows="4" spellcheck="false" aria-describedby="study-format"></textarea>
+    <p id="study-message" role="status"></p>
+    <div><button id="study-undo">Undo last corner</button><button id="study-cancel">Cancel</button><button id="study-apply" disabled>Apply area</button></div>
+  </dialog>
   <dialog id="filters" aria-labelledby="filter-title">
     <div class="drawer-top"><h2 id="filter-title">More filters</h2><button aria-label="Close filters" data-done>×</button></div>
         <div class="ctrl">
@@ -362,6 +372,7 @@
           <option value="tract">Census tract</option>
         </select>
         <select id="areasel" aria-label="Area" class="area-sub" disabled><option value="">Choose an area type</option></select>
+        <button type="button" id="study-open" aria-haspopup="dialog">Draw study area</button>
         <div class="note" id="area-note" aria-live="polite"></div>
         <div class="tip">Narrow the dashboard to one council district, super neighborhood, management district, TIRZ, HPD patrol division, ZIP code, or Census tract. Only areas at least 95% inside the city limits are listed. School districts and county precincts cross the city line, so they are not included.</div>
         <select id="district" hidden aria-hidden="true" tabindex="-1"></select>
@@ -920,6 +931,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=clean1"></script>
+<script src="dashboard-area.js?v=dash13"></script>
 <script src="dashboard-ui.js?v=dash12"></script>
 <script src="dashboard-trends.js?v=dash10"></script>
 <script src="dashboard-rankings.js?v=dash11"></script>
@@ -1671,7 +1683,7 @@ function applyURL(){
   const vw=p.get('view'); if(['corridor','streets','points'].includes(vw)){ view=vw; setRadio('view',vw); }
   { const rd=p.get('roads'); wantFwy = rd==='freeways' || p.get('fwy')==='1';   // fwy=1: older links
     if(rd==='frontage') applyRoads('frontage'); }
-  { const ar=p.get('area'); if(ar && ar.includes(':')){ const i=ar.indexOf(':'), t=ar.slice(0,i); if(POLY_TYPES[t]) wantArea=[t, ar.slice(i+1)]; } }
+  { const ar=p.get('area'); if(ar && ar.includes(':')){ const i=ar.indexOf(':'), t=ar.slice(0,i); if(Object.hasOwn(POLY_TYPES,t)||t==='custom') wantArea=[t, ar.slice(i+1)]; } }
   const ow=p.get('owner'); if(['all','city','txdot'].includes(ow)){ owner=ow; setRadio('owner',ow); }
   // facet selections: "y/mo/hr/dw" are dot-separated lists; legacy "yr"/"dow" ranges (a-b) still parse
   const decSet=(str, lo, hi)=>{ const S=new Set(); if(!str) return S;
@@ -1902,7 +1914,8 @@ function polyFeatures(type){   // fetch + cache one polygon layer's features
 function selectPoly(type, id){
   const request=++areaRequest;
   const note=document.getElementById('area-note'); note.textContent='Loading boundaries…';
-  return polyFeatures(type).then(fs=>{
+  const features=type==='custom'?Promise.resolve([StudyArea.feature(id)].filter(Boolean)):polyFeatures(type);
+  return features.then(fs=>{
     if(request!==areaRequest)return;
     note.textContent='';
     const f=fs.find(x=>x.properties.id===id); if(!f) return;
@@ -1919,7 +1932,7 @@ function selectArea(type, id){
   if(!type || id==='' || id==null){ _clearPoly(); _clearSN(); selectDistrict(null); return Promise.resolve(); }
   if(type==='district'){ const s=document.getElementById('district'); if(s) s.value=id; selectDistrict(id); return Promise.resolve(); }
   if(type==='sn'){ const s=document.getElementById('snsel'); if(s) s.value=String(id); selectSN(+id); return Promise.resolve(); }
-  if(POLY_TYPES[type]) return selectPoly(type, id);
+  if(type==='custom'||POLY_TYPES[type]) return selectPoly(type, id);
   return Promise.resolve();
 }
 const activeAreaType=()=> district!==null ? 'district' : sn!==null ? 'sn' : poly ? poly.type : '';
@@ -1931,6 +1944,7 @@ function areaName(){
 }
 // options for one kind of area: [[value,label], ...]; polygon kinds may need a fetch first
 function areaOptions(type){
+  if(type==='custom')return Promise.resolve(poly?.type==='custom'?[[poly.id,poly.name]]:[]);
   if(type==='district') return Promise.resolve((distFeats||[]).map(f=>f.properties.DISTRICT).sort().map(d=>[d,'District '+d]));
   if(type==='sn') return Promise.resolve((snFeats||[]).map(f=>[+f.properties.POLYID, titleCase(f.properties.SNBNAME)])
       .sort((a,b)=>a[0]-b[0]).map(([id,nm])=>[String(id),'SN '+id+': '+nm]));
@@ -1953,6 +1967,14 @@ function fillAreaSelect(sel, type, value){   // fill an area <select> for `type`
 function syncAreaUI(){
   const ts=document.getElementById('areatype'), as=document.getElementById('areasel'); if(!ts||!as) return;
   const t=activeAreaType(), id=activeAreaId();
+  const custom=t==='custom';
+  document.getElementById('study-open').textContent=custom?'Edit study area':'Draw study area';
+  for(const select of [ts,document.getElementById('rc-areatype')]){
+    const old=select.querySelector('option[value="custom"]');
+    if(custom&&!old)select.add(new Option('Custom study area','custom'));
+    if(!custom&&old)old.remove();
+  }
+  if(custom&&as.value!==id)as.dataset.type='';
   if(t==='' && _areaPicking) return;   // mid-choice: a kind is picked, the specific area not yet
   if(ts.value!==t) ts.value=t;
   if(t===''){ if(as.dataset.type) fillAreaSelect(as,''); return; }
@@ -3030,6 +3052,7 @@ document.querySelector('.below').addEventListener('keydown',e=>{
 })();
 
 Dashboard.init();
+StudyArea.init();
 Downloads.init();
 </script>
 <!-- visit counter: GoatCounter (no cookies, no personal data; does not count localhost) -->

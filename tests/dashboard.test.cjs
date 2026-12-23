@@ -56,6 +56,7 @@ const production=[
  part('function reportData(', 'async function generateReport'),
  part('function parsePosition','let position=',ui),
  part('function selectedTally','function stat(',ui),
+ read('dashboard-area.js'),
  read('dashboard-downloads.js')
 ].join('\n');
 async function exercise(assert,read,real,query){
@@ -69,6 +70,11 @@ async function exercise(assert,read,real,query){
   assert.equal(completeMonth('2024-02-29'),'2024-02-29');
   assert.equal(completeMonth('2024-03-01'),'2024-02-29');
   assert.equal(completeMonth('2026-01-03'),'2025-12-31');
+  assert(StudyArea.parse('29.7,-95.5;29.8,-95.4;29.8,-95.5;29.7,-95.4').error);
+  assert(StudyArea.parse('29.7,-95.5;29.7,-95.5;29.8,-95.5').error);
+  assert.equal(StudyArea.feature('abc'),null);
+  const polygon=StudyArea.feature('29.7,-95.5;29.8,-95.5;29.8,-95.4');
+  assert.deepEqual(polygon.geometry.coordinates[0],[[-95.5,29.7],[-95.5,29.8],[-95.4,29.8],[-95.5,29.7]]);
   assert.equal(monthsInView(),129);
   toggleMatchedMonths();
   assert.deepEqual([...selM],[1,2,3,4,5,6,7,8,9]);

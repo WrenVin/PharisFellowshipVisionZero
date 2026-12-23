@@ -31,7 +31,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 
 ## 1.3  |  Study areas
 
-- [ ] 13. Draw, edit and clear a custom study area with a keyboard alternative.
+- [x] 13. Draw, edit and clear a custom study area with a keyboard alternative.
 - [ ] 14. Select a street corridor between two intersections.
 - [ ] 15. Carry study areas into shared links, reports and filtered exports.
 - [ ] 16. Compare conditions before and after a project, disclose exposure and causal limitations.
