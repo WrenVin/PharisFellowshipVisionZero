@@ -20,10 +20,10 @@ function expandColumns(packed){
   packed.expanded=true;
   return packed;
 }
-if(typeof self!=='undefined')self.onmessage=async({data})=>{
+if(typeof self!=='undefined')self.onmessage=({data})=>{
   try{
-    const result=expandColumns(JSON.parse(await data.text()));
+    const result=expandColumns(JSON.parse(new TextDecoder().decode(data)));
     const transfers=Object.values(result.cols).filter(ArrayBuffer.isView).map(c=>c.buffer);
     self.postMessage(result,transfers);
-  }catch{self.postMessage(null);}
+  }catch(error){self.postMessage({error:error.name});}
 };

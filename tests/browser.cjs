@@ -14,6 +14,7 @@ async function main(){
   let blockWorker=false;
   const local=http.createServer((req,res)=>{
     if(req.url.split('?')[0]!=='/dashboard-worker.js'||blockWorker){res.writeHead(404);res.end();return;}
+    console.log('Serving crash worker');
     res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
     res.end(fs.readFileSync(path.join(docs,'dashboard-worker.js')));
   });
@@ -21,6 +22,7 @@ async function main(){
     await new Promise((resolve,reject)=>local.once('error',reject).listen(0,'127.0.0.1',resolve));
     const app='http://127.0.0.1:'+local.address().port+'/vision-zero.html';
     const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+    page.on('console',message=>{if(message.text().startsWith('Crash worker fallback'))console.log(message.text());});
     const errors=[],issues=[];
     page.on('pageerror',error=>errors.push(error.message));
     let unavailable=false;

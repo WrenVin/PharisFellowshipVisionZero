@@ -34,16 +34,20 @@ async function decodeCrashFile(blob){
   let worker,timeout,expanded;
   try{
     if(typeof Worker==='function'){
+      const input=await blob.arrayBuffer();
       worker=new Worker('dashboard-worker.js?v=dash30');
       expanded=await new Promise(resolve=>{
         timeout=setTimeout(()=>resolve(null),20000);
-        worker.onmessage=e=>resolve(e.data);
-        worker.onerror=e=>{e.preventDefault();resolve(null);};
+        worker.onmessage=e=>{
+          if(e.data?.expanded)resolve(e.data);
+          else{console.warn('Crash worker fallback',e.data?.error);resolve(null);}
+        };
+        worker.onerror=e=>{e.preventDefault();console.warn('Crash worker fallback: script load',e.message);resolve(null);};
         worker.onmessageerror=()=>resolve(null);
-        worker.postMessage(blob);
+        worker.postMessage(input,[input]);
       });
     }
-  }catch{expanded=null;}
+  }catch(error){console.warn('Crash worker fallback',error.name);expanded=null;}
   finally{clearTimeout(timeout);worker?.terminate();}
   // The blob remains available when a content policy blocks workers.
   performance.mark(expanded?'crash-worker-ready':'crash-local-decode');
