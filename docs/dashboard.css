@@ -1167,3 +1167,5 @@ body.embedded[data-page=map] {display:flex;flex-direction:column;min-height:100d
   #language-link span {display:none}
   html[lang="es"] .sections a {padding-inline:5px;gap:4px}
 }
+
+.credits>div {flex-wrap:wrap;gap:6px 16px}

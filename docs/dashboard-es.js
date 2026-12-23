@@ -846,6 +846,8 @@
   }
   function start(){
     document.title=lookup(document.title);
+    const overview=document.getElementById('overview-link');
+    if(overview){overview.textContent='Resumen';overview.href='overview.html?lang=es';}
     const example=document.querySelector('a[href="vision-zero.html?street=Westheimer+Road"]');
     if(example)example.href+='&lang=es';
     visit(document.body);

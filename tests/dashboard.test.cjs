@@ -15,7 +15,7 @@ for(const file of fs.readdirSync(docs).filter(f=>/^(dashboard-.*|traffic-map)\.j
 const fields=read('dashboard-fields.csv').trim().split('\n').slice(1).map(line=>line.split(',')[0]);
 assert(html.includes('href="dashboard-fields.csv" download'));
 // Check the dashboard and report text, including labels assembled in script.
-for(const name of fs.readdirSync(docs).filter(f=>/^((vision-zero|index)\.html|dashboard\.css|dashboard-.*\.js|traffic-map\.js)$/.test(f))){
+for(const name of fs.readdirSync(docs).filter(f=>/^((vision-zero|index|overview)\.html|dashboard\.css|dashboard-.*\.js|traffic-map\.js)$/.test(f))){
   // The weekend filter uses a two-letter key in existing URLs.
   const copy=read(name).replace("['we','Weekends',","['','Weekends',");
   assert.doesNotMatch(copy,/\b(?:we|our|ours|ourselves)\b/i,name+' should use neutral language');
@@ -28,6 +28,17 @@ const query='?mode=ped&yr=2024-2025&dow=0-4&fwy=1&street=Westheimer%20Road';
 let redirected;
 new Function('location',part('<script>','</script>',read('index.html')).slice(8))({search:query,hash:'#trends',replace:url=>redirected=url});
 assert.equal(redirected,'vision-zero.html'+query+'#trends');
+const overview=read('overview.html'),annualData=JSON.parse(read('api/v1/annual.json'));
+const completeYears=annualData.rows.filter(r=>r.id<annualData.through.slice(0,4)||annualData.through.endsWith('12-31'));
+const mostRecent=completeYears.at(-1),previousYear=completeYears.at(-2);
+assert.equal(annualData.through,'2026-09-30','Refresh the coverage dates and comparison link on the bilingual overview');
+for(const row of completeYears){
+  assert(overview.includes('href="vision-zero.html?y='+row.id+'#trends" style="--value:'+(100*row.ksi/1500).toFixed(2)+'%"><span>'+row.id+'</span><b>'+row.ksi.toLocaleString('en-US')+'</b>'));
+}
+assert.equal((overview.match(/--value:/g)||[]).length,completeYears.length);
+assert(overview.includes(mostRecent.killed+' people died and '+mostRecent.seriously_injured+' were seriously injured'));
+assert(overview.includes((previousYear.ksi-mostRecent.ksi)+' fewer people'));
+assert(overview.includes((100*(1-mostRecent.ksi/previousYear.ksi)).toFixed(1)+'%'));
 const production=[
  part('const REDS=', '// --- transition polish'),
  part('const inDist=', 'function polyTester'),

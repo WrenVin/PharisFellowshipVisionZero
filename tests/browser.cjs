@@ -315,6 +315,15 @@ async function main(){
     assert(!restored.searchParams.has('lang'));
     for(const [key,expected] of Object.entries({'council-district':'C',mode:'ped',y:'2025',lt:'1'}))assert.equal(restored.searchParams.get(key),expected,key);
     assert.equal(restored.hash,'#methods');
+    for(const lang of ['en','es']){
+      await page.goto(new URL('overview.html'+(lang==='es'?'?lang=es':''),app).href);
+      await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('.bars a:visible').count(),10);
+      assert.equal(await page.locator('.bars a b').last().innerText(),'1,086');
+      await sizes('overview page '+lang);await audit('overview page '+lang);
+      assert.equal(await page.locator('.bars a').last().getAttribute('href').then(h=>new URL(h,app).searchParams.get('lang')),lang==='es'?'es':null);
+    }
     unavailable=true;
     await page.goto(app+'?y=2025');
     await page.waitForSelector('#reload-link');

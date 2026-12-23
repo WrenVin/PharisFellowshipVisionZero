@@ -252,14 +252,14 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash23">
+<link rel="stylesheet" href="dashboard.css?v=dash24">
 </head>
 <body data-page="map">
 <script>
 if(new URLSearchParams(location.search).get('lang')==='es'){
   document.documentElement.lang='es';
   const catalog=document.createElement('script');
-  catalog.src='dashboard-es.js?v=dash23';
+  catalog.src='dashboard-es.js?v=dash24';
   catalog.onerror=()=>{document.documentElement.lang='en';};
   document.head.append(catalog);
 }
@@ -870,7 +870,7 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
 <footer class="credits">
   <strong id="data-asof">TxDOT crash records (CRIS)</strong>
   <span>Independent analysis. Figures may differ from City of Houston counts.</span>
-  <div><a href="#methods" data-page="methods">Sources and methods</a><button id="feedback-link">Feedback</button></div>
+  <div><a id="overview-link" href="overview.html">Overview</a><a href="#methods" data-page="methods">Sources and methods</a><button id="feedback-link">Feedback</button></div>
 </footer>
 
 <dialog id="fbmodal" aria-label="Share feedback">

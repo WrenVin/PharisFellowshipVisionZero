@@ -1,5 +1,6 @@
 # Houston Traffic Crash Dashboard
 
+[Annual findings](https://wrenvin.github.io/PharisFellowshipVisionZero/overview.html)
 [Live dashboard](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html)
 [Data and methods](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html#methods)
 [Verification](tests/DASHBOARD.md)
@@ -45,7 +46,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 21. Generate neighborhood safety profiles.
 - [x] 22. Publish a documented, versioned public data API.
 - [x] 23. Add Spanish navigation, labels, explanations and accessible controls.
-- [ ] 24. Organize a public landing page for the dashboard, annual findings and data resources.
+- [x] 24. Organize a public landing page for the dashboard, annual findings and data resources.
 
 ## Engineering and verification
 
