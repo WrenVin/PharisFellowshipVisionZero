@@ -33,4 +33,15 @@ The Node suite exercises production functions, fixtures with known answers, the 
 
 The **browser** job in GitHub Actions uses Google Chrome. To repeat it locally with Chrome installed, run the dependency installation command from `.github/workflows/validate.yml` followed by `node tests/browser.cjs`. The test serves repository files through request interception and excludes public tiles, analytics and network variability. It checks mobile, tablet and desktop widths, keyboard behavior, filters, exported files, shared rankings, recovery from a missing required file and automated WCAG rules. It logs time to an enabled download control with a 30-second regression limit. This is a smoke test. It cannot establish field performance, WCAG conformance or behavior on physical touch devices.
 
-GitHub Pages publishes from the main branch independently of these jobs. Check the test branch before promoting a release.
+## Release checks
+
+GitHub Pages builds from the docs directory on main. Push a reviewed release candidate to `dashboard-verified`, retain its full commit SHA and wait for the validation workflow. Use the trusted copy of the release command on main with Node 22 and an authenticated GitHub CLI.
+
+```sh
+node scripts/publish-dashboard.cjs "$SHA"
+node scripts/publish-dashboard.cjs "$SHA" --publish
+```
+
+The first command only checks readiness. The second repeats those checks and fast-forwards main to the same SHA. A different branch head, missing checks, skipped or failed jobs, and divergent history block release. Inspect the Pages deployment for that SHA before announcing the update. Run `node tests/publish.test.cjs` for offline rejection and dry-run tests.
+
+Direct pushes to main can bypass this command. Repository-wide enforcement needs an active GitHub branch rule on main requiring the validate, geography and browser checks from GitHub Actions, including for administrators. Verify those checks run for each protected update before enabling that rule. No branch settings are changed by this command.

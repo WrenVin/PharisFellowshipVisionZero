@@ -2,6 +2,7 @@
 // Run with Node 20+ from any directory. CI also exercises the checked-in Houston edition.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+require('./publish.test.cjs');
 const docs=path.join(__dirname,'../docs');
 const read=name=>fs.readFileSync(path.join(docs,name),'utf8');
 const html=read('vision-zero.html'),ui=read('dashboard-ui.js');

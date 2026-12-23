@@ -50,7 +50,8 @@ Work proceeds in order within each release. Each checked item represents a separ
 
 ## Engineering and verification
 
-- [ ] 25. Require passing checks before production deployments.
+- [ ] 25. Require passing checks before all production deployments. Branch protection for direct pushes to main remains pending.
+  - [x] Validate each candidate on dashboard-verified and promote only the tested commit. See [release checks](tests/DASHBOARD.md#release-checks).
 - [ ] 26. Extend browser tests to Firefox and WebKit and document physical phone and tablet testing separately.
 - [ ] 27. Add repeatable visual regression checks across supported sizes.
 - [ ] 28. Measure real-world loading and interaction performance with a privacy review before new telemetry.
