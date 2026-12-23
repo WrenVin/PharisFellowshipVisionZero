@@ -97,6 +97,18 @@ async function main(){
     const bytes=fs.readFileSync(await pdf.path());
     assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
     assert(bytes.includes(Buffer.from('period=month#trends')));
+    for(const format of ['svg','png']){
+      const [figure]=await Promise.all([page.waitForEvent('download'),page.locator('[data-figure='+format+']').click()]);
+      const image=fs.readFileSync(await figure.path());
+      if(format==='svg'){
+        assert(image.includes(Buffer.from('Walking')));
+        assert(image.includes(Buffer.from('Source: TxDOT')));
+        assert(image.includes(Buffer.from('Monthly totals in 2025')));
+      }else{
+        assert.equal(image.toString('ascii',1,4),'PNG');
+        assert.equal(image.readUInt32BE(16),2400);
+      }
+    }
     await page.locator('#hour-grid .tile').first().focus();await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#hour-grid .tile').nth(1).evaluate(el=>el===document.activeElement),true);
     await page.locator('[data-period=year]').click();

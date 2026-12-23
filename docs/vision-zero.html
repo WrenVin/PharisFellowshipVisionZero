@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash16">
+<link rel="stylesheet" href="dashboard.css?v=dash17">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -648,6 +648,20 @@
       <div class="note" id="eqnote"></div>
       <div class="tip">People killed or seriously injured in crashes in neighborhoods (Census block groups) at each income level, per 100,000 people who live there, per year. Some people hurt do not live where the crash happened. Income is from the 2023 American Community Survey and covers the Harris County part of Houston.</div>
     </div>
+    <section id="figures" class="wide" aria-labelledby="fig-title">
+      <div><h2 id="fig-title">Download a chart</h2><p>Includes the selected records, filters and data source.</p></div>
+      <label>Chart
+        <select id="figure-type">
+          <option value="time">Totals over time</option><option>Travel mode</option>
+          <option>Contributing factors</option><option>Lighting</option><option>Age</option><option>Sex</option>
+        </select>
+      </label>
+      <div class="fig-actions">
+        <button data-figure="svg" aria-label="Download chart as SVG">SVG</button>
+        <button data-figure="png" aria-label="Download chart as PNG">PNG</button>
+      </div>
+      <p role="status" id="figure-feedback"></p>
+    </section>
   </section>
   <article id="method-page" hidden>
     <div class="method-copy">
@@ -958,6 +972,7 @@
 <script src="dashboard-ui.js?v=dash14"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
+<script src="dashboard-figures.js?v=dash17"></script>
 <script src="dashboard-report.js?v=dash15"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
@@ -3092,6 +3107,7 @@ document.querySelector('.below').addEventListener('keydown',e=>{
 
 Dashboard.init();
 StudyArea.init();
+Figures.init();
 StreetSection.init();
 Downloads.init();
 </script>

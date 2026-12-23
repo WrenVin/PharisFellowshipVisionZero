@@ -1119,3 +1119,15 @@ body[data-page=rankings] .comparison {display:none}
 .project-option {display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--act);font-weight:650;min-height:42px;margin-bottom:12px}
 #project-mode {accent-color:var(--act);width:19px;height:19px;flex:none}
 #project-window {font-weight:600;color:var(--ink)}
+
+body[data-page=rankings] #figures {display:none}
+#figures {display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:18px;border:var(--rule);border-radius:7px;background:white}
+#figures h2 {font-size:1.1rem}
+#figures p {font-size:.92rem;color:var(--muted);margin-top:5px}
+#figures>div:first-child {margin-right:auto}
+#figures label {display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.91rem;min-width:0}
+#figure-type,#figures button {border:1px solid #9bb0ba;border-radius:4px;color:var(--ink);padding:7px 10px;min-height:42px;max-width:100%;background:white;font-size:1rem}
+#figures button {color:var(--act);font-weight:650;min-width:74px}
+#figures button:hover {background:var(--panel)}
+#figure-feedback:empty {display:none}
+#figure-feedback {flex-basis:100%}
