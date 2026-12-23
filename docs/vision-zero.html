@@ -252,14 +252,14 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash24b">
+<link rel="stylesheet" href="dashboard.css?v=dash28">
 </head>
 <body data-page="map">
 <script>
 if(new URLSearchParams(location.search).get('lang')==='es'){
   document.documentElement.lang='es';
   const catalog=document.createElement('script');
-  catalog.src='dashboard-es.js?v=dash24b';
+  catalog.src='dashboard-es.js?v=dash28';
   catalog.onerror=()=>{document.documentElement.lang='en';};
   document.head.append(catalog);
 }
@@ -814,6 +814,16 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
         <p><span class="lbl">Visits</span>: this site counts page visits with GoatCounter, which uses no cookies and collects no personal information.</p>
         <p>The download fields and counting rules appear in the <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md" target="_blank" rel="noopener">dashboard field guide</a>.</p>
       </details>
+      <details id="performance-info">
+        <summary id="methods-performance">Performance on this device</summary>
+        <p>These timings stay in this tab and reset on reload. No search terms or locations are recorded by this tool.</p>
+        <dl>
+          <dt>Time until the dashboard was ready</dt><dd id="timing-ready">Loading…</dd>
+          <dt>Longest interaction delay</dt><dd id="timing-action">No measurement yet</dd>
+        </dl>
+        <p>Load time includes data preparation. Interaction time covers input through the next paint. Very short interactions may be omitted.</p>
+        <p id="timing-estimate" hidden>This browser estimates response time from a click or key press to the following animation frames.</p>
+      </details>
     </div>
     <aside class="edition">
       <div class="eyebrow" id="release">Data coverage</div><h2>Coverage</h2>
@@ -994,6 +1004,7 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
 <script src="dashboard-downloads.js?v=dash21"></script>
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
+<script src="dashboard-timing.js?v=dash28"></script>
 <script src="dashboard-ui.js?v=dash26"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
@@ -1595,6 +1606,7 @@ Promise.all(requiredFiles.map(async file=>{
   }
   restoring=false;
   Dashboard.restore();
+  DashboardTiming.ready();
   document.getElementById('loading').style.display='none';
   document.getElementById('summary').removeAttribute('aria-busy');
 }).catch(err=>{   // a data file failed to load: show a message instead of hanging on the spinner forever

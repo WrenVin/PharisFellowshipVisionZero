@@ -60,6 +60,7 @@ async function main(){
     const profile=await page.locator('#summary').innerText();
     await load('?street=westheimer-road&view=corridor&map=29.74,-95.46,13');
     assert.equal(await page.locator('#summary').innerText(),profile);
+    assert.match(await page.locator('#timing-ready').textContent(),/^[0-9,]+ ms$/);
     await sizes('profile');await audit('profile');
     // Repeat the critical path on Gecko and WebKit with the complete Houston files.
     // Chrome additionally exercises every export format, comparison and editing tool.
@@ -113,6 +114,8 @@ async function main(){
     await page.locator('#hin-shortcut').check();
     assert.equal(new URL(page.url()).searchParams.get('hin'),'1');
     await page.locator('#hin-shortcut').uncheck();
+    await page.waitForFunction(()=>document.getElementById('timing-action').textContent.endsWith(' ms'));
+    console.log('Load and longest input timing',await page.locator('#performance-info dd').allTextContents());
     await sizes('overview');await audit('overview');
     await page.locator('#export-btn').click();await audit('downloads');
     const beforeMap=page.url();

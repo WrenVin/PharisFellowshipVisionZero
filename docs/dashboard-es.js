@@ -4,6 +4,13 @@
   'use strict';
   if(document.documentElement.lang!=='es')return;
   const terms={
+  "Performance on this device": "Rendimiento en este dispositivo",
+  "These timings stay in this tab and reset on reload. No search terms or locations are recorded by this tool.": "Las mediciones se conservan en esta pestaña hasta volver a cargarla. Esta herramienta no guarda búsquedas ni ubicaciones.",
+  "Time until the dashboard was ready": "Tiempo de carga del panel",
+  "Longest interaction delay": "Mayor demora de interacción",
+  "No measurement yet": "Sin mediciones",
+  "Load time includes data preparation. Interaction time covers input through the next paint. Very short interactions may be omitted.": "El tiempo de carga incluye la preparación de los datos. La interacción se mide desde la entrada hasta la siguiente actualización visual. Pueden omitirse las interacciones muy breves.",
+  "This browser estimates response time from a click or key press to the following animation frames.": "Este navegador estima la demora desde un clic o una pulsación de tecla hasta los siguientes fotogramas.",
   "Houston Traffic Crash Dashboard: Traffic Deaths and Serious Injuries in Houston": "Siniestros viales en Houston. Muertes y lesiones graves",
   "Houston Traffic Crash Dashboard": "Siniestros viales en Houston",
   "Loading crash data…": "Cargando datos…",

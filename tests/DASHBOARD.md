@@ -70,3 +70,9 @@ The visual job renders the reviewed reference and candidate with the same instal
 For local use, check out the reference SHA from the validation workflow under `visual-reference` at the repository root. Install the visual job dependencies and run `node tests/visual.cjs`. The per-pixel color tolerance is 0.12. A difference above 0.2% of viewport pixels fails the job. Inspect reference, candidate and difference PNGs in the visual-differences artifact within seven days. Small isolated differences may fall under the threshold. Scroll and check interactive states separately.
 
 For an intentional design update, inspect the differences first. After review, pin the visual job's reference to the full SHA of the reviewed candidate and rerun checks. Never automatically regenerate the reference after a failure. For an edition change, review the annual findings and other static content alongside the updated files.
+
+## Performance and privacy
+
+The diagnostic in Data and methods records two numbers in the current page. Readiness spans navigation through restoring the selection and rendering results. The longest observed Event Timing interaction includes processing and presentation delay, subject to browser thresholds and rounding. The fallback approximates click and key response using two animation frames. These are single-load diagnostics. Do not interpret them as sitewide metrics or an INP percentile.
+
+The diagnostic adds no requests, storage, cookies, external libraries, identifiers, coordinates, input text, event target records or URL logs. Existing page visits, feedback and third-party map resources are separate. Do not transmit diagnostics without a separate privacy review of collection, purpose, consent, retention and access. Check a fresh load, then repeat panning, street selection, a filter and a view switch before opening the performance disclosure. Compare runs on the same device and connection.
