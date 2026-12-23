@@ -9,7 +9,7 @@ function approved(run,jobs,sha){
   ensure(run?.event==='push'&&run.head_branch===candidate&&run.head_sha===sha&&
     run.path==='.github/workflows/validate.yml'&&run.status==='completed'&&run.conclusion==='success',
     'Missing successful validation for the exact candidate');
-  ensure(['validate','browser','geography'].every(name=>jobs.some(job=>job.name===name))&&
+  ensure(['validate','browser','geography','firefox','webkit'].every(name=>jobs.some(job=>job.name===name))&&
     jobs.every(job=>job.conclusion==='success'&&job.head_sha===sha&&job.run_id===run.id),
     'Validation jobs missing, incomplete or unsuccessful');
 }

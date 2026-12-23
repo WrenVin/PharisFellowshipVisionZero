@@ -1,19 +1,20 @@
 name: Validate dashboard and data
 
-# The dashboard auto-deploys from docs/ via GitHub Pages, so this is the CI gate:
-# it runs the data-contract checks on every push and PR. A red X here means a
-# malformed or inconsistent export is about to go (or has gone) live.
+# Test proposed releases on dashboard-verified before promoting to main.
+# GitHub Pages also publishes direct changes to main independently of CI.
 
 on:
   push:
     paths:
       - "docs/**"
       - "tests/**"
+      - "scripts/publish-dashboard.cjs"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
       - "docs/**"
       - "tests/**"
+      - "scripts/publish-dashboard.cjs"
   workflow_dispatch: {}   # allow manual runs from the Actions tab
 
 jobs:
@@ -34,6 +35,11 @@ jobs:
         run: node tests/dashboard.test.cjs
 
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [browser, firefox, webkit]
+    name: ${{ matrix.engine }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -47,8 +53,11 @@ jobs:
           node-version: "22"
       - name: Install browser audit dependencies
         run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0 leaflet@1.9.4 axe-core@4.10.3
+      - name: Install selected browser engine
+        if: matrix.engine != 'browser'
+        run: npx --no-install playwright-core install --with-deps ${{ matrix.engine }}
       - name: Check layouts, shared links, accessibility, performance and downloads
-        run: node tests/browser.cjs
+        run: node tests/browser.cjs ${{ matrix.engine }}
 
   geography:
     runs-on: ubuntu-latest

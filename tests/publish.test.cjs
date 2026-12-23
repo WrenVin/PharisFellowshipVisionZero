@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {promote}=require('../scripts/publish-dashboard.cjs');
 const sha='b'.repeat(40),base='a'.repeat(40);
 const run={id:7,status:'completed',conclusion:'success',path:'.github/workflows/validate.yml',head_sha:sha,head_branch:'dashboard-verified',event:'push'};
-const jobs=['validate','geography','browser'].map(name=>({name,head_sha:sha,run_id:7,conclusion:'success'}));
+const jobs=['validate','geography','browser','firefox','webkit'].map(name=>({name,head_sha:sha,run_id:7,conclusion:'success'}));
 let writes=0;
 function fixture(current=run,results=jobs,mergeBase=base){
   return (url,...flags)=>{

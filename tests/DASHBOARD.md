@@ -31,7 +31,7 @@ node tests/dashboard.test.cjs
 
 The Node suite exercises production functions, fixtures with known answers, the published packed data and edition-specific reference totals. For fixture-only work without the large data files, pass `--fixtures-only`. When manually updating the data, verify coverage and add independently reconciled totals for the next edition.
 
-The **browser** job in GitHub Actions uses Google Chrome. To repeat it locally with Chrome installed, run the dependency installation command from `.github/workflows/validate.yml` followed by `node tests/browser.cjs`. The test serves repository files through request interception and excludes public tiles, analytics and network variability. It checks mobile, tablet and desktop widths, keyboard behavior, filters, exported files, shared rankings, recovery from a missing required file and automated WCAG rules. It logs time to an enabled download control with a 30-second regression limit. This is a smoke test. It cannot establish field performance, WCAG conformance or behavior on physical touch devices.
+The **browser** job in GitHub Actions uses Google Chrome. The **firefox** and **webkit** jobs repeat the critical path in the corresponding Playwright engines on Linux. These checks cover map profiles, filtered totals, keyboards, download reconciliation, rankings, old links, language switching, mobile menus, missing files, layout and accessibility. To run them after installing the common dependencies, use `npx --no-install playwright-core install --with-deps firefox webkit`, then `node tests/browser.cjs firefox` and `node tests/browser.cjs webkit`. To repeat it locally with Chrome installed, run the dependency installation command from `.github/workflows/validate.yml` followed by `node tests/browser.cjs`. The test serves repository files through request interception and excludes public tiles, analytics and network variability. It checks mobile, tablet and desktop widths, keyboard behavior, filters, exported files, shared rankings, recovery from a missing required file and automated WCAG rules. It logs time to an enabled download control with a 30-second regression limit. This is a smoke test. It cannot establish field performance, WCAG conformance or behavior on physical touch devices.
 
 ## Release checks
 
@@ -44,4 +44,21 @@ node scripts/publish-dashboard.cjs "$SHA" --publish
 
 The first command only checks readiness. The second repeats those checks and fast-forwards main to the same SHA. A different branch head, missing checks, skipped or failed jobs, and divergent history block release. Inspect the Pages deployment for that SHA before announcing the update. Run `node tests/publish.test.cjs` for offline rejection and dry-run tests.
 
-Direct pushes to main can bypass this command. Repository-wide enforcement needs an active GitHub branch rule on main requiring the validate, geography and browser checks from GitHub Actions, including for administrators. Verify those checks run for each protected update before enabling that rule. No branch settings are changed by this command.
+Direct pushes to main can bypass this command. Repository-wide enforcement needs an active GitHub branch rule on main requiring the validate, geography, browser, firefox and webkit checks from GitHub Actions, including for administrators. Verify those checks run for each protected update before enabling that rule. No branch settings are changed by this command.
+
+## Physical device verification
+
+These tests require actual devices. Emulated sizes and Linux browser results do not count as device passes. Record the date, release SHA, model, OS, browser version, tester and result for each run.
+
+| Device | Browser | Most recent hands-on result |
+| --- | --- | --- |
+| iPhone | Safari | Pending |
+| Android phone | Chrome | Pending |
+| iPad | Safari | Pending |
+| Android tablet | Chrome | Pending |
+
+1. Load the default view on cellular and Wi-Fi. Check quick pans, pinch zoom, tap targets, landscape rotation, bottom safe areas and scroll recovery.
+2. Search Westheimer with the software keyboard. Verify the suggestions stay reachable, then dismiss the keyboard and select an intersection.
+3. Reset all filters. Select walking, daylight and 2025. Check the same 88 people in map, rankings and trends for citywide surface streets. Verify the first filter causes no sudden jump.
+4. Share the result, open the link in a fresh tab and change languages. Inspect CSV, GeoJSON and PDF in the device's native file viewer.
+5. Check focus order, spoken names and status messages using VoiceOver or TalkBack. Repeat with large system text, reduced motion and split view on tablets.

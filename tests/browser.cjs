@@ -1,11 +1,14 @@
 // Browser checks use the files under test. No live analytics, tiles or external data.
 'use strict';
-const {chromium}=require('playwright-core');
+const engines=require('playwright-core');
+const engine=process.argv[2]||'browser';
+if(!['browser','firefox','webkit'].includes(engine))throw Error('Unexpected browser argument');
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
 const docs=path.resolve(__dirname,'../docs');
 const app='https://dashboard.test/vision-zero.html';
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',headless:true});
+  const browser=engine==='browser'?await engines.chromium.launch({channel:'chrome',headless:true}):await engines[engine].launch({headless:true});
+  console.log('Browser engine',engine,browser.version());
   try{
     const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
     const errors=[],issues=[];
@@ -53,6 +56,48 @@ async function main(){
     await load('?street=westheimer-road&view=corridor&map=29.74,-95.46,13');
     assert.equal(await page.locator('#summary').innerText(),profile);
     await sizes('profile');await audit('profile');
+    // Repeat the critical path on Gecko and WebKit with the complete Houston files.
+    // Chrome additionally exercises every export format, comparison and editing tool.
+    if(engine!=='browser'){
+      await page.locator('#reset-views').click();
+      await page.locator('#refine').click();
+      await page.keyboard.press('Escape');
+      await load('?mode=ped&y=2025&lt=1#trends');
+      const headline=page.locator('#trend-stats b').first();
+      assert.equal(await headline.innerText(),'88');
+      await sizes('trends');await audit('trends');
+      await page.locator('#hour-grid .tile').first().focus();
+      await page.keyboard.press('ArrowRight');
+      await page.locator('#hour-grid .tile').nth(1).waitFor({state:'visible'});
+      assert(await page.locator('#hour-grid .tile').nth(1).evaluate(el=>el===document.activeElement));
+      await page.locator('#export-btn').click();
+      const [file]=await Promise.all([page.waitForEvent('download'),page.locator('[data-format=geojson]').click()]);
+      const features=JSON.parse(fs.readFileSync(await file.path(),'utf8')).features;
+      assert.equal(features.reduce((n,f)=>n+f.properties.total,0),88);
+      await page.keyboard.press('Escape');
+      await page.locator('nav a[data-page=rankings]').click();
+      await page.waitForSelector('#rank-table .rank-name');
+      assert.equal(await headline.innerText(),'88');
+      await sizes('rankings');await audit('rankings');
+      await page.locator('#language-link').click();
+      await page.waitForSelector('html[lang=es] #section-title:text("Clasificación")');
+      assert.equal(await headline.innerText(),'88');
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('#options').click();
+      await page.locator('.method-link').click();
+      await page.waitForSelector('#method-page h1:text("Cómo se cuentan")');
+      await sizes('methods');
+      await load('?district=C&mode=ped#methods-sources');
+      await page.waitForSelector('details[open] #methods-sources');
+      assert.match(page.url(),/council-district=C/);
+      unavailable=true;
+      await page.goto(app);
+      await page.waitForSelector('#reload-link');
+      assert(await page.locator('#export-btn').isDisabled());
+      console.log('Layout and script errors',errors);
+      assert.deepEqual(errors,[]);assert.deepEqual(issues,[]);
+      return;
+    }
     await page.locator('#section-picker summary').click();
     await page.locator('#section-from').selectOption({index:1});
     await page.locator('#section-to').selectOption({index:1});
