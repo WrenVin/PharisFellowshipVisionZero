@@ -823,7 +823,7 @@
       .replace(/ in (\d{4})/g,' en $1').replace(/ and (\d)/g,' y $1')
       .replace(/veh\/day/g,'vehículos al día').replace(/(\d) ft\b/g,'$1 pies').replace(/(\d+) mo\)/g,'$1 meses)');
   }
-  const skip='script,style,textarea,svg,code,#citation,#report,#language-link,.rank-name,.leaflet-tile-pane,.leaflet-control-attribution,.leaflet-overlay-pane,#snsel,#section-from option:not([value=""]),#section-to option:not([value=""])';
+  const skip='script,style,textarea,svg,code,#citation,#report,#language-link,.leaflet-tile-pane,.leaflet-control-attribution,.leaflet-overlay-pane,#snsel,#section-from option:not([value=""]),#section-to option:not([value=""])';
   const attrs=['aria-label','placeholder','title','alt'];
   function apply(el){
     for(const key of attrs){
@@ -841,6 +841,7 @@
       if(node.matches(skip))return;
       if(node.tagName==='OPTION'&&!node.hasAttribute('value'))node.value=node.textContent;
       apply(node);
+      if(node.matches(".rank-name"))return;
       for(const child of node.childNodes)visit(child);
     }
   }
@@ -859,6 +860,7 @@
           const node=change.target,parent=node.nodeType===1?node:node.parentElement;
           if(!parent?.isConnected||parent.closest(skip))continue;
           if(change.type==='attributes')apply(node);
+          else if(parent.closest('.rank-name'))continue;
           else if(change.type==='characterData')visit(node);
           else for(const added of change.addedNodes)if(added.isConnected)visit(added);
         }

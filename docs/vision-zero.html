@@ -252,14 +252,14 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash24">
+<link rel="stylesheet" href="dashboard.css?v=dash24b">
 </head>
 <body data-page="map">
 <script>
 if(new URLSearchParams(location.search).get('lang')==='es'){
   document.documentElement.lang='es';
   const catalog=document.createElement('script');
-  catalog.src='dashboard-es.js?v=dash24';
+  catalog.src='dashboard-es.js?v=dash24b';
   catalog.onerror=()=>{document.documentElement.lang='en';};
   document.head.append(catalog);
 }

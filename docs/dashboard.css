@@ -168,7 +168,8 @@ button.info {width:17px;height:17px;font-size:12px;color:var(--act);border-color
 #map .leaflet-top .leaflet-control {margin:20px}
 #map .leaflet-control-layers-toggle {background:white;display:flex;align-items:center;gap:10px;padding:0 15px;text-decoration:none;color:var(--ink);width:auto;height:42px;font:600 .95rem var(--sans)}
 #map .leaflet-control-layers-toggle:before {content:'';width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23005a88' stroke-width='1.9'%3E%3Cpath d='M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5'/%3E%3C/svg%3E")}
-#map .leaflet-control-layers-toggle:after {content:'Layers'}
+html[lang=es] {--layers-label:'Capas'}
+#map .leaflet-control-layers-toggle:after {content:var(--layers-label,'Layers')}
 #map .leaflet-control-layers-expanded .leaflet-control-layers-toggle {display:none}
 #map .leaflet-control-layers-expanded {padding:12px 15px;font-size:.95rem}
 #map .leaflet-bar a {width:42px;height:42px;line-height:42px;font-size:22px;color:var(--navy)}

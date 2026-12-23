@@ -304,7 +304,13 @@ async function main(){
     await page.waitForURL(/council-district=C/);
     await page.locator('a[data-page=rankings]').first().click();
     await page.waitForSelector('#section-title:text("Clasificación")');
+    const firstStreet=page.locator('#rank-table .rank-name').first();
+    assert.equal(await firstStreet.getAttribute('aria-label'),'Ver '+await firstStreet.innerText()+' en el mapa');
     await sizes('Spanish rankings');
+    await page.locator('nav a[data-page=map]').first().click();
+    const layerButton=page.locator('#map .leaflet-control-layers-toggle');
+    assert.equal(await layerButton.evaluate(el=>getComputedStyle(el,'::after').content),'"Capas"');
+    await audit('Spanish map');
     await page.locator('.method-link').click();
     await page.waitForSelector('#method-page h1:text("Cómo se cuentan")');
     await sizes('Spanish methods');await audit('Spanish methods');
