@@ -65,6 +65,13 @@ async function main(){
     await page.locator('#hin-shortcut').uncheck();
     await sizes('overview');await audit('overview');
     await page.locator('#export-btn').click();await audit('downloads');
+    const beforeMap=page.url();
+    const [png]=await Promise.all([page.waitForEvent('download'),page.locator('#map-image').click()]);
+    const raster=fs.readFileSync(await png.path());
+    assert.equal(raster.toString('ascii',1,4),'PNG');
+    assert.equal(raster.readUInt32BE(16),2048);
+    assert(raster.readUInt32BE(20)>1400);
+    assert.equal(page.url(),beforeMap);
     await page.keyboard.press('Escape');
     await page.locator('#refine').click();await audit('filters');
     await page.keyboard.press('Escape');

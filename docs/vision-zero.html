@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash17">
+<link rel="stylesheet" href="dashboard.css?v=dash18">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -838,6 +838,7 @@
   <p>One record per block, intersection or freeway section. Shared crossings count once. Unassigned records have no geometry. Sum the <b>total</b> column to match the dashboard.</p>
   <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
   <button data-format="geojson"><i data-icon="download"></i>GeoJSON <span>Map features (WGS 84)</span></button>
+  <button id="map-image"><i data-icon="download"></i>Map image <span>PNG with legend and scale</span></button>
   <p id="download-status" role="status"></p>
   <p><a href="dashboard-fields.csv" download>Field definitions (CSV)</a></p>
   <small>Source: TxDOT CRIS<br><span id="download-edition"></span></small>
@@ -969,10 +970,10 @@
 <script src="dashboard-downloads.js?v=dash15"></script>
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
-<script src="dashboard-ui.js?v=dash14"></script>
+<script src="dashboard-ui.js?v=dash18"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
-<script src="dashboard-figures.js?v=dash17"></script>
+<script src="dashboard-figures.js?v=dash18"></script>
 <script src="dashboard-report.js?v=dash15"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail

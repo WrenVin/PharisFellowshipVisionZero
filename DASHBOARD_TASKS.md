@@ -39,7 +39,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 ## 1.4  |  Publishing and access
 
 - [x] 17. Download publication-ready SVG and PNG charts with sources and filters.
-- [ ] 18. Export high-resolution maps with a legend, attribution and scale.
+- [x] 18. Export high-resolution maps with a legend, attribution and scale.
 - [ ] 19. Offer responsive, embeddable maps with stable links.
 - [ ] 20. Generate council district fact sheets.
 - [ ] 21. Generate neighborhood safety profiles.

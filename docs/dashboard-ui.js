@@ -603,7 +603,7 @@ const Dashboard = (() => {
     TrendCharts.init();
     map.on('moveend',()=>{
       placeLabels();
-      if(!readyForInput||restoring||fitting||page!=='map'||$('rcfg').open)return;
+      if(!readyForInput||restoring||fitting||page!=='map'||$('rcfg').open||$('map').dataset.exporting)return;
       const center=map.getCenter();
       position=[+center.lat.toFixed(6),+center.lng.toFixed(6),map.getZoom()];
       syncURL();

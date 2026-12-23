@@ -71,7 +71,90 @@ const Figures=(()=>{
       return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     }finally{URL.revokeObjectURL(url);}
   }
+  async function mapImage(){
+    const panel=$('map'),style=panel.getAttribute('style')||'',center=map.getCenter(),zoom=map.getZoom();
+    const bounds=map.getBounds(),width=2048,height=1200;
+    const data=reportData({sourceURL:location.href,sections:{}});
+    try{
+      panel.dataset.exporting='yes';
+      panel.style.cssText='position:fixed;top:0;left:-3000px;max-width:none;max-height:none;width:'+width+'px;height:'+height+'px';
+      map.invalidateSize(false);
+      map.fitBounds(bounds,{animate:false});
+      const tiles=[];
+      map.eachLayer(l=>{if(l instanceof L.TileLayer&&l.isLoading())tiles.push(new Promise(resolve=>l.once('load',resolve)));});
+      await Promise.race([Promise.all(tiles),new Promise(resolve=>setTimeout(resolve,3000))]);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      canvas.width=width;
+      let y=56,lines=[];
+      function wrap(s,size,bold){
+        ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';
+        let line='';
+        for(const word of s.split(/\s+/)){
+          if(ctx.measureText(line+' '+word).width>width-100){
+            lines.push([line,y,ctx.font]);y+=size+10;line='';
+          }
+          line+=word+' ';
+        }
+        lines.push([line,y,ctx.font]);y+=size+10;
+      }
+      wrap(data.place+', '+data.stats[0][0]+' '+data.stats[0][1].toLowerCase(),40,true);
+      wrap([data.filters,data.zones].filter(Boolean).join(', '),26,false);
+      const top=y+10;
+      canvas.height=top+height+214;
+      ctx.fillStyle='white';ctx.fillRect(0,0,width,canvas.height);
+      ctx.fillStyle=ink;for(const [s,b,font] of lines){ctx.font=font;ctx.fillText(s,48,b);}
+      const image=new Image();
+      image.src=captureMap();
+      await image.decode();
+      ctx.drawImage(image,0,top,width,height);
+      const meters=map.distance(map.containerPointToLatLng([924,600]),map.containerPointToLatLng([1124,600]));
+      const feet=meters/0.3048, miles=feet>=2640,units=miles?feet/5280:feet;
+      const power=10**Math.floor(Math.log10(units)),nice=[5,2,1].find(n=>n*power<=units)*power;
+      const bar=200*nice/units;
+      y=top+height;
+      ctx.fillStyle=ink;ctx.font='bold 28px Arial, sans-serif';ctx.fillText(data.mapKey,48,y+48);
+      let x=48;
+      ctx.font='24px Arial, sans-serif';
+      for(const [color,label] of data.legend){
+        ctx.fillStyle=color;ctx.fillRect(x,y+77,38,24);ctx.fillStyle=ink;
+        ctx.fillText(label,x+50,y+98);x+=ctx.measureText(label).width+88;
+      }
+      ctx.fillStyle=ink;ctx.fillRect(1780,y+87,bar,5);
+      for(const p of [1780,1780+bar-4])ctx.fillRect(p,y+76,4,16);
+      ctx.fillText(Number(nice.toPrecision(3))+(miles?' mi':' ft'),1780,y+59);
+      ctx.fillStyle=muted;ctx.font='22px Arial, sans-serif';
+      ctx.fillText('Houston Traffic Crash Dashboard. TxDOT CRIS through '+DATA_END+'. Pharis Fellowship, University of Houston.',48,y+149);
+      const base=map.hasLayer(bases.Satellite)?'© Esri, Maxar, Earthstar Geographics and the GIS User Community':'© Esri, HERE, Garmin, OpenStreetMap contributors';
+      const tilesShown=$('map').querySelector('img.leaflet-tile-loaded');
+      ctx.fillText((tilesShown?'Basemap '+base:'Basemap unavailable. Crash layer only.')+' Scale measured at map center.',48,y+183);
+      return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    }finally{
+      panel.setAttribute('style',style);
+      map.invalidateSize(false);
+      map.setView(center,zoom,{animate:false});
+      delete panel.dataset.exporting;
+    }
+  }
+  function setupMap(){
+    const button=$('map-image'),dialog=$('downloads'),status=$('download-status');
+    button.onclick=async()=>{
+      const buttons=[...dialog.querySelectorAll('button')];
+      const state=buttons.map(b=>b.disabled);
+      buttons.forEach(b=>b.disabled=true);
+      status.textContent='Preparing the map image…';
+      try{
+        const file=await mapImage();
+        if(dialog.open&&file){
+          download(file,'houston-map-'+vz.generated+'.png');
+          status.textContent='Map prepared.';
+        }
+      }catch(error){console.error(error);status.textContent='Map image unavailable. Try again.';}
+      finally{buttons.forEach((b,i)=>b.disabled=state[i]);}
+    };
+  }
   function init(){
+    setupMap();
     const status=$('figure-feedback');
     for(const button of document.querySelectorAll('[data-figure]'))button.onclick=async()=>{
       const choice=$('figure-type').value,format=button.dataset.figure;
