@@ -28,9 +28,45 @@ const Rankings=(()=>{
   const order=rows=>sort==='t'?rows:[...rows].sort((a,b)=>(b[sort]??-1)-(a[sort]??-1)||b.t-a.t||b.f-a.f);
   const initial=new URLSearchParams(location.search);
   let restore=initial.has('list');
+  const keyFor=r=>r.street!=null?'street:'+r.street:'id:'+r.id;
+  let pairing=initial.has('left')&&initial.has('right')&&Object.hasOwn(names,initial.get('list'));
+  let pairKind=pairing?initial.get('list'):'';
+  let pair=pairing?[...new Set([initial.get('left'),initial.get('right')])]:[];
+  function endPair(){
+    pairing=false;pair=[];pairKind='';
+  }
+  function showPair(rows){
+    $('pair-panel').hidden=$('pair-help').hidden=!pairing;
+    $('pair-toggle').setAttribute('aria-expanded',String(pairing));
+    $('pair-toggle').textContent=pairing?'Finish comparing':'Compare locations';
+    if(!pairing)return;
+    $('pair-clear').hidden=!pair.length;
+    const found=pair.map(key=>rows.find(r=>keyFor(r)===key));
+    const table=$('pair-results'), status=$('pair-status');
+    table.hidden=true;
+    if(found.some(r=>!r)){
+      status.textContent='A selected location has no ranked result under these filters. Change filters or clear the comparison.';
+      return;
+    }
+    if(found.length<2){
+      status.textContent=found.length?found[0].name+' selected. Choose one more location.':'Choose the first location.';
+      return;
+    }
+    const [a,b]=found,labels=fields();
+    status.textContent='Comparing '+a.name+' and '+b.name+'. Share includes both locations.';
+    const row=(label,x,y)=>'<tr><th scope="row">'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
+    const rate=r=>r.rate==null?'Unavailable':r.rate.toFixed(1);
+    const miles=r=>r.mi.toFixed(kind==='streets'?1:2);
+    const unit=sev==='all'?'Reported crashes':'People killed or seriously injured';
+    table.innerHTML='<caption>'+unit+'</caption><thead><tr><th scope="col">Measure</th><th scope="col">'+esc(a.name)+'</th><th scope="col">'+esc(b.name)+'</th></tr></thead><tbody>'+
+      row(labels.t,fmt(a.t),fmt(b.t))+row(labels.f,fmt(a.f),fmt(b.f))+row(labels.s,fmt(a.s),fmt(b.s))+
+      (kind==='intersections'?'':row('Miles',miles(a),miles(b))+row('Per mile',rate(a),rate(b)))+'</tbody>';
+    table.hidden=false;
+  }
   function save(q){
     if(document.body.dataset.page!=='rankings')return;
     q.push('list='+kind);
+    if(pairing&&pair.length===2&&kind===pairKind)q.push('left='+encodeURIComponent(pair[0]),'right='+encodeURIComponent(pair[1]));
     if(sort!=='t')q.push('sort='+sort);
     if(page)q.push('page='+(page+1));
   }
@@ -47,7 +83,9 @@ const Rankings=(()=>{
       sort=Object.hasOwn(fields(),field)&&!(kind==='intersections'&&field==='rate')?field:'t';
     }
     if(!fwyOn&&kind==='freeways'){kind='streets';page=0;sort='t';}
+    if(pairing&&kind!==pairKind)endPair();
     const rows=order(lists[kind]);
+    showPair(rows);
     if(before!==signature||lastFocus!==focus){
       page=focus?Math.max(0,Math.floor(rows.findIndex(matches)/size)):0;
       lastFocus=focus;
@@ -82,18 +120,34 @@ const Rankings=(()=>{
     $('rank-table').innerHTML='<thead><tr><th scope="col">#</th><th scope="col">'+noun+'</th><th scope="col" class="c-chart"><span class="rk-key"><i></i>'+labels.f+'<i></i>'+labels.s+'</span></th>'+
       col('f')+col('s')+col('t')+subLabels+'<th aria-label="Open on map"></th></tr></thead><tbody>'+
       shown.map((r,i)=>{
+        const picked=pairing&&pair.includes(keyFor(r));
+        const action=pairing?'aria-pressed="'+picked+'" aria-label="Compare '+esc(r.name)+'"':'title="Show on map" aria-label="Show '+esc(r.name)+' on map"';
         const bar='<span class="rk-track"><i style="width:'+100*r.f/max+'%"></i><i style="width:'+100*r.s/max+'%"></i></span>';
         const tags=(r.owner&&r.owner!=='City'?'<span class="road-tag">'+r.owner+'</span>':'')+(r.network?'<span class="road-tag hin">'+r.network+'</span>':'');
         const mobile='<small>'+fmt(r.f)+' '+labels.f.toLowerCase()+', '+fmt(r.s)+' '+labels.s.toLowerCase()+
-          (sort==='rate'?', '+(r.rate==null?'N/A':r.rate.toFixed(1))+' per mile':'')+'</small>';
-        return '<tr data-entry="'+i+'"'+(matches(r)?' class="selected-row"':'')+'><td>'+fmt(first+i+1)+'</td><td><button class="rank-name" title="Show on map" aria-label="Show '+esc(r.name)+' on map">'+esc(r.name)+'</button>'+tags+mobile+'</td>'+
+          (sort==='rate'?', '+(r.rate==null?'unavailable':r.rate.toFixed(1))+' per mile':'')+'</small>';
+        return '<tr data-entry="'+i+'"'+((pairing?picked:matches(r))?' class="selected-row"':'')+'><td>'+fmt(first+i+1)+'</td><td><button class="rank-name" '+action+'>'+esc(r.name)+'</button>'+tags+mobile+'</td>'+
           '<td class="c-chart">'+bar+'</td><td class="c-f">'+fmt(r.f)+'</td><td class="c-s">'+fmt(r.s)+'</td><td class="c-t"><b>'+fmt(r.t)+'</b></td>'+
           (ix?'':'<td class="c-length">'+r.mi.toFixed(street?1:2)+'</td><td class="c-rate">'+(r.rate==null?'–':r.rate.toFixed(1))+'</td>')+
-          '<td><i aria-hidden="true" class="rk-arrow"></i></td></tr>';
+          '<td>'+(pairing?'<span class="pair-box" aria-hidden="true">'+(picked?(pair.indexOf(keyFor(r))+1):'')+'</span>':'<i aria-hidden="true" class="rk-arrow"></i>')+'</td></tr>';
       }).join('')+'</tbody>';
     $('rank-table').onclick=e=>{
       const key=e.target.closest('[data-sort]')?.dataset.sort, tr=e.target.closest('[data-entry]');
       if(key){sort=key;page=0;draw();$('rank-table').querySelector('[data-sort="'+key+'"]').focus({preventScroll:true});}
+      if(tr&&pairing){
+        const id=keyFor(shown[+tr.dataset.entry]);
+        if(pair.includes(id))pair=pair.filter(key=>key!==id);
+        else if(pair.length<2)pair.push(id);
+        else {
+          $('pair-status').textContent='Two locations selected. Deselect one or clear the comparison to choose another.';
+          $('pair-clear').focus();return;
+        }
+        const i=tr.dataset.entry;
+        draw();
+        if(pair.length===2)$('pair-clear').focus();
+        else $('rank-table').querySelector('[data-entry="'+i+'"] .rank-name').focus({preventScroll:true});
+        return;
+      }
       if(tr){const r=shown[+tr.dataset.entry];if(r.street)selectStreet(r.street,true);else selectSegById(r.id);}
     };
     $('rank-empty').hidden=!!count;
@@ -107,6 +161,12 @@ const Rankings=(()=>{
     $('rank-table').setAttribute('aria-label',names[kind]+' ranked by '+labels[sort].toLowerCase());
   }
   function init(){
+    $('pair-toggle').onclick=()=>{
+      if(pairing)endPair();
+      else {pairing=true;pairKind=kind;}
+      draw();
+    };
+    $('pair-clear').onclick=()=>{pair=[];draw();$('pair-toggle').focus();};
     $('rank-switch').onclick=e=>{
       const b=e.target.closest('button');if(!b || b.dataset.list===kind)return;
       kind=b.dataset.list;sort='t';page=0;draw();
@@ -120,5 +180,5 @@ const Rankings=(()=>{
     };
   }
   function request(next){requested=next;pendingPanels.add('rankings');}
-  return {save,draw,init,model,request,reset:()=>{restore=false;kind='streets';page=0;sort='t';requested='';}};
+  return {save,draw,init,model,request,reset:()=>{endPair();restore=false;kind='streets';page=0;sort='t';requested='';}};
 })();

@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash10">
+<link rel="stylesheet" href="dashboard.css?v=dash11">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -515,6 +515,15 @@
         <label>Rank by <select id="rank-order"></select></label>
       </div>
       <div class="rank-help grp"><span id="rank-sub"></span><button class="info" aria-label="About these rankings" onclick="toggleTip(this)">i</button><div class="tip" id="rank-tip"></div></div>
+      <div class="pair-tools">
+        <button id="pair-toggle" type="button" aria-expanded="false" aria-controls="pair-panel">Compare locations</button>
+        <span id="pair-help" hidden>Select two rows from any page of this list. Finish comparing to open locations on the map.</span>
+      </div>
+      <div id="pair-panel" hidden>
+        <div id="pair-status" role="status"></div>
+        <table id="pair-results" hidden></table>
+        <button type="button" id="pair-clear" hidden>Clear comparison</button>
+      </div>
       <table id="rank-table"></table>
       <p id="rank-empty" hidden>No matching locations. Try a wider area or date range.</p>
       <div id="rank-paging">
@@ -908,7 +917,7 @@
 <script src="dashboard-downloads.js?v=clean1"></script>
 <script src="dashboard-ui.js?v=dash5"></script>
 <script src="dashboard-trends.js?v=dash10"></script>
-<script src="dashboard-rankings.js?v=clean1"></script>
+<script src="dashboard-rankings.js?v=dash11"></script>
 <script src="dashboard-report.js?v=clean1"></script>
 <script>
 // sequential ramp: pale/recessive for low counts, deep red for the dangerous tail
