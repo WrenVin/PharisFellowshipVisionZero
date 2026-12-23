@@ -1017,3 +1017,13 @@ body[data-page=rankings] .section-heading p {font-size:.925rem}
 .ref-actions button:hover {text-decoration:underline}
 #cite-status {display:block;min-height:24px;color:var(--act-dk);font-size:.875rem;margin-top:6px}
 .references p {font-size:.875rem}
+
+#changes>p {margin-bottom:16px}
+.history {list-style:none;padding:0;margin:18px 0 0}
+.history li {padding:4px 0 7px 17px;border-left:3px solid #bad2dd}
+.history time {font-weight:650;font-size:.9rem;color:var(--act-dk)}
+.history h3,.correction h3 {font:650 1.14rem var(--head);margin:6px 0}
+.history a {text-decoration:underline}
+.correction {border:var(--rule);border-radius:6px;padding:15px 18px;font-size:1rem}
+#report-issue {color:var(--act-dk);font-weight:600;min-height:44px;text-decoration:underline}
+#fbmodal #fb-x {width:44px;height:44px}

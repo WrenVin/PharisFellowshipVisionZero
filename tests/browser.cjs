@@ -105,6 +105,12 @@ async function main(){
     const [bib]=await Promise.all([page.waitForEvent('download'),page.locator('#save-ref').click()]);
     assert.equal(fs.readFileSync(await bib.path(),'utf8').trim(),reference);
     await sizes('citation');
+    await page.locator('#changes summary').click();
+    assert.match(await page.locator('.history').innerText(),/11,688/);
+    await page.locator('#report-issue').click();
+    await page.waitForSelector('#fbmodal[open]');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#report-issue:focus');
     unavailable=true;
     await page.goto(app+'?y=2025');
     await page.waitForSelector('#reload-link');

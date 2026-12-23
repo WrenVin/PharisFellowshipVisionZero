@@ -158,10 +158,8 @@
   .topbtn{padding:7px 13px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--muted);
     font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s}
   .topbtn:hover{border-color:var(--accent);color:#7a1419}
-  /* Data & methods modal */
-  #fbmodal{position:fixed;inset:0;z-index:2000;display:none;align-items:flex-start;justify-content:center;
-    background:rgba(16,24,40,.45);padding:40px 16px;overflow-y:auto}
-  #fbmodal.show{display:flex}
+  #fbmodal{margin:auto;border:0;padding:0;border-radius:8px;width:min(640px,100% - 26px);max-width:none;max-height:92dvh;overscroll-behavior:contain}
+  #fbmodal::backdrop{background:#08263e8a}
   #fbmodal .fbframe{width:100%;height:600px;max-height:68vh;border:0;border-radius:2px;background:var(--panel)}
   .sheet{background:#fff;border-radius:2px;max-width:640px;width:100%;box-shadow:none}
   .sheet .shd{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 14px;border-bottom:1px solid var(--line)}
@@ -254,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash3">
+<link rel="stylesheet" href="dashboard.css?v=dash4">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -621,6 +619,39 @@
       <p class="example-note">Worked example from the October 2026 edition, all travel modes and surface streets only. Dashboard filters do not change this example.</p>
       <h2>Can I use the rankings to compare risk per trip?</h2>
       <p>No. A longer or busier street can have more injuries because more people travel on it. These counts show where people were hurt. Estimating risk per trip also requires knowing how many trips people made.</p>
+      <section id="changes" aria-labelledby="changes-heading">
+        <h2 id="changes-heading">Updates and corrections</h2>
+        <p>These changes affect how the dashboard displays and counts records. The underlying crash data were last compiled on October 31, 2026.</p>
+        <details>
+          <summary>Release history</summary>
+          <ol class="history">
+            <li><time datetime="2026-12-23">December 23, 2026</time>
+              <h3>Downloads and citations</h3>
+              <p>Added a field dictionary to the download dialog, a dashboard field guide, and APA and BibTeX citations for the published edition.</p>
+            </li>
+            <li><time datetime="2026-12-22">December 22, 2026</time>
+              <h3>Complete months and road matches</h3>
+              <p>Removed October 1 from totals labeled through September 30. Surface street deaths and serious injuries changed from 11,690 to 11,688. The all-roads count changed from 18,052 to 18,050. Deaths were unchanged.</p>
+              <p>Crashes without a matched road now appear under All owners only. Their locations remain visible in the crash point view. <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/tests/SPATIAL.md">Review the spatial audit</a>.</p>
+              <h3>Filters and estimates</h3>
+              <p>Combined age, sex and travel filters must match the same person. Walking and cycling involvement may overlap in crash counts. Cost estimates include all people in qualifying crashes. Select All crashes for the broader estimate.</p>
+            </li>
+            <li><time datetime="2026-12">December 2026</time>
+              <h3>Street rankings and shared intersections</h3>
+              <p>Street rankings now include shared crossings, matching street profiles. Westheimer Road has 127 people killed or seriously injured between intersections and 346 at intersections, for 473 total.</p>
+            </li>
+            <li><time datetime="2026-10-31">October 31, 2026</time>
+              <h3>Crash data edition</h3>
+              <p>Added mapped intersections and separate road coverage options for frontage roads and freeways. The latest complete month is September 2026.</p>
+            </li>
+          </ol>
+        </details>
+        <div class="correction">
+          <h3>Report a data issue</h3>
+          <p>Include the location, filters, figure you saw and any supporting source. Please leave out personal details about the people involved.</p>
+          <button type="button" id="report-issue" aria-controls="fbmodal" aria-haspopup="dialog">Open feedback form</button>
+        </div>
+      </section>
       <h2>Technical notes and sources</h2>
             <details><summary>What's shown</summary>
         <p>Traffic deaths and serious injuries on <span class="lbl">surface streets in the City of Houston</span>, 2016 to 2025 and part of 2026, from TxDOT's public crash records (CRIS). The map covers the City's <span class="lbl">full-purpose area</span>. Limited-purpose annexation areas are not included.</p>
@@ -718,16 +749,16 @@
   <div><a href="#methods" data-page="methods">Sources and methods</a><button id="feedback-link">Feedback</button></div>
 </footer>
 
-<div id="fbmodal" role="dialog" aria-modal="true" aria-label="Share feedback">
+<dialog id="fbmodal" aria-label="Share feedback">
   <div class="sheet">
-    <div class="shd"><h2>Share feedback</h2><button class="x" id="fb-x" aria-label="Close">×</button></div>
+    <div class="shd"><h2>Share feedback</h2><button class="x" id="fb-x" autofocus aria-label="Close feedback">×</button></div>
     <div class="sbody">
       <p style="font-size:13px;line-height:1.55;color:var(--muted);margin:10px 0 12px">Report a problem or suggest a change.<span id="fb-newtab-wrap"> <a href="#" id="fb-newtab" target="_blank" rel="noopener">Open in a new tab</a>.</span></p>
       <iframe id="fbframe" class="fbframe" title="Feedback form" loading="lazy">Loading the feedback form&hellip;</iframe>
       <p id="fb-note" style="display:none;font-size:13px;line-height:1.55;color:var(--muted)">The feedback form is not available right now. Please try again later.</p>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- printable report (built on demand from the current view; shown only when printing) -->
 <div id="report" aria-hidden="true"></div>
@@ -2882,12 +2913,13 @@ document.querySelector('.below').addEventListener('keydown',e=>{
     if(FEEDBACK_FORM_URL){ if(frame.dataset.loaded!=='1'){ frame.src=embed(FEEDBACK_FORM_URL); frame.dataset.loaded='1'; }
       frame.style.display=''; if(note) note.style.display='none'; if(nt) nt.href=FEEDBACK_FORM_URL; if(ntw) ntw.style.display=''; }
     else { frame.style.display='none'; if(note) note.style.display=''; if(ntw) ntw.style.display='none'; }
-    m.classList.add('show'); };
-  const close=()=>m.classList.remove('show');
+    m.showModal(); };
+  const close=()=>m.close();
+  document.getElementById('report-issue').onclick=open;
   document.getElementById('feedback-link').onclick=open;
   document.getElementById('fb-x').onclick=close;
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+
 })();
 
 Dashboard.init();
