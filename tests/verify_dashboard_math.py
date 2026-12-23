@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import re
 from itertools import accumulate
+from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -30,10 +31,22 @@ def counts(packed, start, end):
     # Decode only the date offsets, road types and person counts needed here.
     cols = packed["cols"]
     base = dt.date.fromisoformat(packed["day0"])
-    rows = zip(accumulate(cols["day"]), cols["road"], cols["k"], cols["a"], strict=True)
-    for offset, road, killed, injured in rows:
+    # Person codes include travel mode, fatal flag, age group and sex.
+    # The crash-level KABCO counts used for costs can differ from person records.
+    people = []
+    for entry in packed["people"]:
+        codes = [int(code) for code in entry.split(",")]
+        killed = sum((code >> 5) & 1 for code in codes)
+        people.append((killed, len(codes) - killed))
+    differences = Counter()
+    rows = zip(accumulate(cols["day"]), cols["road"], cols["ppl"], cols["k"], cols["a"], strict=True)
+    for offset, road, index, k, a in rows:
         if start <= base + dt.timedelta(days=offset) <= end:
+            killed, injured = people[index] if index != -1 else (0, 0)
+            if (k, a) != (killed, injured):
+                differences[(road, k - killed, a - injured)] += 1
             yield road, killed, injured
+    print("Crash minus person counts by (road, killed, injured)", dict(differences))
 
 
 def check_readme():

@@ -65,6 +65,7 @@ def main():
     print('SPATIAL edition', read('vz_summary.json')['generated'], 'through', end)
     ix = np.array([ids[p[14]] if p[14] is not None else -1 for p in rows])
     ksi = np.array([p[16]+p[17] for p in rows])
+    people = np.array([len(p[23].split(',')) if p[23] else 0 for p in rows])
     road = np.array([p[24] for p in rows])
     assert set(road) <= {0,1,2,3}
     matched = ix >= 0
@@ -87,6 +88,8 @@ def main():
         if read('vz_summary.json')['generated'] == '2026-10-31':
             assert (mask.sum(), (mask & ~matched).sum(), ksi[mask].sum(),
                     ksi[mask & ~matched].sum(), ksi[mask & crossing].sum()) == expected[r], name
+        print('PERSON', name, int(people[mask].sum()), 'unassigned', int(people[mask & ~matched].sum()),
+              'crossing', int(people[mask & crossing].sum()), 'different', int((mask & (ksi != people)).sum()))
         describe(name, mask)
         describe(name+' unmatched', mask & ~matched)
         describe(name+' intersections', mask & crossing)
@@ -106,6 +109,7 @@ def main():
     describe('unassigned to intersection but >5 ft inside one',is_street & ~crossing & missed)
     for col,attr in [(10,'district'),(15,'sn'),(13,'on_txdot')]:
         different = np.array([i>=0 and row[col]!=props[i].get(attr) for row,i in zip(rows,ix)])
+        print('PERSON',attr,int(people[different].sum()))
         describe('point versus location '+attr, different)
     for r in (0,3):
         eligible = np.array([(p['road_class']=='Frontage road')==(r==3) for p in blocks])
