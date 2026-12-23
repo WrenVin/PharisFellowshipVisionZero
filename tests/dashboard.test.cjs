@@ -73,6 +73,7 @@ const production=[
  part('function parsePosition','let position=',ui),
  part('function selectedTally','function stat(',ui),
  read('dashboard-section.js'),
+ read('dashboard-worker.js'),
  part('function _ringHas','function _areaOf'),
  read('dashboard-area.js'),
  read('dashboard-downloads.js')
@@ -147,6 +148,12 @@ async function exercise(assert,read,real,query){
     const packed=name=>JSON.parse(read(name+'.packed.json'));
     vz=JSON.parse(read('vz_summary.json'));
     const city=unpackCrashes(packed('crashes'));
+    // Check every field produced through the worker against the original decoder.
+    const expanded=expandColumns(packed('crashes'));
+    assert.equal(expanded.expanded,true);
+    const rebuilt=unpackCrashes(expanded);
+    assert.equal(rebuilt.length,city.length);
+    for(let i=0;i<city.length;i++)assert.deepEqual(rebuilt[i],city[i]);
     DATA_END=completeMonth(city.reduce((d,p)=>p[7]>d?p[7]:d,''));
     const pinned=vz.generated==='2026-10-31';
     roadsFrom(unpackSegments(packed('segments')).features);

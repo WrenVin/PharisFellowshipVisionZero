@@ -53,12 +53,34 @@ async function main(){
         if(bad.length)errors.push([view,width,bad]);
       }
     }
+    await page.addInitScript(()=>{
+      if(!PerformanceObserver.supportedEntryTypes.includes('longtask'))return;
+      window.dashboardLongTasks=[];
+      new PerformanceObserver(group=>{
+        for(const e of group.getEntries())window.dashboardLongTasks.push([e.startTime,e.duration]);
+      }).observe({type:'longtask'});
+    });
+    async function logDecode(){
+      const stats=await page.evaluate(()=>{
+        const span=performance.getEntriesByName('crash-decoding')[0];
+        const long=window.dashboardLongTasks?.filter(([start,duration])=>start<span.startTime+span.duration&&start+duration>span.startTime);
+        return {elapsed:Math.round(span.duration),maxOverlappingLongTask:long?Math.round(Math.max(0,...long.map(t=>t[1]))):null};
+      });
+      console.log('Crash decode timing (ms)',stats);
+    }
     await load('?street=Westheimer%20Road&view=corridor&map=29.74,-95.46,13');
+    await logDecode();
+    const workerUsed=await page.evaluate(()=>performance.getEntriesByName('crash-worker-ready').length);
+    console.log('Worker completed',workerUsed);
+    assert.equal(workerUsed,1);
     assert.match(await page.locator('#summary').innerText(),/Westheimer Road/);
     assert.match(page.url(),/map=29.74,-95.46,13/);
     assert.match(page.url(),/street=Westheimer[+]Road/);
     const profile=await page.locator('#summary').innerText();
+    await page.route('**/dashboard-worker.js*',r=>r.abort(),{times:1});
     await load('?street=westheimer-road&view=corridor&map=29.74,-95.46,13');
+    await logDecode();
+    assert.equal(await page.evaluate(()=>performance.getEntriesByName('crash-local-decode').length),1);
     assert.equal(await page.locator('#summary').innerText(),profile);
     assert.match(await page.locator('#timing-ready').textContent(),/^[0-9,]+ ms$/);
     await sizes('profile');await audit('profile');

@@ -7,7 +7,12 @@
 function _undelta(a){ const o=new Array(a.length); let s=0; for(let i=0;i<a.length;i++){ s+=a[i]; o[i]=s; } return o; }
 const _segId=n=>'H-'+String(n).padStart(5,'0');
 function unpackCrashes(pk){
-  const c=pk.cols, n=pk.n, lat=_undelta(c.lat), lon=_undelta(c.lon), day=_undelta(c.day), seg=_undelta(c.seg);
+  const steps=crashRowSteps(pk);
+  for(;;){const step=steps.next();if(step.done)return step.value;}
+}
+function* crashRowSteps(pk){
+  const column=a=>pk.expanded?a:_undelta(a);
+  const c=pk.cols, n=pk.n, lat=column(c.lat), lon=column(c.lon), day=column(c.day), seg=column(c.seg);
   const d0=Date.parse(pk.day0+'T00:00:00Z'), F=pk.flagFields, D=pk.districts, rows=new Array(n), dcache=new Map();
   const PPL=(pk.people||[]).map(v=>v.split(',').map(Number));   // people killed/seriously injured: code = 32*killed + 4*age group + sex
   for(let i=0;i<n;i++){
@@ -20,8 +25,41 @@ function unpackCrashes(pk){
     const fl=c.flags[i]; for(let b=0;b<F.length;b++) r[F[b]]=(fl>>b)&1;
     if(c.road) r.push(c.road[i]);   // freeway rows (field 24): road_type 1 = TxDOT freeway main lanes or ramps, 2 = toll road
     rows[i]=r;
+    if((i&4095)===4095)yield;
   }
   return rows;
+}
+async function decodeCrashFile(blob){
+  const started=performance.now();
+  let worker,timeout,expanded;
+  try{
+    if(typeof Worker==='function'){
+      worker=new Worker('dashboard-worker.js?v=dash30');
+      expanded=await new Promise(resolve=>{
+        timeout=setTimeout(()=>resolve(null),20000);
+        worker.onmessage=e=>resolve(e.data);
+        worker.onerror=e=>{e.preventDefault();resolve(null);};
+        worker.onmessageerror=()=>resolve(null);
+        worker.postMessage(blob);
+      });
+    }
+  }catch{expanded=null;}
+  finally{clearTimeout(timeout);worker?.terminate();}
+  // The blob remains available when a content policy blocks workers.
+  performance.mark(expanded?'crash-worker-ready':'crash-local-decode');
+  const steps=crashRowSteps(expanded||JSON.parse(await blob.text()));
+  let start=performance.now();
+  for(;;){
+    const step=steps.next();
+    if(step.done){
+      performance.measure('crash-decoding',{start:started,end:performance.now()});
+      return step.value;
+    }
+    if(performance.now()-start<12)continue;
+    if(globalThis.scheduler?.yield)await scheduler.yield();
+    else await new Promise(resolve=>setTimeout(resolve,0));
+    start=performance.now();
+  }
 }
 function unpackSegments(pk){
   const c=pk.cols, K=pk.keys, sid=_undelta(c.seg_id), xy=pk.xy, feats=new Array(pk.n);
@@ -67,7 +105,7 @@ function loadFwy(){
   if(!_fwyLoad) _fwyLoad=Promise.all([
       loadRecordFile('freeway_crashes.packed.json'),
       loadRecordFile('freeway_sections.packed.json')])
-    .then(([pk,sk])=>{ const fc=unpackSegments(sk); registerSegs(fc.features, true); geo.addData(fc); traffic.indexRoads(); fwyPts=unpackCrashes(pk).filter(covered); buildStreetIndex(); })
+    .then(([pk,sk])=>{ const fc=unpackSegments(sk); registerSegs(fc.features, true); geo.addData(fc); traffic.indexRoads(); fwyPts=pk.filter(covered); buildStreetIndex(); })
     .catch(e=>{ _fwyLoad=null; throw e; });
   return _fwyLoad;
 }
@@ -133,6 +171,7 @@ async function loadRecordFile(file,retry=true){
   try{
     response=await fetch(file,{cache:'no-cache'});
     if(!response.ok) throw new Error(file+' returned '+response.status);
+    if(file==='crashes.packed.json'||file==='freeway_crashes.packed.json')return await decodeCrashFile(await response.blob());
     return await response.json();
   }catch(error){
     if(!retry || (response && response.status<500 && response.status!==408 && !(error instanceof TypeError))) throw error;
@@ -169,7 +208,7 @@ const requiredFiles=['vz_summary.json','boundary.geojson','segments.packed.json'
 return Promise.all(requiredFiles.map(async file=>{
   const raw=await loadRecordFile(file);
   progress('Loading Houston records, file '+(++completed)+' of '+requiredFiles.length);
-  if(file==='crashes.packed.json')return unpackCrashes(raw);
+  if(file==='crashes.packed.json')return raw;
   if(file.endsWith('.packed.json'))return unpackSegments(raw);
   return raw;
 })).then(async ([summary,bnd,seg,hin,points,ixs,dists,sns])=>{
