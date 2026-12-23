@@ -1004,3 +1004,16 @@ body[data-page=rankings] .section-heading p {font-size:.925rem}
   .coverage-table th:first-child {width:26%}
   .coverage-table th:nth-child(3) {width:28%}
 }
+
+.references {border-top:var(--rule);margin-top:26px}
+.ref-options,.ref-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ref-options {border:var(--rule);border-radius:6px;gap:0;background:white;padding:3px}
+.ref-options button,.ref-actions :is(button,a) {color:var(--act-dk);font:600 .9rem var(--sans);min-height:42px;padding:9px 13px;border-radius:4px;margin:0}
+.ref-options button {flex:1}
+.ref-options [aria-pressed=true],#cite {background:var(--act-dk);color:white}
+#citation {padding:14px 16px;margin:12px 0;border:var(--rule);border-radius:5px;background:white;color:var(--ink);font-size:.92rem;overflow-wrap:anywhere;user-select:all}
+#citation.bibtex {white-space:pre-wrap;font: .82rem/1.55 monospace}
+.ref-actions a {display:flex;align-items:center;text-decoration:underline}
+.ref-actions button:hover {text-decoration:underline}
+#cite-status {display:block;min-height:24px;color:var(--act-dk);font-size:.875rem;margin-top:6px}
+.references p {font-size:.875rem}

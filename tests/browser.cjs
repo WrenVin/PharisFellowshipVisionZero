@@ -96,6 +96,15 @@ async function main(){
     await page.locator('#rank-next').click();assert.match(page.url(),/page=3/);
     await sizes('rankings');await audit('rankings');
     await page.locator('.method-link').click();await audit('methods');
+    assert.match(await page.locator('#citation').innerText(),/Houston traffic crash dashboard/);
+    await page.locator('[data-ref=bib]').click();
+    const reference=await page.locator('#citation').textContent();
+    assert(reference.startsWith('@misc{HoustonCrash'));
+    assert(reference.includes(app+'#methods'));
+    assert(!reference.includes('roads=freeways'));
+    const [bib]=await Promise.all([page.waitForEvent('download'),page.locator('#save-ref').click()]);
+    assert.equal(fs.readFileSync(await bib.path(),'utf8').trim(),reference);
+    await sizes('citation');
     unavailable=true;
     await page.goto(app+'?y=2025');
     await page.waitForSelector('#reload-link');

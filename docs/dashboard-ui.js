@@ -562,12 +562,6 @@ const Dashboard = (() => {
       if(!$('roads').disabled)setChoice('roads',roads);
     }).observe($('fwy-note'),{childList:true,subtree:true});
     Rankings.init();
-    $('cite').onclick=async()=>{
-      const url=new URL(location.href);url.search='';url.hash='methods';
-      const citation='Houston Traffic Crash Dashboard. Pharis Fellowship, University of Houston. '+(edition?edition+' edition. ':'')+'Source: TxDOT Crash Records Information System. '+url.href;
-      try{await navigator.clipboard.writeText(citation);$('cite').textContent='Citation copied';}
-      catch(e){$('citation').hidden=false;$('citation').value=citation;$('citation').select();}
-    };
     searchInit();
     TrendCharts.init();
     map.on('moveend',()=>{
@@ -585,6 +579,51 @@ const Dashboard = (() => {
     window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(readyForInput&&page==='map')restorePosition();},200);});
     if(routes.includes(firstPage)) route(firstPage,false);
   }
+  function setupCitations(generated,edition){
+    const url=new URL(location.href);
+    url.search='';url.hash='methods';
+    const date=new Date(generated+'T12:00:00').toLocaleDateString('en-US',{dateStyle:'long'});
+    const accessed=new Date().toLocaleDateString('en-US',{dateStyle:'long'});
+    const title='Houston traffic crash dashboard';
+    const publisher='Pharis Fellowship, University of Houston';
+    const bib=[
+      '@misc{HoustonCrash'+generated.replaceAll('-','')+',',
+      '  title = {{Houston Traffic Crash Dashboard}},',
+      '  year = {'+generated.slice(0,4)+'},',
+      '  howpublished = {'+publisher+'},',
+      '  url = {'+url.href+'},',
+      '  note = {'+edition+' edition. TxDOT CRIS records through '+DATA_END+'. Accessed '+accessed+'}',
+      '}'
+    ].join('\n');
+    const preview=$('citation'),save=$('save-ref'),notice=$('cite-status');
+    save.href='data:application/x-bibtex;charset=utf-8,'+encodeURIComponent(bib+'\n');
+    save.download='houston-crash-dashboard-'+generated+'.bib';
+    const controls=all('[data-ref]');
+    function show(format){
+      controls.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.ref===format)));
+      preview.classList.toggle('bibtex',format==='bib');
+      if(format==='bib')preview.textContent=bib;
+      else {
+        const name=document.createElement('em');
+        name.textContent=title;
+        preview.replaceChildren(name,' ['+edition+' edition, interactive dashboard]. ('+date+'). '+publisher+'. Retrieved '+accessed+', from '+url.href);
+      }
+      notice.textContent='';
+    }
+    controls.forEach(button=>button.onclick=()=>show(button.dataset.ref));
+    $('cite').onclick=async()=>{
+      try{await navigator.clipboard.writeText(preview.textContent);notice.textContent='Citation copied.';}
+      catch{
+        preview.focus();
+        const selection=window.getSelection();
+        selection.selectAllChildren(preview);
+        notice.textContent='Citation selected. Use your device’s copy command.';
+      }
+    };
+    show('apa');
+    $('citation-loading').hidden=true;
+    $('citation-controls').hidden=false;
+  }
   function ready(){
     readyForInput=true;
     setupDates();
@@ -593,6 +632,7 @@ const Dashboard = (() => {
     if(vz.generated){
       edition=new Date(vz.generated+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
       $('release').textContent=edition+' edition';
+      setupCitations(vz.generated,edition);
       $('data-asof').textContent='TxDOT crash records (CRIS), compiled '+edition;
     }
     if(fullSpan()){
@@ -604,6 +644,7 @@ const Dashboard = (() => {
   }
   function failed(){
     readyForInput=false;
+    $('citation-loading').textContent='Edition information unavailable. Reload to retry.';
     $('summary').removeAttribute('aria-busy');
     $('fields').inert=true;
     $('export-btn').disabled=$('share').disabled=$('report-btn').disabled=true;

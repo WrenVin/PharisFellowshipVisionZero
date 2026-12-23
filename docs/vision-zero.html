@@ -254,7 +254,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=coverage1">
+<link rel="stylesheet" href="dashboard.css?v=dash3">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -680,8 +680,23 @@
       <a href="dashboard-fields.csv" download>Download field dictionary (CSV)</a>
       <a href="https://github.com/WrenVin/PharisFellowshipVisionZero/blob/main/DASHBOARD_GUIDE.md">Read the dashboard field guide</a>
       <a href="https://github.com/WrenVin/PharisFellowshipVisionZero">View the source code</a>
-      <button id="cite" class="bordered"><i data-icon="share"></i>Copy citation for this edition</button>
-      <textarea id="citation" aria-label="Dashboard citation" hidden readonly rows="6"></textarea>
+      <section class="references" aria-labelledby="citation-heading">
+        <h2 id="citation-heading">Cite this edition</h2>
+        <p id="citation-loading">Checking the edition date…</p>
+        <div id="citation-controls" hidden>
+          <div class="ref-options" role="group" aria-label="Citation format">
+            <button data-ref="apa" aria-pressed="true">APA</button>
+            <button data-ref="bib" aria-pressed="false">BibTeX</button>
+          </div>
+          <div id="citation" tabindex="0" role="region" aria-label="Citation preview"></div>
+          <div class="ref-actions">
+            <button id="cite">Copy citation</button>
+            <a id="save-ref" download>Save BibTeX</a>
+          </div>
+          <span id="cite-status" role="status"></span>
+          <p>Use Share on the map, rankings or trends to include your filtered view alongside the citation.</p>
+        </div>
+      </section>
     </aside>
   </article>
 </main>
@@ -822,7 +837,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=clean1"></script>
-<script src="dashboard-ui.js?v=clean1"></script>
+<script src="dashboard-ui.js?v=dash3"></script>
 <script src="dashboard-trends.js?v=clean1"></script>
 <script src="dashboard-rankings.js?v=clean1"></script>
 <script src="dashboard-report.js?v=clean1"></script>
