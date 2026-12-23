@@ -663,7 +663,7 @@ body[data-page=trends] .below .note:empty {display:none}
 .mode-track {grid-column:1/-1;background:#edf2f4;height:13px;border-radius:2px}
 .mode-track i {display:block;background:#206e91;height:100%;border-radius:2px;transition:width .19s}
 .mode-row[aria-pressed=true],.mode-row:not(:disabled):hover {color:var(--act);background:#ebf5f9;text-decoration:none}
-.mode-row[aria-pressed=true] {box-shadow:inset 3px 0 var(--act)}
+.mode-row[aria-pressed=true] span:first-child {font-weight:700}
 #mode-bars:has([aria-pressed=true]) [aria-pressed=false] i {background:#b5cbd6}
 .heat-scroll {padding:3px;margin:-3px;overflow:auto}
 #hour-grid {display:grid;grid-template-columns:42px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
@@ -684,7 +684,6 @@ body[data-page=trends] .below .note:empty {display:none}
 .below .hb-off .hb-f {background:#95afbb}
 .below .hb-off .hb-s {background:#c7d7df}
 .below .hb-on,.below .hb-click:hover {background:#eaf4f8;color:var(--act-dk)}
-.below .hb-on {box-shadow:inset 3px 0 var(--act)}
 .below .hbh {font-weight:600;font-size:.8rem!important}
 .below :is(#facbars,#eqbars) .hb-f {background:#206e91}
 .below #facbars .hb-off .hb-f {background:#acc3cf}
@@ -843,7 +842,7 @@ body[data-page=rankings] .section-heading p {font-size:.925rem}
 #rank-table tr+tr,#rank-table tbody {border-top:1px solid #dce6eb}
 #rank-table tbody tr {cursor:pointer}
 #rank-table tbody tr:is(:hover,:focus-within,.selected-row) {background:#edf6fa}
-#rank-table .selected-row td:first-child {box-shadow:inset 3px 0 var(--act)}
+#rank-table .selected-row .rank-name {font-weight:700}
 #rank-table .rank-name {text-align:left;color:var(--act-dk);font-weight:600;overflow-wrap:anywhere}
 #rank-table tr:hover .rank-name {color:var(--act);text-decoration:underline}
 .road-tag {display:inline-block;font-size:.70rem;vertical-align:1px;font-weight:600;line-height:1.6;padding:0 5px;color:#536771;background:#edf2f4;border-radius:3px;margin-left:7px;white-space:nowrap}
