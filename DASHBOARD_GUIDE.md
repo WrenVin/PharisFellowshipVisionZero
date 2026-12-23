@@ -4,6 +4,12 @@
 [Download the CSV field dictionary](https://wrenvin.github.io/PharisFellowshipVisionZero/dashboard-fields.csv)
 [Read the location audit](tests/SPATIAL.md)
 
+## Link to a place
+
+[Westheimer Road](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?street=Westheimer+Road) and [Council District C](https://wrenvin.github.io/PharisFellowshipVisionZero/vision-zero.html?council-district=C) open directly. Select a street within a district to see only the part in that district. Share keeps the filters and active view.
+
+Old links with encoded spaces or the district parameter still work. Street names ignore capitalization. A hyphen can stand for a space if the name is unambiguous. Exact names take priority.
+
 ## Reproduce a published figure
 
 1. Choose the date range, geography, road coverage, measure and any additional filters.

@@ -19,7 +19,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 04. Publish a release and correction history with a way to report data issues.
 - [x] 05. Make methodology topics directly linkable and explain coverage, reporting lag and incomplete periods.
 - [ ] 06. Retain existing fellowship and university credits. Personal biography deferred until the public byline is approved.
-- [ ] 07. Add readable links for streets and council districts while preserving legacy URLs.
+- [x] 07. Add readable links for streets and council districts while preserving legacy URLs.
 - [x] 08. Keep the current GitHub Pages address, as requested. No domain change planned.
 
 ## 1.2  |  Comparisons

@@ -626,7 +626,7 @@
       </section>
       <h2 id="methods-rankings">What do the street rankings measure?</h2>
       <p>Street rankings and profiles count people killed or seriously injured along the entire street, including all approaches at its intersections. With All crashes selected, they count crashes instead. A crash at Westheimer Road and Hayes Road appears in both street totals and in the separate intersection ranking. Citywide and area totals count each person or crash once, so adding street totals will overcount.</p>
-      <div class="example-head"><a href="vision-zero.html?street=Westheimer%20Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
+      <div class="example-head"><a href="vision-zero.html?street=Westheimer+Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
       <table class="example"><caption class="sr-only">Westheimer Road, October 2026 edition. All travel modes on surface streets.</caption><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead>
       <tbody><tr><th>Between intersections</th><td>43</td><td>84</td><td>127</td></tr><tr><th>At intersections</th><td>63</td><td>283</td><td>346</td></tr><tr><th>Full street (ranked)</th><td>106</td><td>367</td><td>473</td></tr></tbody></table>
       <p class="example-note">Worked example from the October 2026 edition, all travel modes and surface streets only. Dashboard filters do not change this example.</p>
@@ -1597,7 +1597,7 @@ function syncURL(){
   if(ageSel) q.push('age='+ageSel);
   if(sexSel) q.push('sex='+sexSel);
   if(facSel) q.push('cf='+facSel);
-  if(district!=null) q.push('district='+encodeURIComponent(district));
+  if(district!=null) q.push('council-district='+encodeURIComponent(district));
   if(sn!=null) q.push('sn='+sn);   // mutually exclusive with district; only one is ever set
   if(poly) q.push('area='+poly.type+':'+encodeURIComponent(poly.id));
   if(owner!=='all') q.push('owner='+owner);
@@ -1606,7 +1606,7 @@ function syncURL(){
   if(selSeg!=null && selSeg.seg_id!=null) q.push('seg='+encodeURIComponent(selSeg.seg_id));
   else if(selStreet!=null){
     if(selStreet.startsWith('__seg__')) q.push('seg='+encodeURIComponent(selStreet.slice(7)));
-    else q.push('street='+encodeURIComponent(selStreet));
+    else q.push(new URLSearchParams({street:selStreet}).toString());
   }
   for(const key of ['hin','schools','parks']) if(document.getElementById(key).checked) q.push(key+'=1');
   Dashboard.savePosition(q);
@@ -1650,7 +1650,7 @@ function applyURL(){
   const ym=p.get('ym');   // continuous month range replaces the year filter
   if(ym && /^\d+-\d+$/.test(ym)){ let [a,b]=ym.split('-').map(Number); if(a>b)[a,b]=[b,a]; if(a<=lastDataMonth() && b>=vz.years[0]*12) setDateRange(Math.max(a,vz.years[0]*12),Math.min(b,lastDataMonth())); }
   syncDerived();
-  const d=p.get('district');
+  const d=(p.get('council-district') || p.get('district') || '').trim().toUpperCase();
   if(d && distFeats.length && distFeats.some(f=>f.properties.DISTRICT===d)){
     const sel=document.getElementById('district'); if(sel) sel.value=d;
     selectDistrict(d);
@@ -1665,7 +1665,16 @@ function applyURL(){
     return ()=>{ const props=traffic.byId.get(seg)?.feature.properties;
       if(props) selectSeg(props,true,false); };
   }
-  if(street!=null){ return ()=>selectStreet(streetCase[street.toLowerCase()]||street, false); }
+  if(street!=null) return ()=>{
+    const key=street.trim().toLowerCase();
+    // Preserve exact names, including real hyphens. A typed alias must be unique.
+    let name=Object.hasOwn(streetCase,key)?streetCase[key]:null;
+    if(!name && key.includes('-')){
+      const matches=Object.keys(streetCase).filter(s=>s.replace(/ +/g,'-')===key);
+      if(matches.length===1)name=streetCase[matches[0]];
+    }
+    if(name) selectStreet(name,false);
+  };
   return null;
 }
 let countsFor=null, corridorFor=null, overviewTally=null;

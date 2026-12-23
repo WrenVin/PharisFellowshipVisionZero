@@ -76,7 +76,12 @@ async function exercise(assert,read,real,query){
   applyURL();
   assert(wantFwy);assert.deepEqual([...selY],[2024,2025]);assert.deepEqual([...selD],[0,1,2,3,4]);
   selStreet='Westheimer Road';syncURL();
-  assert.equal(saved,'/vision-zero.html?mode=ped&y=2024.2025&dw=0.1.2.3.4&street=Westheimer%20Road#trends');
+  assert.equal(saved,'/vision-zero.html?mode=ped&y=2024.2025&dw=0.1.2.3.4&street=Westheimer+Road#trends');
+  district='C';selStreet='A+B & Main';syncURL();
+  const url=new URL(saved,'https://dashboard.test');
+  assert.equal(url.searchParams.get('street'),selStreet);
+  assert.equal(url.searchParams.get('council-district'),'C');
+  district=null;
   selStreet=null;mode='all';selD.clear();selY.clear();
   const features=[],layers=new Map();
   geo={eachLayer:fn=>layers.forEach(fn)};traffic={byId:layers};

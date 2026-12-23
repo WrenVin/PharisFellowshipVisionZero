@@ -48,6 +48,10 @@ async function main(){
     await load('?street=Westheimer%20Road&view=corridor&map=29.74,-95.46,13');
     assert.match(await page.locator('#summary').innerText(),/Westheimer Road/);
     assert.match(page.url(),/map=29.74,-95.46,13/);
+    assert.match(page.url(),/street=Westheimer[+]Road/);
+    const profile=await page.locator('#summary').innerText();
+    await load('?street=westheimer-road&view=corridor&map=29.74,-95.46,13');
+    assert.equal(await page.locator('#summary').innerText(),profile);
     await sizes('profile');await audit('profile');
     await page.locator('#reset-views').click();
     assert(!new URL(page.url()).searchParams.has('map'));
@@ -117,7 +121,11 @@ async function main(){
     assert.match(await page.locator('#coverage-period').innerText(),/September 2026/);
     await page.goBack();
     assert.equal(new URL(page.url()).hash,'#methods');
-    await load('?mode=ped#methods-sources');
+    await load('?district=C&mode=ped#methods-sources');
+    assert.match(page.url(),/council-district=C/);
+    const districtLink=page.url();
+    await load(districtLink.slice(app.length));
+    assert.equal(await page.locator('#district').inputValue(),'C');
     await page.waitForSelector('details[open] #methods-sources');
     await page.locator('#return-view').click();
     assert.equal(new URL(page.url()).searchParams.get('mode'),'ped');
