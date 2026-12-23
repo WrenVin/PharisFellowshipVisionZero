@@ -44,7 +44,7 @@ Work proceeds in order within each release. Each checked item represents a separ
 - [x] 20. Generate council district fact sheets.
 - [x] 21. Generate neighborhood safety profiles.
 - [x] 22. Publish a documented, versioned public data API.
-- [ ] 23. Add Spanish navigation, labels, explanations and accessible controls.
+- [x] 23. Add Spanish navigation, labels, explanations and accessible controls.
 - [ ] 24. Organize a public landing page for the dashboard, annual findings and data resources.
 
 ## Engineering and verification

@@ -366,11 +366,12 @@ const Dashboard = (() => {
   function syncSearch(){
     const q=$('search');
     q.value=selIds.size?scopeName():areaName()||'';
+    if(document.documentElement.lang==='es')q.value=q.value.replace(/^District ([A-K])$/,'Distrito $1');
     $('searchnote').textContent='';
     $('clear-query').hidden=!q.value;
   }
   function suggest(){
-    const raw=$('search').value, q=normalize(raw).replace(/^council district /,'district ');
+    const raw=$('search').value, q=normalize(raw).replace(/^(?:council district|distrito municipal|distrito) /,'district ');
     $('clear-query').hidden=!raw && !selIds.size && !areaName();
     $('searchnote').textContent='';cursor=-1;
     if(!q){dismiss();choices=[];return;}
@@ -563,6 +564,21 @@ const Dashboard = (() => {
     });
   }
   function init(){
+    const language=$('language-link'),spanish=new URLSearchParams(location.search).get('lang')==='es';
+    if(spanish){
+      language.querySelector('span').textContent='English';
+      language.querySelector('abbr').textContent='EN';
+      language.lang='en';
+      language.title='English';
+      language.setAttribute('aria-label','Switch to English');
+    }
+    language.onclick=()=>{
+      if(readyForInput)syncURL();
+      const target=new URL(location.href);
+      if(spanish)target.searchParams.delete('lang');
+      else target.searchParams.set('lang','es');
+      location.assign(target.href);
+    };
     all('[data-icon]').forEach(el=>{
       el.setAttribute('aria-hidden','true');
       el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">'+icons[el.dataset.icon]+'</svg>';

@@ -252,9 +252,18 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash20">
+<link rel="stylesheet" href="dashboard.css?v=dash23">
 </head>
 <body data-page="map">
+<script>
+if(new URLSearchParams(location.search).get('lang')==='es'){
+  document.documentElement.lang='es';
+  const catalog=document.createElement('script');
+  catalog.src='dashboard-es.js?v=dash23';
+  catalog.onerror=()=>{document.documentElement.lang='en';};
+  document.head.append(catalog);
+}
+</script>
 <script>if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embedded');</script>
 <header id="embed-bar">
   <div><strong id="embed-title">Houston Traffic Crash Dashboard</strong><p id="embed-caption" role="status">Loading crash data…</p></div>
@@ -267,6 +276,7 @@
       <img src="houston-mark.svg" width="52" height="52" alt="">
       <span>Houston Traffic Crash Dashboard<small>Pharis Fellowship, University of Houston</small></span>
     </a>
+    <button type="button" id="language-link" lang="es" aria-label="Cambiar a español" title="Español"><span>Español</span><abbr>ES</abbr></button>
     <button id="options" aria-label="Dashboard menu" aria-controls="actions" aria-expanded="false"><i data-icon="menu"></i></button>
     <div id="actions">
       <a class="method-link" href="#methods" data-page="methods"><i data-icon="book"></i>Data &amp; methods</a>
@@ -654,7 +664,7 @@
       <div class="tip">People killed or seriously injured in crashes in neighborhoods (Census block groups) at each income level, per 100,000 people who live there, per year. Some people hurt do not live where the crash happened. Income is from the 2023 American Community Survey and covers the Harris County part of Houston.</div>
     </div>
     <section id="figures" class="wide" aria-labelledby="fig-title">
-      <div><h2 id="fig-title">Download a chart</h2><p>Includes the selected records, filters and data source.</p></div>
+      <div><h2 id="fig-title">Download a chart</h2><p>Includes the selected records, filters and data source.</p><p class="es-note" lang="es">Las gráficas se descargan en inglés.</p></div>
       <label>Chart
         <select id="figure-type">
           <option value="time">Totals over time</option><option>Travel mode</option>
@@ -840,7 +850,7 @@
 <dialog id="downloads" aria-labelledby="download-title">
   <form method="dialog"><button aria-label="Close downloads" autofocus><i data-icon="close"></i></button></form>
   <div class="eyebrow">Filtered data</div>
-  <h2 id="download-title">Download locations</h2>
+  <h2 id="download-title">Download locations</h2><p class="es-note" lang="es">Los nombres de los campos se conservan en inglés.</p>
   <p id="download-scope"></p>
   <p>One record per block, intersection or freeway section. Shared crossings count once. Unassigned records have no geometry. Sum the <b>total</b> column to match the dashboard.</p>
   <button data-format="csv"><i data-icon="download"></i>CSV <span>Spreadsheet</span></button>
@@ -889,7 +899,7 @@
       <button aria-pressed="false" aria-controls="rc-settings">Filters &amp; map</button>
     </div>
     <div class="rc-body">
-      <div id="rc-content">
+      <div id="rc-content"><p class="es-note" lang="es">El informe PDF se genera en inglés.</p>
         <label class="rc-field"><span>Report title</span><input type="text" id="rc-title" maxlength="140" autocomplete="off" /></label>
         <section class="rc-scope">
           <div><h3 id="rc-scope-title"></h3><p id="rc-scope-detail"></p></div>
@@ -984,7 +994,7 @@
 <script src="dashboard-downloads.js?v=dash21"></script>
 <script src="dashboard-section.js?v=dash14"></script>
 <script src="dashboard-area.js?v=dash13"></script>
-<script src="dashboard-ui.js?v=dash19"></script>
+<script src="dashboard-ui.js?v=dash23"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-figures.js?v=dash18"></script>
@@ -1721,6 +1731,7 @@ function syncURL(){
   Dashboard.savePosition(q);
   Rankings.save(q);
   TrendCharts.save(q);
+  if(new URLSearchParams(location.search).get('lang')==='es')q.push('lang=es');
   const embedded=new URLSearchParams(location.search).get('embed')==='1';
   if(embedded)q.push('embed=1');
   const url=location.pathname+(q.length?'?'+q.join('&'):'')+location.hash;
