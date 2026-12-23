@@ -91,6 +91,7 @@ const TrendCharts=(()=>{
     $('trend-leg').innerHTML=legKS();
     $('trend-sub').textContent=year?'Select a bar to focus on one year.':'Select a month to compare it across years.';
     showComparison(matched);
+    drawPeriods();
   }
   function travel(counts,deaths,unique){
     const keys=['veh','ped','bike'], el=$('mode-bars');
@@ -164,10 +165,61 @@ const TrendCharts=(()=>{
     $('heat-value').textContent=grid.dataset.caption=caption;
 
   }
+  const periodBox=$('period-compare');
+  const periodFields=Array.from(periodBox.querySelectorAll('select'));
+  const periodValues=()=>periodFields.map(el=>Number(el.value));
+  const monthCode=m=>Math.floor(m/12)+'-'+String(m%12+1).padStart(2,'0');
+  function setupPeriods(){
+    const start=vz.years[0]*12,end=lastDataMonth(),current=end-end%12;
+    const saved=new URLSearchParams(location.search).get('compare')?.split(',');
+    const codes=new Map();
+    for(let m=start;m<=end;m++)codes.set(monthCode(m),m);
+    const valid=saved?.length===4 && saved.every(key=>codes.has(key));
+    const defaults=valid?saved.map(k=>codes.get(k)):[current-12,end-12,current,end];
+    const options=Array.from(codes.values(),m=>'<option value="'+m+'">'+ymStr(m,false)+'</option>').join('');
+    for(const [i,el] of periodFields.entries()){
+      el.innerHTML=options;
+      el.value=String(Math.max(start,defaults[i]));
+      el.onchange=()=>{drawPeriods();syncURL();};
+    }
+    periodBox.open=valid;
+    periodBox.ontoggle=()=>{drawPeriods();syncURL();};
+  }
+  function drawPeriods(){
+    if(!periodBox.open)return;
+    const [a,b,c,d]=periodValues(),table=$('period-results'),feedback=$('period-feedback');
+    table.hidden=true;
+    if(a>b||c>d){
+      feedback.textContent='The start month must come before or equal the end month in each period.';
+      return;
+    }
+    const [first,second]=periodTotals([[a,b],[c,d]],chartRows());
+    if(!first.months||!second.months){
+      feedback.textContent='The month filter excludes an entire period. Choose different dates or clear that filter.';
+      return;
+    }
+    const notes=[];
+    if(Math.max(a,c)<=Math.min(b,d))notes.push('The periods overlap. Shared months count in both periods.');
+    if(first.months!==second.months)notes.push('These periods have different lengths.');
+    if(selM.size)notes.push('Included months are limited by the month filter.');
+    feedback.textContent=notes.join(' ');
+    const row=(label,x,y,digits=0)=>{
+      const number=n=>n.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+      const delta=y-x;
+      return '<tr><th scope="row">'+label+'</th><td>'+number(x)+'</td><td>'+number(y)+'</td><td>'+(delta>0?'+':'')+number(delta)+'</td></tr>';
+    };
+    table.querySelector('caption').textContent=sev==='all'?'Reported crashes':'People killed or seriously injured';
+    table.tBodies[0].innerHTML=row('Months',first.months,second.months)+row('Observed',first.count,second.count)+row('Annualized',first.annual,second.annual,1);
+    table.hidden=false;
+  }
   function init(){
     $('ytd-filter').onclick=()=>{toggleMatchedMonths();render();};
     for(const b of $('time-grain').children)b.setAttribute('aria-pressed',b.dataset.period===period);
     for(const b of $('time-grain').children) b.onclick=()=>choosePeriod(b.dataset.period);
   }
-  return {save(q){if(period==='month')q.push('period=month');},init,headline,time,travel,heat};
+  function save(q){
+    if(period==='month')q.push('period=month');
+    if(periodBox.open)q.push('compare='+periodValues().map(monthCode).join(','));
+  }
+  return {save,setupPeriods,init,headline,time,travel,heat};
 })();

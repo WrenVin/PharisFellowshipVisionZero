@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash9">
+<link rel="stylesheet" href="dashboard.css?v=dash10">
 </head>
 <body data-page="map">
 <a class="skip-content" href="#results">Skip to results</a>
@@ -545,6 +545,27 @@
       <div class="sub" id="mode-sub">Killed or seriously injured</div>
       <div id="mode-bars"></div>
     </div>
+    <details id="period-compare" class="wide comparison">
+      <summary>Compare two periods</summary>
+      <p>These dates replace the date range for this table only. All other filters apply, including the month of year. Share saves both periods.</p>
+      <div class="period-fields">
+        <fieldset><legend>First period</legend>
+          <label>From<select id="first-from"></select></label>
+          <label>Through<select id="first-to"></select></label>
+        </fieldset>
+        <fieldset><legend>Second period</legend>
+          <label>From<select id="second-from"></select></label>
+          <label>Through<select id="second-to"></select></label>
+        </fieldset>
+      </div>
+      <p id="period-feedback" role="status"></p>
+      <table id="period-results" hidden>
+        <caption></caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Change</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p>Annualized counts equal the observed count divided by the number of included months, multiplied by 12. They can be sensitive to seasonal differences and short periods. Change is the second value minus the first.</p>
+    </details>
     <div class="card span2" data-card="when">
       <h3>Day and time <button class="info" onclick="toggleTip(this)" aria-label="About the day and time chart">i</button></h3>
       <div class="sub" id="when-sub"></div>
@@ -886,7 +907,7 @@
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=clean1"></script>
 <script src="dashboard-ui.js?v=dash5"></script>
-<script src="dashboard-trends.js?v=dash9"></script>
+<script src="dashboard-trends.js?v=dash10"></script>
 <script src="dashboard-rankings.js?v=clean1"></script>
 <script src="dashboard-report.js?v=clean1"></script>
 <script>
@@ -1461,6 +1482,7 @@ Promise.all(requiredFiles.map(async file=>{
   try{fitCity();}catch(e){}
   buildStreetIndex();
   setupWhenUI();
+  TrendCharts.setupPeriods();
   { const sp=fullSpan(); if(sp) document.querySelectorAll('.data-span').forEach(e=>e.textContent=sp); }   // date range from the data, never typed
   populationReady=population();
   map.invalidateSize();
@@ -1943,6 +1965,7 @@ function resetAll(){
   mode='all'; sev='ksi'; view='streets'; owner='all'; ymLo=ymHi=null;
   selY.clear(); selM.clear(); selD.clear(); selH.clear(); syncDerived();   // all time facets back to full
   lightSel=ageSel=sexSel=facSel=0; Rankings.reset();
+  document.getElementById("period-compare").open=false;
   selStreet=null; selSeg=null; selIds=new Set();
   const setR=(name,val)=>{ const el=document.querySelector('input[name='+name+'][value="'+val+'"]'); if(el) el.checked=true; };
   setR('sev','ksi'); setR('view','streets'); setR('owner','all');
@@ -2253,6 +2276,21 @@ function toggleMatchedMonths(){
   const clear=sameMonths();
   selM.clear();
   if(!clear)for(const m of matchingMonths())selM.add(m);
+}
+function periodTotals(windows,rows){
+  const totals=windows.map(([from,to])=>{
+    let months=0;
+    for(let m=from;m<=to;m++)if(!selM.size||selM.has(m%12+1))months++;
+    return {months,count:0,annual:null};
+  });
+  for(const p of rows){
+    const m=p[6]*12+Number(p[7].slice(5,7))-1;
+    if(!windows.some(([lo,hi])=>lo<=m&&m<=hi)||!timeOk(p,'year')||!inLens(p))continue;
+    const [a,b]=wts(p);
+    windows.forEach(([lo,hi],i)=>{if(lo<=m&&m<=hi)totals[i].count+=a+b;});
+  }
+  for(const t of totals)if(t.months)t.annual=t.count*12/t.months;
+  return totals;
 }
 // --- stacked-bar charts (killed + seriously injured), all mode/year aware -----
 function inLens(p){ return modeOkP(p) && inArea(p) && ownerOkP(p) && selOk(p); }   // lens + district + owner + selection (no severity filter)

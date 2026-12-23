@@ -157,6 +157,16 @@ async function exercise(assert,read,real,query){
   const d=recalc();
   assert.deepEqual([d.total,d.crashesInMode,d.loss,d.cost.econ],[5,3,84,2*1606644+3*172179]);
   assert.equal(corrTotal.westheimer,5);
+  const jan=2025*12;
+  selY.add(2024);
+  assert.deepEqual(periodTotals([[jan,jan+1],[jan,jan+2]],pts),
+    [{months:2,count:0,annual:0},{months:3,count:5,annual:20}]);
+  selY.clear();selM.add(3);
+  assert.deepEqual(periodTotals([[jan,jan+1],[jan,jan+2]],pts),
+    [{months:0,count:0,annual:null},{months:1,count:5,annual:60}]);
+  selM.clear();sev='all';
+  assert.equal(periodTotals([[jan,jan+2]],pts)[0].count,4);
+  sev='ksi';
   assert.deepEqual(rankStreets().map(r=>[r.nm,r.t,r.L.ft]),[['Westheimer',5,10560],['Hayes',3,5280]]);
   assert.equal(rankIntersections()[0].t,3);
   owner='city';assert.equal(recalc().total,4);owner='all';

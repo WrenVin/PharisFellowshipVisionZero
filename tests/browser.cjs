@@ -108,6 +108,18 @@ async function main(){
     await sizes('matched months');
     await page.locator('#ytd-filter').click();
     await page.waitForFunction(()=>!new URLSearchParams(location.search).has('mo'));
+    await page.locator('#period-compare summary').click();
+    await page.waitForSelector('#period-results');
+    const comparison=page.locator('#period-results tbody tr').nth(1);
+    assert.equal(await comparison.locator('td').first().innerText(),value);
+    const link=page.url();
+    assert.match(link,/compare=2025-01,2025-09,2026-01,2026-09/);
+    await sizes('compare periods');await audit('compare periods');
+    await page.locator('#first-to').selectOption(String(2024*12));
+    assert(await page.locator('#period-results').isHidden());
+    await load(link.slice(app.length));
+    await page.waitForSelector('#period-results');
+    assert.equal(await comparison.locator('td').first().innerText(),value);
     await load('?fwy=1&list=freeways&sort=f&page=2#rankings');
     await page.waitForSelector('#rank-table tr[data-entry]');
     assert.match(await page.locator('#rank-range').innerText(),/^11 to 20/);
