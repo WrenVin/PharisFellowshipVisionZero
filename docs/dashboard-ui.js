@@ -245,6 +245,10 @@ const Dashboard = (() => {
       line.className='street-rank';
       line.textContent=localized('Rank by count among matching streets','Posición por total entre las calles filtradas')+
         ' '+fmt(rank.rank)+localized(' of ',' de ')+fmt(rank.total);
+      if(view==='corridor' && perMile){
+        const value=streetPaint[selStreet.toLowerCase()]?.value;
+        if(value!=null)line.textContent=fmt(value)+localized(' per mile. ',' por milla. ')+line.textContent;
+      }
       $('summary').querySelector('.place').append(line);
     }
     const groups=[d.intersections,d.blocks].map(values=>[...values].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]))));
@@ -384,7 +388,12 @@ const Dashboard = (() => {
     if(!readyForInput) return;
     const selected=selIds.size>0, points=view==='points',corr=view==='corridor';
     let heading=sev==='all'?'Reported crashes':'People killed or seriously injured';
-    let note=corr?'Per street, including intersections':'Per block or intersection';
+    const scale=$('street-scale');
+    scale.hidden=!corr||selected||embedded;
+    scale.setAttribute('aria-label',localized('Street measure','Medida por calle'));
+    scale.firstElementChild.setAttribute('aria-pressed',String(!perMile));
+    scale.lastElementChild.setAttribute('aria-pressed',String(perMile));
+    let note='Per block or intersection';
     let bins='';
     const key=(color,text)=>'<span><i style="--color:'+color+'"></i>'+text+'</span>';
     if(points){
@@ -394,8 +403,16 @@ const Dashboard = (() => {
       heading=selStreet?'Selected street':selSeg?._ix?'Selected intersection':'Selected block';
       note=selStreet?'Callouts show '+metric()+' at selected crossings.':'Open location details for connecting streets.';
       if(!current?.intersections.size && selStreet) note='The selected street is shown in blue.';
+    }else if(corr){
+      note=perMile?localized('Per mile, including crossings. Streets under 0.1 mile are gray.','Por milla, incluidos los cruces. Calles de menos de 0.1 millas en gris.'):
+        localized('Street totals include crossings.','Los totales por calle incluyen cruces.');
+      if(!corridorBands.length)note=localized('No streets to shade with these filters.','No hay calles para colorear con estos filtros.');
+      else note+=localized(' Ranges adjust to filters.',' Los intervalos cambian con los filtros.');
+      for(const {low,high,tone} of corridorBands){
+        bins+=key(streetColors[tone],low===high?fmt(low):fmt(low)+'–'+fmt(high));
+      }
     }else{
-      const breaks=corr?_cbreaks:_breaks;
+      const breaks=_breaks;
       let low=1;
       REDS.forEach((color,i)=>{
         const high=i===REDS.length-1?Infinity:Math.floor(breaks[i]);
@@ -694,6 +711,11 @@ const Dashboard = (() => {
     setupChoice('travel',setMode);
     setupChoice('roads',setRoads);
     setupFilterRail();
+    all('#street-scale button').forEach((button,i)=>button.onclick=()=>{
+      if(perMile===!!i)return;
+      perMile=!!i;
+      window.render();
+    });
     $('display').onchange=e=>document.querySelector('input[name=view][value="'+e.target.value+'"]').click();
     if(embedded){
       map.scrollWheelZoom.disable();

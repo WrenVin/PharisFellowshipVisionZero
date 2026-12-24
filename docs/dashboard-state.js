@@ -18,8 +18,8 @@ const DARK=[2,4,5];   // lighting codes that are dark (street lights, none, not 
 const BLINK_MAX=800;    // manual "Blink" button works up to this many (not the huge citywide view)
 let _shownCount=0;      // total crashes/KSI in the current view (sum of activeCounts), for the Blink button
 let pts=[], activeCounts={}, _breaks=[], seg2dist={}, seg2tx={}, seg2sn={}, distLayer=null, distFeats=[], snLayer=null, snFeats=[];
-let seg2corr={}, corrTotal=Object.create(null), _cbreaks=[];   // corridor view: seg -> (street name) key, key -> total count
-let _segCap=2, _segMax=0, _corrCap=2, _corrMax=0;   // color-ramp cap (p97) + true max, for the legend
+let seg2corr={}, corrTotal=Object.create(null), perMile=false, streetPaint=Object.create(null), corridorBands=[];   // corridor view: seg -> (street name) key, key -> total count
+let _segCap=2, _segMax=0;   // color-ramp cap (p97) + true max, for the legend
 const fmt=n=>Number(n).toLocaleString();
 // --- transition polish helpers -----------------------------------------------
 const _reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

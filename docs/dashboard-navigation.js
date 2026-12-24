@@ -22,6 +22,7 @@ function syncURL(){
   if(poly) q.push('area='+poly.type+':'+encodeURIComponent(poly.id));
   if(owner!=='all') q.push('owner='+owner);
   if(roads!=='streets') q.push('roads='+roads);
+  if(view==='corridor'&&perMile)q.push('scale=mile');
   if(view!=='streets') q.push('view='+view);
   if(selSeg!=null && selSeg.seg_id!=null) q.push('seg='+encodeURIComponent(selSeg.seg_id));
   else if(selStreet!=null){
@@ -57,6 +58,7 @@ function applyURL(){
   }
   const setRadio=(name,val)=>{ const el=document.querySelector('input[name='+name+'][value="'+val+'"]'); if(el) el.checked=true; };
   const sv=p.get('sev'); if(sv==='all'||sv==='ksi'){ sev=sv; setRadio('sev',sv); }
+  perMile=p.get('view')==='corridor'&&p.get('scale')==='mile';
   const vw=p.get('view'); if(['corridor','streets','points'].includes(vw)){ view=vw; setRadio('view',vw); }
   { const rd=p.get('roads'); wantFwy = rd==='freeways' || p.get('fwy')==='1';   // fwy=1: older links
     if(rd==='frontage') applyRoads('frontage'); }

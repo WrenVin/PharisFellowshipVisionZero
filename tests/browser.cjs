@@ -124,6 +124,23 @@ async function main(){
     assert(await page.evaluate(()=>map.getZoom()>13));
     await page.locator('#recenter').click();
     assert.equal(await places.first().getAttribute('aria-pressed'),'false');
+    await page.locator('#back-area').click();
+    const scaleButtons=page.locator('#street-scale button');
+    await scaleButtons.last().click();
+    assert.equal(new URL(page.url()).searchParams.get('scale'),'mile');
+    assert.equal(await page.locator('#legend .swatches span').count(),5);
+    await sizes('whole streets');await audit('whole streets');
+    await page.evaluate(()=>{
+      const layer=streetIndex['westheimer road'].filter(l=>!l.feature.properties._ix)
+        .sort((a,b)=>b.feature.properties.length_ft-a.feature.properties.length_ft)[0];
+      const a=layer.getLatLngs()[0],b=layer.getLatLngs()[1];
+      const latlng=L.latLng((a.lat+b.lat)/2,(a.lng+b.lng)/2);
+      map.setView(latlng,16,{animate:false});
+      map.fire('click',{latlng});
+    });
+    assert.match(page.url(),/street=Westheimer[+]Road/);
+    assert.match(await page.locator('.street-rank').innerText(),/per mile/);
+    assert.equal(number(await page.locator('#summary .number strong').first().textContent()),streetTotal);
     // Repeat the critical path on Gecko and WebKit with the complete Houston files.
     // Chrome additionally exercises every export format, comparison and editing tool.
     if(engine!=='browser'){

@@ -131,7 +131,7 @@ function reportData(cfg){
   const study=poly?.type==='custom'?'Drawn boundary with '+poly.id.split(';').length+' corners':'';
   const endpoints=section?'Crossings '+section.from+' to '+section.to:'';
   const zones=[selIds.size?d.meta:'',selIds.size?areaName():'',study,endpoints].filter(Boolean).join(', ');
-  const mapKey=selIds.size&&view!=='points'?'Selected location in blue':view==='points'?'Each dot marks one crash':units+(view==='corridor'?' by street':' by block or intersection');
+  const mapKey=selIds.size&&view!=='points'?'Selected location in blue':view==='points'?'Each dot marks one crash':units+(view==='corridor'?(perMile?' per mile by street':' by street'):' by block or intersection');
   return {title:cfg.title,place,filters,stats,metric,all,lists,cards,yearNote,zones,mapKey,
     url:cfg.sourceURL||location.href,stamp:new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}),
     legend:[...document.querySelectorAll('#legend .swatches span')].map(el=>[el.querySelector('i').style.getPropertyValue('--color'),el.textContent]),

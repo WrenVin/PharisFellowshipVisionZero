@@ -1208,3 +1208,20 @@ body.embedded[data-page=map] {display:flex;flex-direction:column;min-height:100d
   #street-locations {padding:16px var(--side);border-top:none}
   .location-row {min-height:48px}
 }
+
+/* Whole-street legend and measure */
+#street-scale {display:flex;gap:3px;padding:3px;background:#e8eff2;border-radius:6px;flex:none}
+#street-scale button {padding:0 12px;min-height:38px;white-space:nowrap;font-weight:600;font-size:.9rem;border-radius:4px;color:var(--act-dk)}
+#street-scale button[aria-pressed=true] {background:var(--act-dk);color:white}
+.keybar:has(#street-scale:not([hidden])) #legend {min-width:0;gap:6px 14px}
+.keybar:has(#street-scale:not([hidden])) .swatches {gap:5px 13px;justify-content:flex-start}
+.keybar:has(#street-scale:not([hidden])) .swatches span {gap:5px}
+.keybar:has(#street-scale:not([hidden])) .swatches i {width:18px;height:9px}
+@media(max-width:1250px){
+  .keybar:has(#street-scale:not([hidden])) {flex-wrap:wrap}
+  .keybar:has(#street-scale:not([hidden])) #legend {flex:1 0 100%;width:100%}
+}
+@media(max-width:1080px){
+  #street-scale button {min-height:44px;flex:1}
+  #street-scale {align-self:stretch}
+}

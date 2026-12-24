@@ -64,11 +64,11 @@
 - [x] 32. Remove left selection stripes in Trends, breakdown charts and Rankings.
 - [x] 33. Organize the citywide repository and verify documentation links and edition totals in CI.
 - [x] 34. Reconcile the location audit with individual records and test both coverage tables.
+- [x] 35. Show Whole streets by total or per mile with five mileage-weighted bands. Use the 40th, 70th, 88th and 97th percentiles of positive-count mileage within the active filters, keeping ties together. Open the street profile on selection.
 - [x] 36. Redesign the individual street profile that opens when a street is selected. Show where crashes concentrate along that street, distinguish intersections from blocks and connect each ranked location to the map. Preserve the selected section and shared filters. Check that the profile, rankings, reports and exports agree.
 
 ## Planned improvements
 
-- [ ] 35. Redesign the Whole streets map so high-count corridors stand out. The current 15+ category groups much of downtown in one color. Compare thresholds based on the distribution of whole-street totals with a separate per-mile view. Keep the legend clear, show the exact counts on selection and check the result across zoom levels and filter combinations.
 - [ ] 37. Add a distance filter around schools or parks. Update counts, maps, rankings and trends together. Count a crash once when multiple areas overlap.
 - [ ] 38. Let visitors search for or select one school or park, choose a distance and inspect nearby streets, intersections and High Injury Network segments. Explain how distance is measured.
 - [ ] 39. Generate a school or park PDF for Safe Routes planning with the place name, distance, map, years, walking and cycling outcomes, and nearby High Injury Network streets.

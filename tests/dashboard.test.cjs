@@ -208,6 +208,12 @@ async function exercise(assert,read,real,query){
     const profile=recalc();
     assert.equal(west.t,profile.total);
     assert.equal(corrTotal['westheimer road'],profile.total);
+    const streets=rankStreets();
+    const share=test=>Math.round(1000*streets.reduce((n,r)=>n+(test(r)?r.L.ft:0),0)/streets.reduce((n,r)=>n+r.L.ft,0))/10;
+    console.log('Street bands',JSON.stringify(corridorBands),'mileage share at 15+',share(r=>r.t>=15),'new darkest share',share(r=>r.t>=corridorBands.at(-1).low));
+    assert(corridorBands.at(-1).low>15);
+    assert.equal(streetPaint['westheimer road'].value,profile.total);
+    for(const r of streets)assert.equal(corrTotal[r.nm.toLowerCase()],r.t);
     if(pinned)assert.deepEqual([profile.killed,profile.injured,profile.at,profile.mid],[106,367,346,127]);
     selStreet=null;selIds.clear();selY.add(2025);mode='ped';lightSel=1;
     const walk=recalc();
@@ -237,6 +243,18 @@ async function exercise(assert,read,real,query){
   const d=recalc();
   assert.deepEqual([d.total,d.crashesInMode,d.loss,d.cost.econ],[5,3,84,2*1606644+3*172179]);
   assert.equal(corrTotal.westheimer,5);
+  assert.equal(streetPaint.westheimer.value,5);
+  perMile=true;computeCorridorCounts();
+  assert.equal(streetPaint.westheimer.value,2.5);
+  assert.equal(streetPaint.hayes.value,3);
+  assert.equal(streetValue(1,527),null);
+  assert.equal(streetValue(1,528),10);
+  assert.deepEqual(streetBands([]),[]);
+  assert.equal(streetBands([{value:3,ft:1},{value:3,ft:2}]).length,1);
+  const sample=Array.from({length:100},(_,i)=>({value:i+1,ft:1}));
+  assert.deepEqual(streetBands(sample).map(b=>b.high),[40,70,88,97,100]);
+  assert.equal(sample[99].tone,4);
+  perMile=false;computeCorridorCounts();
   const jan=2025*12;
   selY.add(2024);
   assert.deepEqual(periodTotals([[jan,jan+1],[jan,jan+2]],pts),

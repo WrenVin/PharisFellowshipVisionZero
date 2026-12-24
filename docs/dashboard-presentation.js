@@ -8,8 +8,9 @@ function render(keepZoom=false){
     corridorFor=null;overviewTally=null;
     if(hinLayer && map.hasLayer(hinLayer))refreshHinClip();
   }
-  if(view==='corridor' && corridorFor!==signature){
-    computeCorridorCounts();corridorFor=signature;
+  const scaleKey=signature+'|'+perMile;
+  if(view==='corridor' && corridorFor!==scaleKey){
+    computeCorridorCounts();corridorFor=scaleKey;
   }
   // resolve the active selection within the current filter (before the panels,
   // which cross-filter to selIds via selOk). Drops a selection the filter hides.
@@ -272,6 +273,7 @@ function clearView(){
 // reset EVERY filter/selection back to the default citywide view in one click
 function resetAll(){
   Dashboard.clearPosition();
+  perMile=false;
   mode='all'; sev='ksi'; view='streets'; owner='all'; ymLo=ymHi=null;
   selY.clear(); selM.clear(); selD.clear(); selH.clear(); syncDerived();   // all time facets back to full
   lightSel=ageSel=sexSel=facSel=0; Rankings.reset();

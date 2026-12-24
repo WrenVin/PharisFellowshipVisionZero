@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash36">
+<link rel="stylesheet" href="dashboard.css?v=dash35b">
 </head>
 <body data-page="map">
 <script>
@@ -516,6 +516,10 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
         <div id="loading" role="status"><div class="spinner"></div><div>Loading Houston crash data…</div></div>
       </div>
       <div class="keybar"><div id="legend"></div>
+        <div id="street-scale" hidden role="group" aria-label="Street measure">
+          <button type="button" aria-pressed="true">Total</button>
+          <button type="button" aria-pressed="false">Per mile</button>
+        </div>
         <label class="map-style">Map as<select id="display" aria-label="Map display"><option value="streets">Blocks &amp; intersections</option><option value="corridor">Whole streets</option><option value="points">Crash locations</option></select></label>
       </div>
       <section id="street-locations" hidden></section>
@@ -1004,25 +1008,25 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="traffic-map.js?v=20261222"></script>
+<script src="traffic-map.js?v=dash35b"></script>
 <script src="dashboard-downloads.js?v=dash21"></script>
 <script src="dashboard-section.js?v=dash36"></script>
 <script src="dashboard-area.js?v=dash13"></script>
 <script src="dashboard-timing.js?v=dash28"></script>
-<script src="dashboard-ui.js?v=dash36"></script>
+<script src="dashboard-ui.js?v=dash35b"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-figures.js?v=dash31"></script>
 <script src="dashboard-report.js?v=dash20"></script>
-<script src="dashboard-state.js?v=dash29"></script>
-<script src="dashboard-calculations.js?v=dash29"></script>
+<script src="dashboard-state.js?v=dash35b"></script>
+<script src="dashboard-calculations.js?v=dash35b"></script>
 <script src="dashboard-map.js?v=dash29"></script>
 <script src="dashboard-data.js?v=dash31"></script>
 <script src="dashboard-location.js?v=dash29"></script>
-<script src="dashboard-navigation.js?v=dash29"></script>
-<script src="dashboard-presentation.js?v=dash29"></script>
+<script src="dashboard-navigation.js?v=dash35b"></script>
+<script src="dashboard-presentation.js?v=dash35b"></script>
 <script src="dashboard-panels.js?v=dash31"></script>
-<script src="dashboard-print.js?v=dash31"></script>
+<script src="dashboard-print.js?v=dash35b"></script>
 <script src="dashboard-start.js?v=dash29"></script>
 <!-- visit counter: GoatCounter (no cookies, no personal data; does not count localhost) -->
 <script data-goatcounter="https://wrenvin.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

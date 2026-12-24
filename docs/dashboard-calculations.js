@@ -227,13 +227,68 @@ function buildRamp(counts){
   for(let i=1;i<REDS.length;i++) br.push(Math.pow(M,i/REDS.length));
   return {breaks:br, cap, max};
 }
-// corridor view: roll the per-segment counts up to whole streets (street name)
+// Each mile of visible road with a count has equal weight in the scale.
+// Keep tied values together and never split the same street across bins.
+const streetColors=['#94abb2','#498596','#e2a136','#d75428','#811735'];
+function streetBands(rows){
+  if(!rows.length)return [];
+  rows.sort((a,b)=>a.value-b.value);
+  const total=rows.reduce((sum,r)=>sum+r.ft,0);
+  const cuts=new Set(),targets=[.4,.7,.88,.97];
+  let cumulative=0;
+  for(const {value,ft} of rows){
+    cumulative+=ft;
+    while(targets.length && cumulative>=targets[0]*total){
+      cuts.add(value);targets.shift();
+    }
+  }
+  cuts.add(rows.at(-1).value);
+  const bands=Array.from(cuts,high=>({high}));
+  let band=0;
+  for(const row of rows){
+    if(row.value>bands[band].high)band++;
+    const bin=bands[band];
+    bin.low??=row.value;
+    bin.tone=bands.length===1?1:Math.round(4*band/(bands.length-1));
+    row.tone=bin.tone;
+  }
+  return bands;
+}
+function streetValue(count,feet,minimum=528){
+  if(!perMile)return count;
+  return feet>=minimum?Number((count*5280/feet).toFixed(1)):null;
+}
+function streetKey(p){
+  return p._fwy?'f:'+p.seg_id:seg2corr[p.seg_id];
+}
 function computeCorridorCounts(){
   corrTotal=Object.create(null);
-  for(const sid in activeCounts){
-    if(seg2ix[sid]){ for(const k of ix2corr[sid]) corrTotal[k]=(corrTotal[k]||0)+activeCounts[sid]; continue; }   // part of each street that meets there
-    const k=seg2corr[sid]; if(k==null) continue; corrTotal[k]=(corrTotal[k]||0)+activeCounts[sid]; }
-  const r=buildRamp(corrTotal); _cbreaks=r.breaks; _corrCap=r.cap; _corrMax=r.max;
+  streetPaint=Object.create(null);
+  const rows=[];
+  function add(key,count,ft,minimum){
+    corrTotal[key]=count;
+    const value=streetValue(count,ft,minimum);
+    if(value===null)return;
+    const row={value,ft:Math.max(ft,1)};
+    streetPaint[key]=row;
+    rows.push(row);
+  }
+  // Use the rankings' filtered lengths, names and intersection membership.
+  for(const r of rankStreets())add(r.nm.toLowerCase(),r.t,r.L.ft);
+  for(const [id,{f,s}] of segmentTotals){
+    if(seg2ix[id])continue;
+    const p=traffic.byId.get(id)?.feature.properties;
+    if(p && (p._fwy||!p.name?.trim()))add(streetKey(p),f+s,p.length_ft||0,p._fwy?264:528);
+  }
+  corridorBands=streetBands(rows);
+}
+function corridorStyle(p){
+  const row=streetPaint[streetKey(p)];
+  if(!row)return {color:ZERO,weight:1,opacity:.18,lineCap:'round'};
+  const i=row.tone;
+  const wide=map.getZoom()>=13;
+  return {color:streetColors[i],weight:(wide?[1.4,2,2.7,3.6,4.8]:[.75,1.1,1.7,2.5,3.5])[i],
+    opacity:[.52,.71,.87,.94,1][i],order:i+1,lineCap:'round'};
 }
 // Intersections: zoomed out, a thick outline in the shade color makes each one read as a
 // dot the size of a block's line; zoomed in (15+), the filled polygon shows. Below
@@ -270,11 +325,12 @@ function styleFor(f){
   const p=f.properties;
   if(!segOk(p)) return {opacity:0, fillOpacity:0, weight:0};  // hide other areas / owners, and freeways when off
   if(p._ix) return ixStyle(p);
-  const corr = view==='corridor', band = map.getZoom()>=15 && view!=='corridor' && !p._fwy;   // zoomed in: blocks as bands between intersections
+  if(view==='corridor')return corridorStyle(p);
+  const band = map.getZoom()>=15 && !p._fwy;   // zoomed in: blocks as bands between intersections
   if(band && (p.trim_a+p.trim_b)>=995) return {opacity:0, weight:0};   // wholly inside an intersection
-  const v = corr ? (corrTotal[seg2corr[p.seg_id]]||0) : (activeCounts[p.seg_id]||0);
+  const v = activeCounts[p.seg_id]||0;
   if(!(v>0)) return band ? {color:ZERO, weight:bandPx(p), opacity:.15, lineCap:'butt'} : {color:ZERO, weight:1, opacity:.3, lineCap:'round'};   // 0 crashes: recessive
-  const br = corr ? _cbreaks : _breaks; let i=0; while(i<br.length && v>br[i]) i++;
+  const br = _breaks; let i=0; while(i<br.length && v>br[i]) i++;
   if(band) return {color:REDS[i], weight:bandPx(p), opacity:.8, lineCap:'butt'};
   // low buckets stay thin + a touch transparent (recede); high buckets are thick + solid (pop)
   return {color:REDS[i], weight: mapStroke()+i, opacity: 0.85+i*0.03, lineCap:'round'};   // bolder + more opaque low end so 1-crash blocks read clearly

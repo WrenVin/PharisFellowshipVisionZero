@@ -104,7 +104,7 @@ function createTrafficMap(map, geo) {
       const key=(p._ix?'i':'r')+style.color+':'+style.weight;
       let pen=pens.get(key);
       if(!pen){
-        pen={style,paths:[new Path2D()],count:0,order:(p._ix?10:0)+(style.color===ZERO?0:1+REDS.indexOf(style.color))};
+        pen={style,paths:[new Path2D()],count:0,order:(p._ix?10:0)+(style.color===ZERO?0:(style.order??(1+REDS.indexOf(style.color))))};
         pens.set(key,pen);
       }
       // Bound the complexity of a single stroke at citywide zoom.
@@ -185,12 +185,14 @@ function createTrafficMap(map, geo) {
       const score=d*scale+(style.color===ZERO?4:0)-(p._ix?1:0);
       if(score<distance){best=p;distance=score;}
     });
-    if(best)selectSeg(best);
+    if(view==='corridor' && best && !best._fwy && best.name?.trim()){
+      selectStreet(streetCase[best.name.toLowerCase()]||best.name,true);
+    }else if(best)selectSeg(best);
   }
   map.on('click',pick);
   let lastKey=null, lastZoom=map.getZoom();
   function update() {
-    const key=viewSig()+'|'+view+(view==='points'?'|'+(selStreet||selSeg?.seg_id||''):'');
+    const key=viewSig()+'|'+view+(view==='corridor'&&perMile?'|mile':'')+(view==='points'?'|'+(selStreet||selSeg?.seg_id||''):'');
     if(key!==lastKey){
       lastKey=key;
       refreshPoints();
@@ -202,7 +204,7 @@ function createTrafficMap(map, geo) {
     const zoom=map.getZoom();
     // A fractional fit can cross an intersection visibility threshold without
     // changing Leaflet's integer tile level.
-    if(Math.round(lastZoom)===Math.round(zoom) && [IX_ALL_ZOOM,15].some(z=>(zoom>=z)!==(lastZoom>=z)))tiles.redraw();
+    if(Math.round(lastZoom)===Math.round(zoom) && [IX_ALL_ZOOM,15,...(view==='corridor'?[13]:[])].some(z=>(zoom>=z)!==(lastZoom>=z)))tiles.redraw();
     lastZoom=zoom;
     if(selIds.size)highlight();
     drawLegend();
