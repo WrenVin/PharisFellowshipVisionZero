@@ -259,7 +259,7 @@
 if(new URLSearchParams(location.search).get('lang')==='es'){
   document.documentElement.lang='es';
   const catalog=document.createElement('script');
-  catalog.src='dashboard-es.js?v=dash34';
+  catalog.src='dashboard-es.js?v=dash35b';
   catalog.onerror=()=>{document.documentElement.lang='en';};
   document.head.append(catalog);
 }
@@ -732,6 +732,7 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
         </details>
       </section>
       <h2 id="methods-rankings">What do the street rankings measure?</h2>
+      <p>Whole streets uses thicker lines and warmer colors for higher counts. The map groups roads with matching records by the 40th, 70th, 88th and 97th percentiles, weighted by road length. Equal values stay together. Per mile divides the count by the length in the filtered area. Streets under 0.1 mile and freeway sections under 0.05 mile have no per-mile value. Neither measure adjusts for traffic volume.</p>
       <p>Street rankings and profiles count people killed or seriously injured along the entire street, including all approaches at its intersections. With All crashes selected, they count crashes instead. A crash at Westheimer Road and Hayes Road appears in both street totals and in the separate intersection ranking. Citywide and area totals count each person or crash once, so adding street totals will overcount.</p>
       <div class="example-head"><a href="vision-zero.html?street=Westheimer+Road">Westheimer Road</a><span>January 2016 to September 2026</span></div>
       <table class="example"><caption class="sr-only">Westheimer Road, October 2026 edition. All travel modes on surface streets.</caption><thead><tr><th>Location</th><th>Killed</th><th>Seriously injured</th><th>Total</th></tr></thead>

@@ -408,7 +408,10 @@ const Dashboard = (() => {
         localized('Street totals include crossings.','Los totales por calle incluyen cruces.');
       if(!corridorBands.length)note=localized('No streets to shade with these filters.','No hay calles para colorear con estos filtros.');
       else note+=localized(' Ranges adjust to filters.',' Los intervalos cambian con los filtros.');
-      for(const {low,high,tone} of corridorBands){
+      let previous=null;
+      for(const {low:first,high,tone} of corridorBands){
+        const low=previous===null?first:perMile?Number((previous+0.1).toFixed(1)):previous+1;
+        previous=high;
         bins+=key(streetColors[tone],low===high?fmt(low):fmt(low)+'–'+fmt(high));
       }
     }else{

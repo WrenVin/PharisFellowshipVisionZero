@@ -256,7 +256,7 @@ function streetBands(rows){
 }
 function streetValue(count,feet,minimum=528){
   if(!perMile)return count;
-  return feet>=minimum?Number((count*5280/feet).toFixed(1)):null;
+  return feet>=minimum?Number((count/(feet/5280)).toFixed(1)):null;
 }
 function streetKey(p){
   return p._fwy?'f:'+p.seg_id:seg2corr[p.seg_id];
