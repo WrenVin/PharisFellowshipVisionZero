@@ -145,7 +145,7 @@ const Dashboard = (() => {
   function measure(t,props){
     const selected=selectedTally(t);
     const data={...selected,injured:selected.ksi-selected.killed,at:0,mid:0,freeway:0,tx:0,toll:0,network:0,total:0,
-      atKilled:0,crashesInMode:0,unmatched:0,loss:0,cost:{econ:0,comp:0},intersections:new Map(),
+      atKilled:0,crashesInMode:0,unmatched:0,loss:0,cost:{econ:0,comp:0},intersections:new Map(),blocks:new Map(),
       deaths:[['Walking',t.ped_killed],['In or on a vehicle',t.killed-t.ped_killed-t.bike_killed],['Biking',t.bike_killed]]};
     for(const p of chartRows()){
       if(!inLens(p)||!timeOk(p))continue;
@@ -162,7 +162,10 @@ const Dashboard = (() => {
         data.at+=n;
         if(sev!=='all') data.atKilled+=a;
         if(props) data.intersections.set(p[SEG],(data.intersections.get(p[SEG])||0)+n);
-      }else data.mid+=n;
+      }else{
+        data.mid+=n;
+        if(props)data.blocks.set(p[SEG],(data.blocks.get(p[SEG])||0)+n);
+      }
     }
     data.loss=Math.round(data.loss);
     if(props){
@@ -223,13 +226,91 @@ const Dashboard = (() => {
     const note=d.killed && mode==='all'?'People walking accounted for '+pct(d.ped_killed,d.killed)+'% of deaths in this view.':d.killed?'Deaths for the selected travel mode.':'No deaths recorded in this view.';
     return '<div>'+left+'</div><div><h2>Deaths by travel mode</h2>'+bars+'<p>'+note+'</p></div>';
   }
-  function intersectionHistory(){
+  const localized=(en,es)=>document.documentElement.lang==='es'?es:en;
+  let spotlight=null;
+  function clearSpotlight(){
+    spotlight?.remove();
+    spotlight=null;
+    all('#street-locations .location-row[aria-pressed=true]').forEach(el=>el.setAttribute('aria-pressed','false'));
+  }
+  function streetLocations(d){
+    const host=$('street-locations');
+    clearSpotlight();
+    host.hidden=!d;
+    host.replaceChildren();
+    if(!d)return;
+    const rank=!StreetSection.current&&streetRankNow(selStreet);
+    if(rank){
+      const line=document.createElement('div');
+      line.className='street-rank';
+      line.textContent=localized('Rank by count among matching streets','Posición por total entre las calles filtradas')+
+        ' '+fmt(rank.rank)+localized(' of ',' de ')+fmt(rank.total);
+      $('summary').querySelector('.place').append(line);
+    }
+    const groups=[d.intersections,d.blocks].map(values=>[...values].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]))));
+    const endpoint=StreetSection.endpointLookup(streetIndex[selStreet.toLowerCase()].map(l=>l.feature));
+    const crossing=id=>StreetSection.name(id,selStreet);
+    function label(id){
+      if(seg2ix[id])return crossing(id);
+      const {geometry:g,properties:p}=traffic.byId.get(id).feature;
+      const names=g.type==='LineString'?[...new Set([g.coordinates[0],g.coordinates.at(-1)].map(endpoint).filter(k=>ixProps[k]).map(crossing))]:[];
+      if(names.length===2)return names.join(localized(' to ',' a '));
+      if(p.label&&p.label!==p.name)return p.label;
+      const length=fmt(Math.round(p.length_ft||0))+localized(' ft',' pies');
+      return names.length?length+localized(' near ',' cerca de ')+names[0]:localized('Block ','Tramo ')+id+', '+length;
+    }
+    const tabs=[localized('Intersections','Cruces'),localized('Blocks','Tramos')];
+    let group=d.at||!d.mid?0:1,start=0;
+    const limit=5;
+    const heading=sev==='all'?localized('Reported crashes','Siniestros reportados'):localized('People killed or seriously injured','Personas fallecidas o heridas graves');
+    host.innerHTML='<h2>'+localized('Locations by count','Ubicaciones por total')+'</h2><p>'+heading+'</p>'+
+      '<div class="location-types">'+tabs.map((name,i)=>'<button>'+name+' <b>'+fmt(i?d.mid:d.at)+'</b></button>').join('')+'</div>'+
+      '<div class="location-list"></div><div class="location-nav"><span role="status"></span><button>'+localized('Previous','Anterior')+'</button><button>'+localized('Next','Siguiente')+'</button></div>';
+    const types=all('#street-locations .location-types button'),list=host.querySelector('.location-list');
+    const nav=host.querySelector('.location-nav'),[prev,next]=nav.querySelectorAll('button');
+    function show(){
+      clearSpotlight();
+      types.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===group)));
+      const rows=groups[group],visible=rows.slice(start,start+limit);
+      list.replaceChildren();
+      if(!visible.length)list.textContent=localized('No records match the current filters.','No hay registros con estos filtros.');
+      visible.forEach(([id,n],offset)=>{
+        const button=document.createElement('button'),name=label(id);
+        button.className='location-row';
+        button.setAttribute('aria-pressed','false');
+        button.title=localized('Show on map','Mostrar en el mapa')+' '+name;
+        button.innerHTML='<span>'+fmt(start+offset+1)+'</span><span>'+esc(name)+'<i style="width:'+100*n/rows[0][1]+'%"></i></span><b>'+fmt(n)+'</b>';
+        button.onclick=()=>{
+          clearSpotlight();
+          const layer=traffic.byId.get(id);
+          button.setAttribute('aria-pressed','true');
+          spotlight=L.geoJSON(layer.feature,{interactive:false,style:{color:'#083b59',weight:9,opacity:.8,fillOpacity:.2}}).addTo(map);
+          map.fitBounds(layer.getBounds(),{padding:[42,42],maxZoom:17,animate:false});
+          if(matchMedia('(max-width: 1000px)').matches)$('mapwrap').scrollIntoView({block:'center'});
+        };
+        list.append(button);
+      });
+      nav.querySelector('span').textContent=visible.length?fmt(start+1)+'–'+fmt(start+visible.length)+localized(' of ',' de ')+fmt(rows.length):'';
+      prev.disabled=!start;
+      next.disabled=start+limit>=rows.length;
+      nav.hidden=rows.length<=limit;
+    }
+    types.forEach((el,i)=>el.onclick=()=>{group=i;start=0;show();});
+    prev.onclick=()=>{start-=limit;show();if(prev.disabled)next.focus();};
+    next.onclick=()=>{start+=limit;show();if(next.disabled)prev.focus();};
+    show();
+  }
+  function locationHistory(street){
     const host=$('crossing');
-    host.hidden=!selSeg?._ix;
+    host.hidden=!street&&!selSeg?._ix;
     if(host.hidden)return;
     const stats=crossingStats(chartRows()),allCrashes=sev==='all';
     const extent=allCrashes?'Reported crashes':'People killed or seriously injured';
-    $('crossing-scope').textContent=extent+' on all approaches, '+timeSpan(false)+'.';
+    $('crossing-title').textContent=street?localized('Street history','Historial de la calle'):'Intersection history';
+    $('crossing-scope').textContent=street?
+      (allCrashes?localized('Reported crashes','Siniestros reportados'):localized(extent,'Personas fallecidas o heridas graves'))+', '+timeSpan(false)+'. '+
+      localized('Street totals include all approaches at each intersection. Shared crossings count toward each street.','Los totales incluyen todos los accesos a cada cruce. Los cruces compartidos cuentan en cada calle.'):
+      extent+' on all approaches, '+timeSpan(false)+'.';
     const bars=(label,rows,extra='')=>{
       const top=Math.max(1,...rows.map(r=>r[1]));
       return '<div><h3>'+label+'</h3><dl>'+rows.map(([name,n])=>
@@ -264,9 +345,12 @@ const Dashboard = (() => {
       $('embed-reset').hidden=!selected;
     }
     StreetSection.display(props);
-    intersectionHistory();
-    $('breakdown').hidden=!selected;
-    $('breakdown').innerHTML=selected?breakdown(d):'';
+    const street=selected&&!embedded&&selectedSurfaceStreet();
+    $('explorer').classList.toggle('street-view',street);
+    streetLocations(street?d:null);
+    locationHistory(street);
+    $('breakdown').hidden=!selected||street;
+    $('breakdown').innerHTML=selected&&!street?breakdown(d):'';
     TrendCharts.headline(d);
     $('road-info').hidden=!selected;
     if(changed) $('road-info').open=!!selSeg;
@@ -615,7 +699,7 @@ const Dashboard = (() => {
       map.scrollWheelZoom.disable();
       $('embed-reset').onclick=()=>location.replace(originView);
     }
-    $('recenter').onclick=()=>{clearPosition();fit();syncURL();};
+    $('recenter').onclick=()=>{clearSpotlight();clearPosition();fit();syncURL();};
     document.querySelector('.skip-content').onclick=e=>{
       e.preventDefault();
       $('results').focus({preventScroll:true});

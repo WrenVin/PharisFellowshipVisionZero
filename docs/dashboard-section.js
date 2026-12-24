@@ -4,9 +4,7 @@ const StreetSection=(()=>{
   let active=null,lastOptions='';
   const $=id=>document.getElementById(id);
   const name=(id,street)=>ix2streets[id].filter(n=>n.toLowerCase()!==street.toLowerCase()).join(' & ')||ixProps[id].name;
-  function trace(features,from,to){
-    if(!from||!to||from===to)return null;
-    const adjacency=new Map();
+  function endpointLookup(features){
     const crossings=features.filter(f=>f.properties._ix).map(f=>({id:f.properties.seg_id,g:f.geometry,b:_bboxOf(f.geometry)}));
     const nodes=new Map();
     function node(point){
@@ -18,6 +16,12 @@ const StreetSection=(()=>{
       nodes.set(key,result);
       return result;
     }
+    return node;
+  }
+  function trace(features,from,to){
+    if(!from||!to||from===to)return null;
+    const adjacency=new Map();
+    const node=endpointLookup(features);
     function link(a,b,cost,id){
       if(!adjacency.has(a))adjacency.set(a,[]);
       adjacency.get(a).push({b,cost,id});
@@ -88,5 +92,5 @@ const StreetSection=(()=>{
     };
     $('section-whole').onclick=()=>{active=null;render();};
   }
-  return {trace,display,select,init,clear(){active=null;},get current(){return active;}};
+  return {endpointLookup,name,trace,display,select,init,clear(){active=null;},get current(){return active;}};
 })();

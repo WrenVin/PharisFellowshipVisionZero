@@ -252,7 +252,7 @@
   @media(max-width:680px){.below{grid-template-columns:minmax(0,1fr)}.below .span2{grid-column:auto}}
 </style>
 <link rel="icon" type="image/svg+xml" href="houston-mark.svg">
-<link rel="stylesheet" href="dashboard.css?v=dash32">
+<link rel="stylesheet" href="dashboard.css?v=dash36">
 </head>
 <body data-page="map">
 <script>
@@ -518,6 +518,7 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
       <div class="keybar"><div id="legend"></div>
         <label class="map-style">Map as<select id="display" aria-label="Map display"><option value="streets">Blocks &amp; intersections</option><option value="corridor">Whole streets</option><option value="points">Crash locations</option></select></label>
       </div>
+      <section id="street-locations" hidden></section>
     </div>
     <details id="section-picker" hidden>
       <summary>Choose a section between two intersections</summary>
@@ -1005,10 +1006,10 @@ if(new URLSearchParams(location.search).get('lang')==='es'){
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="traffic-map.js?v=20261222"></script>
 <script src="dashboard-downloads.js?v=dash21"></script>
-<script src="dashboard-section.js?v=dash14"></script>
+<script src="dashboard-section.js?v=dash36"></script>
 <script src="dashboard-area.js?v=dash13"></script>
 <script src="dashboard-timing.js?v=dash28"></script>
-<script src="dashboard-ui.js?v=dash26"></script>
+<script src="dashboard-ui.js?v=dash36"></script>
 <script src="dashboard-trends.js?v=dash16"></script>
 <script src="dashboard-rankings.js?v=dash14"></script>
 <script src="dashboard-figures.js?v=dash31"></script>

@@ -100,6 +100,30 @@ async function main(){
     assert.equal(await page.locator('#summary').innerText(),profile);
     assert.match(await page.locator('#timing-ready').textContent(),/^[0-9,]+ ms$/);
     await sizes('profile');await audit('profile');
+    const types=page.locator('.location-types button'),places=page.locator('.location-row');
+    const totals=await types.locator('b').allTextContents();
+    const number=s=>Number(s.replace(/,/g,''));
+    const streetTotal=number(await page.locator('#summary .number strong').first().textContent());
+    assert.equal(number(totals[0])+number(totals[1]),streetTotal);
+    for(const chart of (await page.locator('#crossing-data dl').all()).slice(0,3)){
+      assert.equal((await chart.locator('b').allTextContents()).reduce((sum,s)=>sum+number(s),0),streetTotal);
+    }
+    assert(await page.evaluate(()=>{
+      const locations=Downloads.aggregate(chartRows());
+      const d=Dashboard.measurement(),rows=[...d.intersections,...d.blocks];
+      return locations.size===rows.length && rows.every(([id,n])=>locations.get(id)?.total===n);
+    }));
+    await places.first().click();
+    assert.equal(await places.first().getAttribute('aria-pressed'),'true');
+    await types.nth(1).click();
+    await page.locator('.location-nav button').last().click();
+    assert.equal(await places.first().locator('span').first().textContent(),'6');
+    await places.first().click();
+    assert.equal(await page.locator('#summary').innerText(),profile);
+    assert.match(page.url(),/street=Westheimer[+]Road/);
+    assert(await page.evaluate(()=>map.getZoom()>13));
+    await page.locator('#recenter').click();
+    assert.equal(await places.first().getAttribute('aria-pressed'),'false');
     // Repeat the critical path on Gecko and WebKit with the complete Houston files.
     // Chrome additionally exercises every export format, comparison and editing tool.
     if(engine!=='browser'){
